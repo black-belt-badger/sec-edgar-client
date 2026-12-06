@@ -1,6 +1,6 @@
 # Find the latest annual filing for SBUX
 
-You have a ticker and want a link to the annual report. In the recorded session, asking for `SBUX` should give you this result.
+You have a ticker and want a link to the annual report. Run `./scripts/tutorials.sh` from the repository root to look up `SBUX` using the bundled responses. The session starts with this report.
 
 ```text
 10-K filed 2025-11-14
@@ -8,7 +8,7 @@ Accession 0000829224-25-000114
 https://www.sec.gov/Archives/edgar/data/829224/000082922425000114/sbux-20250928.htm
 ```
 
-Start with one client supplied by your application. Fetch the ticker table from `www.sec.gov`, find the issuer, then pass its CIK to the submissions operation on `data.sec.gov`. A successful lookup gives Starbucks CIK 829224. The API formats it as `CIK0000829224.json` in the request.
+Start with one client supplied by your application. The runner and Hspec use the same [example functions](../../examples/LatestAnnual.hs). Fetch the ticker table from `www.sec.gov`, find the issuer, then pass its CIK to the submissions operation on `data.sec.gov`. A successful lookup gives Starbucks CIK 829224. The API formats it as `CIK0000829224.json` in the request.
 
 ```haskell
 import Data.List (find, sortOn)

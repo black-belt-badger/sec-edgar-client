@@ -1,4 +1,4 @@
-cabal-version: 2.2
+cabal-version: 3.0
 
 -- This file has been generated from package.yaml by hpack version 0.39.6.
 --
@@ -10,8 +10,13 @@ synopsis:       Execute prepared SEC EDGAR operations
 license:        NONE
 build-type:     Simple
 extra-source-files:
+    AGENTS.md
     README.md
     package.yaml
+    stack.yaml
+    stack.yaml.lock
+    scripts/tutorials.sh
+    scripts/verify.sh
     docs/tutorials/company-concept.md
     docs/tutorials/company-facts.md
     docs/tutorials/failures.md
@@ -21,6 +26,13 @@ extra-source-files:
     docs/tutorials/README.md
     docs/tutorials/replay-and-pacing.md
     docs/tutorials/ticker-lookup.md
+    examples/responses/README.md
+data-files:
+    examples/responses/company_tickers.json
+    examples/responses/companyconcept.json
+    examples/responses/companyfacts.json
+    examples/responses/frames.json
+    examples/responses/submissions.json
 
 library
   exposed-modules:
@@ -34,23 +46,96 @@ library
   ghc-options: -Wall
   build-depends:
       base ==4.20.*
+    , sec-edgar-client:client-internal
+  default-language: Haskell2010
+
+library client-internal
+  exposed-modules:
+      SEC.Edgar.Client.Internal
+  other-modules:
+      Paths_sec_edgar_client
+  autogen-modules:
+      Paths_sec_edgar_client
+  hs-source-dirs:
+      internal
+  ghc-options: -Wall
+  build-depends:
+      base ==4.20.*
+    , bytestring
+    , http-client
+    , http-client-tls
+    , http-types
+    , sec-edgar-api
+  default-language: Haskell2010
+
+executable edgar-tutorials
+  main-is: Main.hs
+  other-modules:
+      CompanyConcept
+      CompanyFacts
+      Failures
+      Frames
+      LatestAnnual
+      LiveSetup
+      RecordedSession
+      TickerLookup
+      Paths_sec_edgar_client
+  autogen-modules:
+      Paths_sec_edgar_client
+  hs-source-dirs:
+      tutorial
+      examples
+  ghc-options: -Wall
+  build-depends:
+      base ==4.20.*
+    , bytestring
+    , containers
+    , http-client
+    , http-types
+    , sec-edgar-api
+    , sec-edgar-client
+    , sec-edgar-client:client-internal
+    , text
+    , time
   default-language: Haskell2010
 
 test-suite spec
   type: exitcode-stdio-1.0
   main-is: Spec.hs
   other-modules:
-      BootstrapSpec
+      ClientSpec
+      TutorialSpec
+      CompanyConcept
+      CompanyFacts
+      Failures
+      Frames
+      LatestAnnual
+      LiveSetup
+      RecordedSession
+      TickerLookup
       Paths_sec_edgar_client
   autogen-modules:
       Paths_sec_edgar_client
   hs-source-dirs:
       test
+      examples
   ghc-options: -Wall
   build-tool-depends:
       hspec-discover:hspec-discover
   build-depends:
-      base ==4.20.*
+      QuickCheck
+    , aeson
+    , async
+    , base ==4.20.*
+    , bytestring
+    , containers
     , hspec
+    , http-client
+    , http-types
+    , sec-edgar-api
     , sec-edgar-client
+    , sec-edgar-client:client-internal
+    , text
+    , time
+    , tls
   default-language: Haskell2010
