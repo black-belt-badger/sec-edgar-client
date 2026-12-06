@@ -99,7 +99,7 @@ stackArgs :: FilePath -> [String]
 stackArgs project = ["--stack-yaml", project, "--system-ghc", "--no-install-ghc", "--lock-file", "error-on-write"]
 
 testArgs :: [String]
-testArgs = ["test", "--rerun-tests", "--haddock", "--no-haddock-deps", "--no-haddock-hyperlink-source",
+testArgs = ["test", "--run-tests", "--rerun-tests", "--haddock", "--no-haddock-deps", "--no-haddock-hyperlink-source",
             "--ghc-options=-Wall -Wcompat -Werror", "--ta", "--seed=9124"]
 
 output :: FilePath -> [String] -> IO String
