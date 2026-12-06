@@ -28,6 +28,8 @@ library:
 
 internal-libraries:
   client-internal:
+    verbatim:
+      visibility: private
     source-dirs: internal
     exposed-modules:
       - SEC.Edgar.Client.Internal

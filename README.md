@@ -58,6 +58,20 @@ configuration is `InvalidIdentity`. An HTTP transport exception is
 available for callers that need its details. Asynchronous cancellation still
 propagates.
 
+## Package boundary
+
+Import `SEC.Edgar.Client` from the main Cabal library. The public examples in
+`examples/` use that façade. The Hspec suite and the `edgar-tutorials` example
+executable share those examples and use `RecordedSession` to supply reply and
+clock fixtures. The existing tutorial command runs the bundled offline lessons.
+
+`client-internal` is a private Cabal sublibrary. Its `exposed-modules` entry
+makes `SEC.Edgar.Client.Internal` visible to sibling components with an explicit
+dependency. The façade, test suite and example executable link the same `Client`
+implementation, so a client built with the injected transport or clock runs
+through the public operations. Downstream Cabal packages can depend on the main
+library and cannot select the private sublibrary.
+
 ## Verify
 
 ```sh
