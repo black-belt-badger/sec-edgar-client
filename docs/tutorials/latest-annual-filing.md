@@ -1,17 +1,59 @@
 # Find the latest annual filing for SBUX
 
-Design draft for the first implementation. Start with a ticker and an identifying User-Agent. Finish with the filing date, accession and primary document URL of the most recent 10-K in the supplied recent submissions.
+You have a ticker and want a link to the annual report. In the recorded session, asking for `SBUX` should give you this result.
 
-The proposed client entry point is:
-
-```haskell
-execute :: Client -> Operation a -> IO (Either ClientError a)
+```text
+10-K filed 2025-11-14
+Accession 0000829224-25-000114
+https://www.sec.gov/Archives/edgar/data/829224/000082922425000114/sbux-20250928.htm
 ```
 
-1. Construct one client with your organization and contact email. Reuse it for both requests.
-2. Execute `prepareTickerTable`. Apply `lookupTicker "SBUX"` to the result. A unique match gives CIK 829224. If lookup returns zero or multiple issuers, report that outcome and stop before sending a submissions request.
-3. Execute `prepareSubmissions (issuerCik issuer)` on the same client. Select the most recent filing whose form is exactly `10-K`, by filing date. Report an empty result if there is none. Show the accession even when the primary document URL is absent.
+Start with one client supplied by your application. Fetch the ticker table from `www.sec.gov`, find the issuer, then pass its CIK to the submissions operation on `data.sec.gov`. A successful lookup gives Starbucks CIK 829224. The API formats it as `CIK0000829224.json` in the request.
 
-With the [upstream captured submissions excerpt](https://github.com/black-belt-badger/sec-edgar-api/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/examples/responses/submissions.json), the expected filing date is 2025-11-14 and accession is 0000829224-25-000114. The primary document is sbux-20250928.htm. Live data can advance.
+```haskell
+import Data.List (find, sortOn)
+import Data.List.NonEmpty (NonEmpty)
+import Data.Ord (Down(..))
+import Data.Text (Text)
+import qualified Data.Text as T
+import SEC.Edgar (Filing, accession, documentUrl, filedOn, form)
+import qualified SEC.Edgar.Client as Client
+import SEC.Edgar.Operations
 
-For the first implementation, place the runnable Haskell example under examples/ and call that same source from Hspec with a recorded transport. Verify the two request destinations, identifying header, shared pacing and result without SEC access or real sleeps. Document one command that runs the example. Live execution should require an explicit choice.
+data FilingLookup
+  = UnknownTicker
+  | ChooseIssuer (NonEmpty Issuer)
+  | NoRecentAnnualReport
+  | AnnualReport Filing
+  deriving (Show)
+
+latestAnnual :: Client.Client -> Text -> IO (Either Client.ClientError FilingLookup)
+latestAnnual client ticker = do
+  table <- Client.execute client prepareTickerTable
+  case lookupTicker ticker <$> table of
+    Left err -> pure (Left err)
+    Right NoMatch -> pure (Right UnknownTicker)
+    Right (AmbiguousMatch issuers) -> pure (Right (ChooseIssuer issuers))
+    Right (UniqueMatch issuer) -> do
+      filings <- Client.execute client (prepareSubmissions (issuerCik issuer))
+      pure (selectAnnual <$> filings)
+
+selectAnnual :: [Filing] -> FilingLookup
+selectAnnual filings =
+  case find ((== "10-K") . form) (sortOn (Down . filedOn) filings) of
+    Nothing -> NoRecentAnnualReport
+    Just filing -> AnnualReport filing
+
+reportLines :: Filing -> [Text]
+reportLines filing =
+  [ form filing <> " filed " <> T.pack (show (filedOn filing))
+  , "Accession " <> accession filing
+  , maybe "Primary document unavailable" id (documentUrl filing)
+  ]
+```
+
+Call `latestAnnual client "SBUX"`. For an `AnnualReport filing`, print the three lines from `reportLines filing`. If the primary document is absent, the accession still identifies the filing. Showing the link sends two requests in total. Opening the document would be another request.
+
+“Latest” here means the greatest filing date among exact `10-K` forms in the recent submissions returned. This skips amendments such as `10-K/A` and keeps the first SEC row in a same-day tie. A company can have no matching recent filing. An unknown or ambiguous ticker ends the session after the first request.
+
+Try selecting from the two recorded filings in reverse order. You should still get the 2025 accession. Change the ticker to an unknown value and you should get `UnknownTicker` without sending a submissions request. [Ticker capture](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/company_tickers.json) · [Submissions capture](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/submissions.json) · [Create a live client](live-setup.md)
