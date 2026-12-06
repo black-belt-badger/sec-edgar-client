@@ -2,6 +2,22 @@
 
 A Haskell client for executing the five operations prepared by `sec-edgar-api` and fetching filing documents. Reuse one `SEC.Edgar.Client.Client` to share an HTTPS manager, an identifying User-Agent and request pacing across data and archive requests.
 
+## Select packages
+
+Use both `sec-edgar-api` and `sec-edgar-client` in `build-depends` when
+importing the prepared contracts and the managed client. The client
+requires `sec-edgar-api >= 0.1.0.0 && < 0.2`. Before publication,
+place the two candidate archives beside your Cabal file and use:
+
+```cabal
+packages: . sec-edgar-api-0.1.0.0.tar.gz sec-edgar-client-0.1.0.0.tar.gz
+constraints: text-iso8601 >= 0.1.1.2
+```
+
+In a directory containing only the archives and project file, omit the
+`.` package entry. Run the packaged offline tutorial with
+`cabal run edgar-tutorials`.
+
 ## Run the tutorials offline
 
 Use GHC 9.10.3, Stack 3.11.1 and Git access to the private API repository. The API revision is pinned in [stack.yaml](stack.yaml) and [stack.yaml.lock](stack.yaml.lock). The initial build may download dependencies.
@@ -122,3 +138,10 @@ dependency, selected license and package metadata are tracked in
 [issue #4](https://github.com/black-belt-badger/sec-edgar-client/issues/4).
 The Stack sdist package check is skipped for this rehearsal while the
 package still declares `license: NONE`.
+The [candidate checklist](https://github.com/black-belt-badger/sec-edgar-client/issues/4)
+covers the tested examples and the dependency on the released API.
+[Publication](https://github.com/black-belt-badger/sec-edgar-client/issues/5)
+follows separate approval and an API-first release.
+
+[Development changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) ·
+[Security reporting](SECURITY.md) · [MIT licence](LICENSE)
