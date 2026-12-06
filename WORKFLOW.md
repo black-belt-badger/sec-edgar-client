@@ -7,8 +7,7 @@ the pinned SEC EDGAR API dependency.
 
 Use the reviewed checkout on Linux with GHC 9.10.3, Stack 3.11.1,
 cabal-install 3.16.1.0, GNU gzip and GNU coreutils on `PATH`, and system zlib
-development headers (`zlib1g-dev` on Debian and Ubuntu). The current
-`license: NONE` manifest uses Cabal for this local rehearsal.
+development headers (`zlib1g-dev` on Debian and Ubuntu).
 
 ```sh
 review_dir="$(mktemp -d)"
@@ -27,10 +26,12 @@ with room for the archive. From the same checkout, run this rehearsal.
     exec --package zlib -- runghc -package=zlib -iscripts scripts/ReviewArchive.hs \
     "$archive" "$expected_sha256" "$review_dir/source"
   cd "$review_dir/source/sec-edgar-client-0.1.0.0"
-  runghc scripts/Verify.hs
   stack --system-ghc --no-install-ghc --lock-file error-on-write \
-    haddock --no-haddock-deps --no-haddock-hyperlink-source sec-edgar-client:lib
-  mkdir .stack-work/consumer
+    test --run-tests --rerun-tests --ghc-options="-Wall -Wcompat -Werror" \
+    --test-arguments=--seed=9124 --haddock --no-haddock-deps \
+    --no-haddock-hyperlink-source
+  # The consumer below uses the archive build and its locked dependencies.
+  mkdir -p .stack-work/consumer
   cat > .stack-work/consumer/Main.hs <<'HASKELL'
 {-# LANGUAGE OverloadedStrings #-}
 import qualified SEC.Edgar.Client as Client

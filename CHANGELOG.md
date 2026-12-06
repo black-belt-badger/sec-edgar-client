@@ -4,6 +4,9 @@ These entries describe development before the first Hackage publication.
 
 ## Unreleased
 
+- Added recent filing and primary-document retrieval through the shared
+  managed client, with typed errors and an offline filing walkthrough.
+
 - Adopted MIT with existing attribution, added Cabal metadata and
   bounded the paired API dependency in the library, executable and tests.
 

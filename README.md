@@ -107,7 +107,7 @@ for archive verification and installed-package checks.
 
 The [implementation issue](https://github.com/black-belt-badger/sec-edgar-client/issues/1) stops at a local review candidate with passing offline tutorials, tests, source archive and consumer build. Before integration, check GitHub Actions at the proposed head, including authenticated fetch of the pinned API repository. See [AGENTS.md](AGENTS.md).
 
-Use cabal-install 3.16.1.0, GNU tar, gzip and coreutils for the full check.
+Use cabal-install 3.16.1.0, GNU gzip, coreutils and zlib development headers for the full check.
 CI uses Ubuntu 24.04 with GHC 9.2.8, 9.4.8, 9.6.7, 9.8.4, 9.10.3 and
 9.12.4. It checks the exact PR head and the proposed merge commit on
 each compiler. Push and manual jobs check the triggering commit. To
@@ -142,8 +142,6 @@ API squash changes its SHA, update all six Client plans and regenerate
 their lockfiles before rerunning verification. The released Hackage
 dependency, selected license and package metadata are tracked in
 [issue #4](https://github.com/black-belt-badger/sec-edgar-client/issues/4).
-The Stack sdist package check is skipped for this rehearsal while the
-package still declares `license: NONE`.
 The [candidate checklist](https://github.com/black-belt-badger/sec-edgar-client/issues/4)
 covers the tested examples and the dependency on the released API.
 [Publication](https://github.com/black-belt-badger/sec-edgar-client/issues/5)

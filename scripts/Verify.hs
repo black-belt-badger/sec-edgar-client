@@ -50,9 +50,10 @@ main = do
   let stackDir = work </> "stack"
       cabalDir = work </> "cabal"
   mapM_ createDirectory [stackDir, cabalDir]
-  stack ["--hpack-force", "sdist", "--ignore-check", "--tar-dir", stackDir]
+  stack ["--hpack-force", "sdist", "--tar-dir", stackDir]
   generated <- Bytes.readFile cabalFile
   require (generated == manifest) ("Regenerate " ++ cabalFile ++ " with Hpack 0.39.6")
+  callProcess "cabal" ["check"]
   callProcess "cabal" ["sdist", "--output-directory=" ++ cabalDir]
   expectedFiles <- map (dropDotSlash . normalise) . lines <$> output "cabal" ["sdist", "--list-only"]
   let inventory = work </> "expected-files.txt"
