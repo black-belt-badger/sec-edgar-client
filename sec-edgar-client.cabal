@@ -10,6 +10,8 @@ synopsis:       Execute prepared SEC EDGAR operations
 license:        NONE
 build-type:     Simple
 extra-source-files:
+    scripts/Tutorials.hs
+    scripts/Verify.hs
     AGENTS.md
     README.md
     package.yaml

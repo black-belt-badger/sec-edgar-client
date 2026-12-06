@@ -15,7 +15,7 @@ Start with [Find the latest annual filing](latest-annual-filing.md). It takes a 
 
 ### Run the recorded session
 
-From the repository root, run `stack --system-ghc --no-install-ghc --lock-file error-on-write run edgar-tutorials` with the [build prerequisites](../../README.md#run-the-tutorials-offline). The runner shares one client across the examples and reads the five bundled fixture excerpts. The opening report is the 10-K with the greatest filing date in the submissions excerpt. The runner ends with a recorded 429 and the virtual send times.
+From the repository root, run `runghc scripts/Tutorials.hs` with the [build prerequisites](../../README.md#run-the-tutorials-offline). The runner shares one client across the examples and reads the five bundled fixture excerpts. The opening report is the 10-K with the greatest filing date in the submissions excerpt. The runner ends with a recorded 429 and the virtual send times.
 
 ### Reading the Haskell
 
