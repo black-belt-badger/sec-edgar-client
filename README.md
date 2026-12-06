@@ -1,10 +1,10 @@
 # sec-edgar-client
 
-A Haskell client for executing the five operations prepared by `sec-edgar-api`. Reuse one `SEC.Edgar.Client.Client` to share an HTTPS manager, an identifying User-Agent and request pacing across ticker, submissions and XBRL requests.
+A Haskell client for executing the five operations prepared by `sec-edgar-api` and fetching filing documents. Reuse one `SEC.Edgar.Client.Client` to share an HTTPS manager, an identifying User-Agent and request pacing across data and archive requests.
 
 ## Run the tutorials offline
 
-Use GHC 9.10.3, Stack 3.11.1 and Git access to the private API repository. Stack pins [sec-edgar-api at `cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b`](https://github.com/black-belt-badger/sec-edgar-api/tree/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b). The initial build may download dependencies.
+Use GHC 9.10.3, Stack 3.11.1 and Git access to the private API repository. The API revision is pinned in [stack.yaml](stack.yaml) and [stack.yaml.lock](stack.yaml.lock). The initial build may download dependencies.
 
 ```sh
 runghc scripts/Tutorials.hs
@@ -14,12 +14,56 @@ The runner reads bundled [response excerpts](examples/responses/README.md). It s
 
 Start with [the annual filing tutorial](docs/tutorials/latest-annual-filing.md) or browse [all eight tutorials](docs/tutorials/README.md).
 
+## Fetch a filing on demand
+
+The [`firstEightK` example](examples/ReadFiling.hs) reads recent submissions and
+fetches the first 8-K with a primary document in the SEC's source order. The
+result contains the document bytes. To try the example with your own identifying
+User-Agent, start a REPL from this checkout.
+
+```console
+stack --system-ghc --no-install-ghc --lock-file error-on-write repl sec-edgar-client:test:spec
+```
+
+```haskell
+:set -XOverloadedStrings
+import SEC.Edgar (parseCik)
+import qualified SEC.Edgar.Client as Client
+import qualified Data.ByteString.Lazy as Bytes
+import ReadFiling (firstEightK)
+Right client <- Client.newClient "Your Organization you@example.com"
+Just starbucks <- pure (parseCik "829224")
+result <- firstEightK client starbucks
+print (fmap (fmap Bytes.length) result)
+```
+
+Replace the example contact with your organization and monitored email before
+making a live request. Use `Client.recentFilings` to inspect filing metadata
+before calling `Client.readPrimaryDocument` for a specific filing. A missing
+primary document returns `Right Nothing` without an archive request.
+
+### Migrating from the filing client in `SEC.Edgar`
+
+Keep importing `Cik`, `Filing`, and their accessors from `SEC.Edgar`. Import
+`Client`, `newClient`, `recentFilings`, and `readPrimaryDocument` from
+`SEC.Edgar.Client`. Tests in this repository inject a transport and clock
+through the private client test support.
+
+Handle `Either ClientError` inside the returned `IO`. Invalid User-Agent
+configuration is `InvalidIdentity`. An HTTP transport exception is
+`TransportError`. An unsuccessful HTTP status from either request is
+`ResponseError (UnsuccessfulStatus status)`. Malformed submissions are
+`ResponseError (InvalidJson diagnostic)` or
+`ResponseError (InvalidPayload diagnostic)`. The original HTTP exception is
+available for callers that need its details. Asynchronous cancellation still
+propagates.
+
 ## Verify
 
 ```sh
 runghc scripts/Verify.hs
 ```
 
-The suite builds with warnings treated as errors and exercises the runnable examples with injected transport and time. The existing filing-specific `SEC.Edgar` API remains available through `sec-edgar-api`. This client deals with prepared operations and does not fetch primary documents.
+The suite builds with warnings treated as errors and exercises the runnable examples with injected transport and time, including the primary-document walkthrough.
 
 The [implementation issue](https://github.com/black-belt-badger/sec-edgar-client/issues/1) stops at a local review candidate with passing offline tutorials, tests, source archive and consumer build. Before integration, check GitHub Actions at the proposed head, including authenticated fetch of the pinned API repository. See [AGENTS.md](AGENTS.md).

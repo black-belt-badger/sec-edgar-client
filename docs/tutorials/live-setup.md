@@ -24,7 +24,7 @@ openConfiguredClient = do
         Right client -> Right client
 ```
 
-The constructor rejects blank values and bytes outside printable ASCII before any SEC request. The operator supplies accurate contact information. Store the resulting client in the application environment and reuse it across calls and threads. The existing `SEC.Edgar.newClient` constructs the older filing-specific client. Import the new module qualified to make the choice explicit.
+The constructor rejects blank values and bytes outside printable ASCII before any SEC request. The operator supplies accurate contact information. Store the resulting client in the application environment and reuse it across calls and threads. Use the same client for `Client.execute`, `Client.recentFilings`, and `Client.readPrimaryDocument`.
 
 ### Make the first live run explicit
 

@@ -17,6 +17,7 @@ extra-source-files:
   - examples/responses/README.md
 data-files:
   - examples/responses/*.json
+  - examples/responses/*.htm
 
 library:
   source-dirs: src
@@ -36,6 +37,7 @@ internal-libraries:
       - http-client-tls
       - http-types
       - sec-edgar-api
+      - text
 
 executables:
   edgar-tutorials:

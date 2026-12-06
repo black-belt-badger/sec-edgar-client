@@ -32,7 +32,9 @@ data-files:
     examples/responses/companyconcept.json
     examples/responses/companyfacts.json
     examples/responses/frames.json
+    examples/responses/recent-eight-k.json
     examples/responses/submissions.json
+    examples/responses/primary-eight-k.htm
 
 library
   exposed-modules:
@@ -66,6 +68,7 @@ library client-internal
     , http-client-tls
     , http-types
     , sec-edgar-api
+    , text
   default-language: Haskell2010
 
 executable edgar-tutorials
@@ -77,6 +80,7 @@ executable edgar-tutorials
       Frames
       LatestAnnual
       LiveSetup
+      ReadFiling
       RecordedSession
       TickerLookup
       Paths_sec_edgar_client
@@ -104,6 +108,7 @@ test-suite spec
   main-is: Spec.hs
   other-modules:
       ClientSpec
+      ReadFilingSpec
       TutorialSpec
       CompanyConcept
       CompanyFacts
@@ -111,6 +116,7 @@ test-suite spec
       Frames
       LatestAnnual
       LiveSetup
+      ReadFiling
       RecordedSession
       TickerLookup
       Paths_sec_edgar_client

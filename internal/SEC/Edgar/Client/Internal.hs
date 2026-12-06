@@ -3,6 +3,8 @@ module SEC.Edgar.Client.Internal
   , ClientError(..)
   , newClient
   , execute
+  , recentFilings
+  , readPrimaryDocument
   , Clock(..)
   , Transport
   , clientWithTransport
@@ -18,6 +20,7 @@ import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Lazy as Lazy
 import Data.IORef (atomicModifyIORef', newIORef)
+import qualified Data.Text as Text
 import Data.Word (Word64)
 import GHC.Clock (getMonotonicTimeNSec)
 import Network.HTTP.Client
@@ -25,7 +28,9 @@ import Network.HTTP.Client.Internal (mWrapException)
 import Network.HTTP.Client.TLS (tlsManagerSettings)
 import Network.HTTP.Types.Header (hUserAgent)
 import Network.HTTP.Types.Status (Status, statusIsSuccessful)
-import SEC.Edgar.Operations (Operation, OperationError, interpretResponse, operationRequest)
+import SEC.Edgar (Cik, Filing, documentUrl)
+import SEC.Edgar.Operations
+  (Operation, OperationError(UnsuccessfulStatus), interpretResponse, operationRequest, prepareSubmissions)
 
 newtype Client = Client (Request -> IO (Status, Lazy.ByteString))
 
@@ -101,11 +106,33 @@ makeClient agent clock transport = do
 -- successful response body to the API interpreter. Asynchronous cancellation
 -- propagates to the caller.
 execute :: Client -> Operation a -> IO (Either ClientError a)
-execute (Client send) operation = do
-  result <- try (send (operationRequest operation))
+execute client operation =
+  executeRequest client (pure (operationRequest operation)) (interpretResponse operation)
+
+-- | Return the recent filings in submissions order.
+recentFilings :: Client -> Cik -> IO (Either ClientError [Filing])
+recentFilings client = execute client . prepareSubmissions
+
+-- | Fetch the validated archive document. A filing without a primary
+-- document returns @Right Nothing@ without a request.
+readPrimaryDocument :: Client -> Filing -> IO (Either ClientError (Maybe Lazy.ByteString))
+readPrimaryDocument client filing = case documentUrl filing of
+  Nothing -> pure (Right Nothing)
+  Just url -> executeRequest client (parseRequest (Text.unpack url)) $ \status body ->
+    if statusIsSuccessful status
+      then Right (Just body)
+      else Left (UnsuccessfulStatus status)
+
+executeRequest
+  :: Client
+  -> IO Request
+  -> (Status -> Lazy.ByteString -> Either OperationError a)
+  -> IO (Either ClientError a)
+executeRequest (Client send) request interpret = do
+  result <- try (request >>= send)
   pure $ case result of
     Left exception -> Left (TransportError exception)
-    Right (status, body) -> first ResponseError (interpretResponse operation status body)
+    Right (status, body) -> first ResponseError (interpret status body)
 
 paced :: Clock -> MVar (Maybe Word64) -> (IO () -> IO a) -> IO a
 paced clock lastStart send = mask $ \restore -> do

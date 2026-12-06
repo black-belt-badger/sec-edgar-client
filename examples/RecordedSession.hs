@@ -10,7 +10,7 @@ import Data.ByteString (ByteString)
 import qualified Data.ByteString.Lazy as Lazy
 import Data.IORef (atomicModifyIORef', modifyIORef', newIORef, readIORef)
 import Data.Word (Word64)
-import Network.HTTP.Client (host, method, path, port, queryString, requestHeaders, secure)
+import Network.HTTP.Client (host, method, path, port, queryString, redirectCount, requestHeaders, secure)
 import Network.HTTP.Types.Header (hUserAgent)
 import Network.HTTP.Types.Status (Status)
 import Paths_sec_edgar_client (getDataFileName)
@@ -51,6 +51,7 @@ replay clock script = do
           Just (Route destination route _, response)
             | method request == "GET"
             , secure request && port request == 443
+            , redirectCount request == 0
             , host request == destination && path request == route && queryString request == ""
             , [exampleIdentity] == [value | (name, value) <- requestHeaders request, name == hUserAgent] -> do
                 now <- monotonicTime clock

@@ -19,7 +19,7 @@ From the repository root, run `runghc scripts/Tutorials.hs` with the [build prer
 
 ### Reading the Haskell
 
-The examples use `OverloadedStrings`. Qualify `SEC.Edgar.Client` as `Client` to distinguish it from the filing-specific client in `SEC.Edgar`. The client owns a shared transport and pacing state. A value of type `Operation a` already contains the request and its decoder. The result type follows from the operation you pass to `execute`.
+The examples use `OverloadedStrings`. The examples qualify `SEC.Edgar.Client` as `Client` and import filing types from `SEC.Edgar`. The client owns a shared transport and pacing state. A value of type `Operation a` already contains the request and its decoder. The result type follows from the operation you pass to `execute`.
 
 ```haskell
 execute :: Client -> Operation a -> IO (Either ClientError a)
