@@ -4,7 +4,7 @@ version: 0.1.0.0
 synopsis: Execute prepared SEC EDGAR operations
 build-type: Simple
 license: NONE
-extra-source-files: README.md, docs/tutorials/latest-annual-filing.md
+extra-source-files: README.md, docs/tutorials/*.md
 
 library
   exposed-modules: SEC.Edgar.Client
