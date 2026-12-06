@@ -8,8 +8,8 @@ Use one client with a recording transport and a monotonic clock under test contr
 
 | Expected request, in order | Response to return |
 | --- | --- |
-| GET `www.sec.gov/files/company_tickers.json` | HTTP 200, [company_tickers.json](https://github.com/black-belt-badger/sec-edgar/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/examples/responses/company_tickers.json) |
-| GET `data.sec.gov/submissions/CIK0000829224.json` | HTTP 200, [submissions.json](https://github.com/black-belt-badger/sec-edgar/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/examples/responses/submissions.json) |
+| GET `www.sec.gov/files/company_tickers.json` | HTTP 200, [company_tickers.json](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/company_tickers.json) |
+| GET `data.sec.gov/submissions/CIK0000829224.json` | HTTP 200, [submissions.json](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/submissions.json) |
 
 1. Pass the recording client to the same `latestAnnual client "SBUX"` used by the application.
 2. Assert that the accession is `0000829224-25-000114`, the trace has exactly those two requests in order, and both requests have the synthetic identity exactly once.
@@ -21,7 +21,7 @@ Use one client with a recording transport and a monotonic clock under test contr
 From the pinned API checkout in the [tutorial index](README.md#what-you-can-run-today), open its library REPL:
 
 ```bash
-stack --system-ghc --no-install-ghc --lock-file error-on-write repl sec-edgar:lib
+stack --system-ghc --no-install-ghc --lock-file error-on-write repl sec-edgar-api:lib
 ```
 
 Paste the following commands at the GHCi prompt. The success patterns here are assertions about the two known captures. The application version handles all lookup outcomes in [the first tutorial](latest-annual-filing.md).
@@ -46,7 +46,7 @@ Expect a URL ending in `/submissions/CIK0000829224.json` and two accessions, fir
 
 ### Make two callers contend for the same client
 
-The older filing client spaces request starts by 125 ms. Use that as the proposed per-client default. A single shared manager and scheduler serve both hosts and all operations. Each process or separately constructed client has its own state. The interval is a local design choice, and an operator must account for other traffic sharing the same network identity. [Existing filing client](https://github.com/black-belt-badger/sec-edgar/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/src/SEC/Edgar.hs)
+The older filing client spaces request starts by 125 ms. Use that as the proposed per-client default. A single shared manager and scheduler serve both hosts and all operations. Each process or separately constructed client has its own state. The interval is a local design choice, and an operator must account for other traffic sharing the same network identity. [Existing filing client](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/src/SEC/Edgar.hs)
 
 Start virtual time at zero. Release two ready callers together, one requesting Company Facts and the other Frames, using the same client. Hold the first response open. Let the scheduler advance virtual time when waiting and record the instant each send begins.
 

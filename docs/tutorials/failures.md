@@ -38,4 +38,4 @@ import SEC.Edgar.Operations
 rateLimited = interpretResponse prepareTickerTable status429 "<html>slow down</html>"
 ```
 
-Inspect `rateLimited`. Its status is 429 even though the body is HTML. In the future client session, the same result should be wrapped in `Client.ResponseError`. [Pinned interpreter](https://github.com/black-belt-badger/sec-edgar/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/src/SEC/Edgar/Operations.hs) · [Replay a session](replay-and-pacing.md)
+Inspect `rateLimited`. Its status is 429 even though the body is HTML. In the future client session, the same result should be wrapped in `Client.ResponseError`. [Pinned interpreter](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/src/SEC/Edgar/Operations.hs) · [Replay a session](replay-and-pacing.md)

@@ -29,7 +29,7 @@ shares2024 = selectFacts (Concept "dei" "EntityCommonStockSharesOutstanding") "s
   (Instant (fromGregorian 2024 11 13))
 ```
 
-After `companyMeasures client cik` succeeds, apply `catalogue`, `income2024` and `shares2024` to the returned `facts`. The excerpt contains three concepts. [Company Facts capture](https://github.com/black-belt-badger/sec-edgar/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/examples/responses/companyfacts.json)
+After `companyMeasures client cik` succeeds, apply `catalogue`, `income2024` and `shares2024` to the returned `facts`. The excerpt contains three concepts. [Company Facts capture](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/companyfacts.json)
 
 | Concept | Unit | What the selection shows |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Move a caller to live HTTPS
 
-Once the proposed client is implemented, switching the annual filing example to live data should require changing only how you construct its client. Supply an identifying User-Agent for your application, including an organization name and a monitored contact email. The SEC data routes use public information and require no API key. [SEC access guidance and references](https://github.com/black-belt-badger/sec-edgar/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/examples/responses/README.md)
+Once the proposed client is implemented, switching the annual filing example to live data should require changing only how you construct its client. Supply an identifying User-Agent for your application, including an organization name and a monitored contact email. The SEC data routes use public information and require no API key. [SEC access guidance and references](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/README.md)
 
 ### Construct one client at startup
 

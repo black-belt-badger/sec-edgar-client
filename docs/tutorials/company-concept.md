@@ -19,7 +19,7 @@ assetsAtYearEnd client cik = do
 
 Pass the `issuerCik` from the [ticker lookup](ticker-lookup.md). For each returned row, read `measurementValue (observationMeasurement row)`, `observationFiledOn row` and `observationAccession row`. Keep the selected unit, USD, alongside the exact decimal value. This example treats a missing USD group as an empty selection.
 
-All five rows report **31,339,300,000 USD** at the same instant. Each accession identifies a separate filing. [Company Concept capture](https://github.com/black-belt-badger/sec-edgar/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/examples/responses/companyconcept.json)
+All five rows report **31,339,300,000 USD** at the same instant. Each accession identifies a separate filing. [Company Concept capture](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/companyconcept.json)
 
 | Filing date | Form | Accession |
 | --- | --- | --- |

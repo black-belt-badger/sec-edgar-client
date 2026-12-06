@@ -20,13 +20,13 @@ The client module on the bootstrap branch is empty. The tutorials propose its in
 To inspect the underlying data now, run the API library’s offline example from a fresh checkout. This requires access to the private repository, Stack 3.11.1 and GHC 9.10.3. Stack may download build dependencies.
 
 ```bash
-git clone https://github.com/black-belt-badger/sec-edgar.git edgar-api-tutorial
+git clone https://github.com/black-belt-badger/sec-edgar-api.git edgar-api-tutorial
 cd edgar-api-tutorial
-git switch --detach 55b3f45f6243f93a4c6e741c6e7bc05b10e28e03
-stack --system-ghc --no-install-ghc --lock-file error-on-write repl sec-edgar:lib sec-edgar:test:spec --ghci-options='-e EdgarData.main'
+git switch --detach cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b
+stack --system-ghc --no-install-ghc --lock-file error-on-write repl sec-edgar-api:lib sec-edgar-api:test:spec --ghci-options='-e EdgarData.main'
 ```
 
-You will see five GET destinations, both annual filings, and financial observations with their units and dates. The requests are interpreted using local responses. The API example deliberately selects the **2024** annual filing. The first client lesson selects the **latest by filing date** in the excerpt, which is the **2025** filing. [API example](https://github.com/black-belt-badger/sec-edgar/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/examples/EdgarData.hs) · [Fixture guide](https://github.com/black-belt-badger/sec-edgar/blob/55b3f45f6243f93a4c6e741c6e7bc05b10e28e03/examples/responses/README.md)
+You will see five GET destinations, both annual filings, and financial observations with their units and dates. The requests are interpreted using local responses. The API example deliberately selects the **2024** annual filing. The first client lesson selects the **latest by filing date** in the excerpt, which is the **2025** filing. [API example](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/EdgarData.hs) · [Fixture guide](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/README.md)
 
 ### Reading the Haskell
 
