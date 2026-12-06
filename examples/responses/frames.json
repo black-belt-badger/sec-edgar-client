@@ -1,0 +1,26 @@
+{
+  "taxonomy": "us-gaap",
+  "tag": "Assets",
+  "ccp": "CY2024Q3I",
+  "uom": "USD",
+  "label": "Assets",
+  "pts": 5752,
+  "data": [
+    {
+      "accn": "0000829224-25-000114",
+      "cik": 829224,
+      "entityName": "Starbucks Corporation",
+      "loc": "US-WA",
+      "end": "2024-09-29",
+      "val": 31339300000
+    },
+    {
+      "accn": "0001058090-24-000050",
+      "cik": 1058090,
+      "entityName": "CHIPOTLE MEXICAN GRILL, INC.",
+      "loc": "US-CA",
+      "end": "2024-09-30",
+      "val": 9011670000
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "cik": 829224,
+  "entityName": "Starbucks Corporation",
+  "facts": {
+    "dei": {
+      "EntityCommonStockSharesOutstanding": {
+        "label": "Entity Common Stock, Shares Outstanding",
+        "units": {
+          "shares": [
+            {
+              "end": "2024-11-13",
+              "val": 1133800000,
+              "accn": "0000829224-24-000057",
+              "fy": 2024,
+              "fp": "FY",
+              "form": "10-K",
+              "filed": "2024-11-20",
+              "frame": "CY2024Q3I"
+            }
+          ]
+        }
+      }
+    },
+    "us-gaap": {
+      "Assets": {
+        "label": "Assets",
+        "units": {
+          "USD": [
+            {
+              "end": "2024-09-29",
+              "val": 31339300000,
+              "accn": "0000829224-24-000057",
+              "fy": 2024,
+              "fp": "FY",
+              "form": "10-K",
+              "filed": "2024-11-20"
+            },
+            {
+              "end": "2024-09-29",
+              "val": 31339300000,
+              "accn": "0000829224-25-000014",
+              "fy": 2025,
+              "fp": "Q1",
+              "form": "10-Q",
+              "filed": "2025-01-28"
+            },
+            {
+              "end": "2024-09-29",
+              "val": 31339300000,
+              "accn": "0000829224-25-000034",
+              "fy": 2025,
+              "fp": "Q2",
+              "form": "10-Q",
+              "filed": "2025-04-29"
+            },
+            {
+              "end": "2024-09-29",
+              "val": 31339300000,
+              "accn": "0000829224-25-000058",
+              "fy": 2025,
+              "fp": "Q3",
+              "form": "10-Q",
+              "filed": "2025-07-29"
+            },
+            {
+              "end": "2024-09-29",
+              "val": 31339300000,
+              "accn": "0000829224-25-000114",
+              "fy": 2025,
+              "fp": "FY",
+              "form": "10-K",
+              "filed": "2025-11-14",
+              "frame": "CY2024Q3I"
+            }
+          ]
+        }
+      },
+      "NetIncomeLoss": {
+        "label": "Net Income (Loss) Attributable to Parent",
+        "units": {
+          "USD": [
+            {
+              "start": "2023-10-02",
+              "end": "2024-09-29",
+              "val": 3760900000,
+              "accn": "0000829224-24-000057",
+              "fy": 2024,
+              "fp": "FY",
+              "form": "10-K",
+              "filed": "2024-11-20"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

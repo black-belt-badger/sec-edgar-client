@@ -7,22 +7,77 @@ ghc-options: -Wall
 dependencies:
   - base >= 4.20 && < 4.21
 extra-source-files:
+  - AGENTS.md
   - README.md
   - package.yaml
+  - stack.yaml
+  - stack.yaml.lock
+  - scripts/*.sh
   - docs/tutorials/*.md
+  - examples/responses/README.md
+data-files:
+  - examples/responses/*.json
 
 library:
   source-dirs: src
   exposed-modules:
     - SEC.Edgar.Client
+  dependencies:
+    - sec-edgar-client:client-internal
+
+internal-libraries:
+  client-internal:
+    source-dirs: internal
+    exposed-modules:
+      - SEC.Edgar.Client.Internal
+    dependencies:
+      - bytestring
+      - http-client
+      - http-client-tls
+      - http-types
+      - sec-edgar-api
+
+executables:
+  edgar-tutorials:
+    main: Main.hs
+    source-dirs:
+      - tutorial
+      - examples
+    generated-other-modules:
+      - Paths_sec_edgar_client
+    dependencies:
+      - bytestring
+      - containers
+      - http-client
+      - http-types
+      - sec-edgar-api
+      - sec-edgar-client
+      - sec-edgar-client:client-internal
+      - text
+      - time
 
 tests:
   spec:
     main: Spec.hs
     source-dirs:
       - test
+      - examples
     build-tools:
       - hspec-discover:hspec-discover
     dependencies:
+      - aeson
+      - async
+      - bytestring
+      - containers
       - hspec
+      - http-client
+      - http-types
+      - QuickCheck
+      - sec-edgar-api
       - sec-edgar-client
+      - sec-edgar-client:client-internal
+      - text
+      - time
+      - tls
+    generated-other-modules:
+      - Paths_sec_edgar_client

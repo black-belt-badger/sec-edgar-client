@@ -1,0 +1,88 @@
+{
+  "cik": "0000829224",
+  "name": "STARBUCKS CORP",
+  "tickers": [
+    "SBUX"
+  ],
+  "exchanges": [
+    "Nasdaq"
+  ],
+  "sic": "5810",
+  "sicDescription": "Retail-Eating & Drinking Places",
+  "filings": {
+    "recent": {
+      "accessionNumber": [
+        "0000829224-25-000114",
+        "0000829224-24-000057"
+      ],
+      "filingDate": [
+        "2025-11-14",
+        "2024-11-20"
+      ],
+      "reportDate": [
+        "2025-09-28",
+        "2024-09-29"
+      ],
+      "acceptanceDateTime": [
+        "2025-11-14T21:08:41.000Z",
+        "2024-11-20T21:08:06.000Z"
+      ],
+      "act": [
+        "34",
+        "34"
+      ],
+      "form": [
+        "10-K",
+        "10-K"
+      ],
+      "fileNumber": [
+        "000-20322",
+        "000-20322"
+      ],
+      "filmNumber": [
+        "251486050",
+        "241480390"
+      ],
+      "items": [
+        "",
+        ""
+      ],
+      "core_type": [
+        "XBRL",
+        "XBRL"
+      ],
+      "size": [
+        18541556,
+        18088327
+      ],
+      "isXBRL": [
+        1,
+        1
+      ],
+      "isInlineXBRL": [
+        1,
+        1
+      ],
+      "isXBRLNumeric": [
+        null,
+        null
+      ],
+      "primaryDocument": [
+        "sbux-20250928.htm",
+        "sbux-20240929.htm"
+      ],
+      "primaryDocDescription": [
+        "10-K",
+        "10-K"
+      ]
+    },
+    "files": [
+      {
+        "name": "CIK0000829224-submissions-001.json",
+        "filingCount": 1184,
+        "filingFrom": "1994-06-09",
+        "filingTo": "2016-02-04"
+      }
+    ]
+  }
+}
