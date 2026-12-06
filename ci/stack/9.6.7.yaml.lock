@@ -5,15 +5,15 @@
 
 packages:
 - completed:
-    commit: 9776856bcdbcb1a7580507d0d2ce8eba72503103
+    commit: afaafb73b39d50be70d87b3857182807c13dae09
     git: https://github.com/black-belt-badger/sec-edgar-api.git
     name: sec-edgar-api
     pantry-tree:
-      sha256: 0afbd39d3fbe8b30ba345fe047a18fb27792cd71fdf75e49b2fa62656c695d61
-      size: 2168
+      sha256: 1662f161fa18f6fe2ab5f32f7a2f433bc71c8070467cfd6d0a327cebf213ed9c
+      size: 2446
     version: 0.1.0.0
   original:
-    commit: 9776856bcdbcb1a7580507d0d2ce8eba72503103
+    commit: afaafb73b39d50be70d87b3857182807c13dae09
     git: https://github.com/black-belt-badger/sec-edgar-api.git
 - completed:
     hackage: binary-0.8.9.3@sha256:8b03c7fd5a7f6803280fba87e38d534beb1dc92fec975de5bd36200633996ef2,6576
