@@ -11,8 +11,14 @@ place the two candidate archives beside your Cabal file and use:
 
 ```cabal
 packages: . sec-edgar-api-0.1.0.0.tar.gz sec-edgar-client-0.1.0.0.tar.gz
-constraints: text-iso8601 >= 0.1.1.2
+constraints:
+  text-iso8601 >= 0.1.1.2,
+  crypton-x509 >= 1.9.1,
+  crypton-x509-validation >= 1.9.1
 ```
+
+The X.509 constraints select versions with the certificate validation fix.
+[HSEC-2026-0008](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0008.html)
 
 In a directory containing only the archives and project file, omit the
 `.` package entry. Run the packaged offline tutorial with
