@@ -1,0 +1,28 @@
+name: sec-edgar-client
+version: 0.1.0.0
+synopsis: Execute prepared SEC EDGAR operations
+license: NONE
+language: Haskell2010
+ghc-options: -Wall
+dependencies:
+  - base >= 4.20 && < 4.21
+extra-source-files:
+  - README.md
+  - package.yaml
+  - docs/tutorials/*.md
+
+library:
+  source-dirs: src
+  exposed-modules:
+    - SEC.Edgar.Client
+
+tests:
+  spec:
+    main: Spec.hs
+    source-dirs:
+      - test
+    build-tools:
+      - hspec-discover:hspec-discover
+    dependencies:
+      - hspec
+      - sec-edgar-client

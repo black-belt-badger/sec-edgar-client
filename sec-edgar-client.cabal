@@ -1,22 +1,56 @@
-cabal-version: 3.0
-name: sec-edgar-client
-version: 0.1.0.0
-synopsis: Execute prepared SEC EDGAR operations
-build-type: Simple
-license: NONE
-extra-source-files: README.md, docs/tutorials/*.md
+cabal-version: 2.2
+
+-- This file has been generated from package.yaml by hpack version 0.39.6.
+--
+-- see: https://github.com/sol/hpack
+
+name:           sec-edgar-client
+version:        0.1.0.0
+synopsis:       Execute prepared SEC EDGAR operations
+license:        NONE
+build-type:     Simple
+extra-source-files:
+    README.md
+    package.yaml
+    docs/tutorials/company-concept.md
+    docs/tutorials/company-facts.md
+    docs/tutorials/failures.md
+    docs/tutorials/frames.md
+    docs/tutorials/latest-annual-filing.md
+    docs/tutorials/live-setup.md
+    docs/tutorials/README.md
+    docs/tutorials/replay-and-pacing.md
+    docs/tutorials/ticker-lookup.md
 
 library
-  exposed-modules: SEC.Edgar.Client
-  hs-source-dirs: src
-  build-depends: base >=4.20 && <4.21
-  default-language: Haskell2010
+  exposed-modules:
+      SEC.Edgar.Client
+  other-modules:
+      Paths_sec_edgar_client
+  autogen-modules:
+      Paths_sec_edgar_client
+  hs-source-dirs:
+      src
   ghc-options: -Wall
+  build-depends:
+      base ==4.20.*
+  default-language: Haskell2010
 
 test-suite spec
   type: exitcode-stdio-1.0
   main-is: Spec.hs
-  hs-source-dirs: test
-  build-depends: base, hspec, sec-edgar-client
-  default-language: Haskell2010
+  other-modules:
+      BootstrapSpec
+      Paths_sec_edgar_client
+  autogen-modules:
+      Paths_sec_edgar_client
+  hs-source-dirs:
+      test
   ghc-options: -Wall
+  build-tool-depends:
+      hspec-discover:hspec-discover
+  build-depends:
+      base ==4.20.*
+    , hspec
+    , sec-edgar-client
+  default-language: Haskell2010
