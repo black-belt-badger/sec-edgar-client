@@ -1,0 +1,22 @@
+cabal-version: 3.0
+name: sec-edgar-client
+version: 0.1.0.0
+synopsis: Execute prepared SEC EDGAR operations
+build-type: Simple
+license: NONE
+extra-source-files: README.md, docs/tutorials/latest-annual-filing.md
+
+library
+  exposed-modules: SEC.Edgar.Client
+  hs-source-dirs: src
+  build-depends: base >=4.20 && <4.21
+  default-language: Haskell2010
+  ghc-options: -Wall
+
+test-suite spec
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  hs-source-dirs: test
+  build-depends: base, hspec, sec-edgar-client
+  default-language: Haskell2010
+  ghc-options: -Wall

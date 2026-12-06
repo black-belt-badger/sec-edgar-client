@@ -1,0 +1,34 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: haskell
+        uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
+        with:
+          ghc-version: '9.10.3'
+          enable-stack: true
+          stack-version: '3.11.1'
+          cabal-update: false
+      - name: Cache Stack dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ${{ steps.haskell.outputs.stack-root }}/snapshots
+            ${{ steps.haskell.outputs.stack-root }}/pantry
+            ${{ steps.haskell.outputs.stack-root }}/stack.sqlite3
+            ${{ steps.haskell.outputs.stack-root }}/setup-exe-cache
+          key: stack-deps-ubuntu-24.04-${{ runner.arch }}-${{ steps.haskell.outputs.ghc-version }}-${{ steps.haskell.outputs.stack-version }}-${{ hashFiles('stack.yaml', 'stack.yaml.lock', '**/*.cabal') }}
+      - name: Verify
+        run: ./scripts/verify.sh
