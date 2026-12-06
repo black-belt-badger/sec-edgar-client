@@ -7,12 +7,12 @@ ghc-options: -Wall
 dependencies:
   - base >= 4.20 && < 4.21
 extra-source-files:
+  - scripts/*.hs
   - AGENTS.md
   - README.md
   - package.yaml
   - stack.yaml
   - stack.yaml.lock
-  - scripts/*.sh
   - docs/tutorials/*.md
   - examples/responses/README.md
 data-files:
