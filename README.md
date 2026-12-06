@@ -79,6 +79,9 @@ runghc scripts/Verify.hs
 ```
 
 The suite builds with warnings treated as errors and exercises the runnable examples with injected transport and time, including the primary-document walkthrough.
+See the [source archive rehearsal](WORKFLOW.md#review-a-source-archive)
+for archive verification and installed-package checks.
+
 
 The [implementation issue](https://github.com/black-belt-badger/sec-edgar-client/issues/1) stops at a local review candidate with passing offline tutorials, tests, source archive and consumer build. Before integration, check GitHub Actions at the proposed head, including authenticated fetch of the pinned API repository. See [AGENTS.md](AGENTS.md).
 

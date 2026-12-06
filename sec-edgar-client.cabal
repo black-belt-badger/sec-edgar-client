@@ -11,10 +11,14 @@ license:        NONE
 build-type:     Simple
 extra-source-files:
     scripts/Consumer.hs
+    scripts/ReviewArchive.hs
+    scripts/SourceArchive.hs
+    scripts/SourceArchiveFixtures.hs
     scripts/Tutorials.hs
     scripts/Verify.hs
     AGENTS.md
     README.md
+    WORKFLOW.md
     package.yaml
     stack.yaml
     stack.yaml.lock
