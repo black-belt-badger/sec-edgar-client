@@ -1,6 +1,6 @@
 # Replay a session and check shared request pacing
 
-Take the two-request [annual filing lookup](latest-annual-filing.md). Before running it live, you can check which requests it sends, which identity it attaches on both hosts and how it paces the sends. Run `./scripts/tutorials.sh` for the recorded session or `./scripts/verify.sh` for the Hspec assertions.
+Take the two-request [annual filing lookup](latest-annual-filing.md). Before running it live, you can check which requests it sends, which identity it attaches on both hosts and how it paces the sends. Run `stack --system-ghc --no-install-ghc --lock-file error-on-write run edgar-tutorials` for the recorded session or `stack --system-ghc --no-install-ghc --lock-file error-on-write test --ghc-options=-Werror` for the Hspec assertions.
 
 ### Replay the success
 

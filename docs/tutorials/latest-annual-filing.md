@@ -1,6 +1,6 @@
 # Find the latest annual filing for SBUX
 
-You have a ticker and want a link to the annual report. Run `./scripts/tutorials.sh` from the repository root to look up `SBUX` using the bundled responses. The session starts with this report.
+You have a ticker and want a link to the annual report. Run `stack --system-ghc --no-install-ghc --lock-file error-on-write run edgar-tutorials` from the repository root to look up `SBUX` using the bundled responses. The session starts with this report.
 
 ```text
 10-K filed 2025-11-14

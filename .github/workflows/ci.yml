@@ -43,4 +43,5 @@ jobs:
           GIT_CONFIG_COUNT: 1
           GIT_CONFIG_KEY_0: url.file://${{ github.workspace }}/.ci/sec-edgar-api.insteadOf
           GIT_CONFIG_VALUE_0: https://github.com/black-belt-badger/sec-edgar-api.git
-        run: ./scripts/verify.sh
+        shell: sh
+        run: stack --system-ghc --no-install-ghc --lock-file error-on-write test --ghc-options=-Werror

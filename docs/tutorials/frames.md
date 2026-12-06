@@ -2,7 +2,7 @@
 
 Start with a financial measure and a calendar period. A Frames request needs **no CIK**. This example takes the USD assets frame for calendar Q3 2024, then uses a row’s CIK and accession to find its filing.
 
-Run this example with `./scripts/tutorials.sh`. [Example source](../../examples/Frames.hs)
+Run this example with `stack --system-ghc --no-install-ghc --lock-file error-on-write run edgar-tutorials`. [Example source](../../examples/Frames.hs)
 
 ```haskell
 import Data.List (find)

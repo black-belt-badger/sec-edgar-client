@@ -12,7 +12,6 @@ extra-source-files:
   - package.yaml
   - stack.yaml
   - stack.yaml.lock
-  - scripts/*.sh
   - docs/tutorials/*.md
   - examples/responses/README.md
 data-files:

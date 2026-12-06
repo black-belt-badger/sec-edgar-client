@@ -2,7 +2,7 @@
 
 When you know the issuer but want to explore what it reports, fetch Company Facts once. Both the catalogue and subsequent selections below use the same decoded response.
 
-Run this example with `./scripts/tutorials.sh`. [Example source](../../examples/CompanyFacts.hs)
+Run this example with `stack --system-ghc --no-install-ghc --lock-file error-on-write run edgar-tutorials`. [Example source](../../examples/CompanyFacts.hs)
 
 ```haskell
 import qualified Data.Map.Strict as Map
