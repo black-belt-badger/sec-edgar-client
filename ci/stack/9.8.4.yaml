@@ -1,0 +1,9 @@
+snapshot: lts-24.67
+compiler: ghc-9.8.4
+require-stack-version: "== 3.11.1"
+extra-deps:
+  - git: https://github.com/black-belt-badger/sec-edgar-api.git
+    commit: 2d55d12f7b9376a02d14e138433301aeafeae115
+  - os-string-2.0.11
+packages:
+  - ../..

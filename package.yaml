@@ -5,7 +5,7 @@ license: NONE
 language: Haskell2010
 ghc-options: -Wall
 dependencies:
-  - base >= 4.20 && < 4.21
+  - base >= 4.16 && < 4.22
 extra-source-files:
   - scripts/*.hs
   - AGENTS.md
@@ -13,6 +13,8 @@ extra-source-files:
   - package.yaml
   - stack.yaml
   - stack.yaml.lock
+  - ci/stack/*.yaml
+  - ci/stack/*.yaml.lock
   - docs/tutorials/*.md
   - examples/responses/README.md
 data-files:
@@ -38,7 +40,7 @@ internal-libraries:
       - http-client
       - http-client-tls
       - http-types
-      - sec-edgar-api
+      - sec-edgar-api ^>= 0.1.0.0
       - text
 
 executables:
@@ -54,7 +56,7 @@ executables:
       - containers
       - http-client
       - http-types
-      - sec-edgar-api
+      - sec-edgar-api ^>= 0.1.0.0
       - sec-edgar-client
       - sec-edgar-client:client-internal
       - text
@@ -77,7 +79,7 @@ tests:
       - http-client
       - http-types
       - QuickCheck
-      - sec-edgar-api
+      - sec-edgar-api ^>= 0.1.0.0
       - sec-edgar-client
       - sec-edgar-client:client-internal
       - text

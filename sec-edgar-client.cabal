@@ -10,6 +10,7 @@ synopsis:       Execute prepared SEC EDGAR operations
 license:        NONE
 build-type:     Simple
 extra-source-files:
+    scripts/Consumer.hs
     scripts/Tutorials.hs
     scripts/Verify.hs
     AGENTS.md
@@ -17,6 +18,16 @@ extra-source-files:
     package.yaml
     stack.yaml
     stack.yaml.lock
+    ci/stack/9.12.4.yaml
+    ci/stack/9.2.8.yaml
+    ci/stack/9.4.8.yaml
+    ci/stack/9.6.7.yaml
+    ci/stack/9.8.4.yaml
+    ci/stack/9.12.4.yaml.lock
+    ci/stack/9.2.8.yaml.lock
+    ci/stack/9.4.8.yaml.lock
+    ci/stack/9.6.7.yaml.lock
+    ci/stack/9.8.4.yaml.lock
     docs/tutorials/company-concept.md
     docs/tutorials/company-facts.md
     docs/tutorials/failures.md
@@ -47,7 +58,7 @@ library
       src
   ghc-options: -Wall
   build-depends:
-      base ==4.20.*
+      base >=4.16 && <4.22
     , sec-edgar-client:client-internal
   default-language: Haskell2010
 
@@ -62,12 +73,12 @@ library client-internal
       internal
   ghc-options: -Wall
   build-depends:
-      base ==4.20.*
+      base >=4.16 && <4.22
     , bytestring
     , http-client
     , http-client-tls
     , http-types
-    , sec-edgar-api
+    , sec-edgar-api >=0.1.0.0 && <0.2
     , text
   default-language: Haskell2010
   visibility: private
@@ -92,12 +103,12 @@ executable edgar-tutorials
       examples
   ghc-options: -Wall
   build-depends:
-      base ==4.20.*
+      base >=4.16 && <4.22
     , bytestring
     , containers
     , http-client
     , http-types
-    , sec-edgar-api
+    , sec-edgar-api >=0.1.0.0 && <0.2
     , sec-edgar-client
     , sec-edgar-client:client-internal
     , text
@@ -133,13 +144,13 @@ test-suite spec
       QuickCheck
     , aeson
     , async
-    , base ==4.20.*
+    , base >=4.16 && <4.22
     , bytestring
     , containers
     , hspec
     , http-client
     , http-types
-    , sec-edgar-api
+    , sec-edgar-api >=0.1.0.0 && <0.2
     , sec-edgar-client
     , sec-edgar-client:client-internal
     , text

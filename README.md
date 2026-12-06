@@ -81,3 +81,41 @@ runghc scripts/Verify.hs
 The suite builds with warnings treated as errors and exercises the runnable examples with injected transport and time, including the primary-document walkthrough.
 
 The [implementation issue](https://github.com/black-belt-badger/sec-edgar-client/issues/1) stops at a local review candidate with passing offline tutorials, tests, source archive and consumer build. Before integration, check GitHub Actions at the proposed head, including authenticated fetch of the pinned API repository. See [AGENTS.md](AGENTS.md).
+
+Use cabal-install 3.16.1.0, GNU tar, gzip and coreutils for the full check.
+CI uses Ubuntu 24.04 with GHC 9.2.8, 9.4.8, 9.6.7, 9.8.4, 9.10.3 and
+9.12.4. It checks the exact PR head and the proposed merge commit on
+each compiler. Push and manual jobs check the triggering commit. To
+replay a job, check out its SHA, put the matching GHC and Haddock first
+on `PATH`, and run:
+
+```sh
+EXPECTED_SHA="$(git rev-parse HEAD)" runghc scripts/Verify.hs 9.4.8
+```
+
+With no argument the verifier uses GHC 9.10.3 and `stack.yaml`. The
+other versions use `ci/stack/` plans with checked-in locks and the same
+API revision. If the pin is available only in a local API clone, Git
+can read it using a command-scoped URL rewrite:
+
+```sh
+GIT_CONFIG_COUNT=1 \
+GIT_CONFIG_KEY_0=url.file:///absolute/path/to/sec-edgar-api.insteadOf \
+GIT_CONFIG_VALUE_0=https://github.com/black-belt-badger/sec-edgar-api.git \
+runghc scripts/Verify.hs
+```
+
+The verifier runs the seeded offline suite in the checkout and in
+independent builds of the Stack and Cabal archives. It builds Haddocks,
+runs the packaged tutorials, then builds a clean consumer of both
+installed library packages. The printed `.stack-work/verification`
+subdirectory retains both archives, Haddocks and consumer binaries.
+The archive builds use the locked Stack dependency plan.
+
+Integrate the matching API revision before the Client matrix. If the
+API squash changes its SHA, update all six Client plans and regenerate
+their lockfiles before rerunning verification. The released Hackage
+dependency, selected license and package metadata are tracked in
+[issue #4](https://github.com/black-belt-badger/sec-edgar-client/issues/4).
+The Stack sdist package check is skipped for this rehearsal while the
+package still declares `license: NONE`.
