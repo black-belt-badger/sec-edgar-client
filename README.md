@@ -42,10 +42,27 @@ Start with [the annual filing tutorial](manual/latest-annual-filing.md) or brows
 The [`firstEightK` example](examples/ReadFiling.hs) reads recent submissions and
 fetches the first 8-K with a primary document in the SEC's source order. The
 result contains the document bytes. To try the example with your own identifying
-User-Agent, start a REPL from this checkout.
+User-Agent, load the test component from this Client checkout with Cabal.
+Use GHC 9.10.3 and cabal-install 3.16.1.0.
+
+From a separate `sec-edgar-api` checkout at the [pinned API revision](#access-the-pinned-api),
+build the matching archive with `cabal sdist --output-directory=/absolute/path/to/sec-edgar-client`.
+In the root of this Client checkout, create `cabal.project.live` alongside
+`sec-edgar-client.cabal` and the resulting `sec-edgar-api-0.1.0.0.tar.gz`.
+Use the Client source in `.` for this REPL.
+
+```cabal
+packages: . sec-edgar-api-0.1.0.0.tar.gz
+constraints:
+  text-iso8601 >= 0.1.1.2,
+  crypton-x509 >= 1.9.1,
+  crypton-x509-validation >= 1.9.1
+```
+
+Run the following command from the Client checkout root.
 
 ```console
-stack --system-ghc --no-install-ghc --lock-file error-on-write repl sec-edgar-client:test:spec
+cabal repl --enable-tests sec-edgar-client:test:spec --project-file=cabal.project.live
 ```
 
 ```haskell
