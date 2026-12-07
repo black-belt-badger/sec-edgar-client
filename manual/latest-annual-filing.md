@@ -8,7 +8,7 @@ Accession 0000829224-25-000114
 https://www.sec.gov/Archives/edgar/data/829224/000082922425000114/sbux-20250928.htm
 ```
 
-Start with one client supplied by your application. The runner and Hspec use the same [example functions](../../examples/LatestAnnual.hs). Fetch the ticker table from `www.sec.gov`, find the issuer, then pass its CIK to the submissions operation on `data.sec.gov`. A successful lookup gives Starbucks CIK 829224. The API formats it as `CIK0000829224.json` in the request.
+Start with one client supplied by your application. The runner and Hspec use the same [example functions](../examples/LatestAnnual.hs). Fetch the ticker table from `www.sec.gov`, find the issuer, then pass its CIK to the submissions operation on `data.sec.gov`. A successful lookup gives Starbucks CIK 829224. The API formats it as `CIK0000829224.json` in the request.
 
 ```haskell
 import Data.List (find, sortOn)
@@ -52,8 +52,8 @@ reportLines filing =
   ]
 ```
 
-Call `latestAnnual client "SBUX"`. For an `AnnualReport filing`, print the three lines from `reportLines filing`. If the primary document is absent, the accession still identifies the filing. Showing the link sends two requests in total. Opening the document would be another request.
+Call `latestAnnual client "SBUX"`. For an `AnnualReport filing`, print the three lines from `reportLines filing`. If the primary document is absent, the accession still identifies the filing. Showing the link sends two requests in total. To fetch the bytes with the same client, call `Client.readPrimaryDocument client filing`. It makes an archive request when a document URL is present and returns `Right Nothing` when the URL is absent.
 
-“Latest” here means the greatest filing date among exact `10-K` forms in the recent submissions returned. This skips amendments such as `10-K/A` and keeps the first SEC row in a same-day tie. A company can have no matching recent filing. An unknown or ambiguous ticker ends the session after the first request.
+“Latest” here means the greatest filing date among exact `10-K` forms in the recent submissions returned. The operation reads `filings.recent` and does not fetch older submission files. Selection skips amendments such as `10-K/A` and keeps the first SEC row in a same-day tie. A company can have no matching recent filing. An unknown or ambiguous ticker ends the session after the first request.
 
 Try selecting from the two recorded filings in reverse order. You should still get the 2025 accession. Change the ticker to an unknown value and you should get `UnknownTicker` without sending a submissions request. [Ticker capture](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/company_tickers.json) · [Submissions capture](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/submissions.json) · [Create a live client](live-setup.md)

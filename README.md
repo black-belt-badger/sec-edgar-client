@@ -26,7 +26,8 @@ In a directory containing only the archives and project file, omit the
 
 ## Run the tutorials offline
 
-Use GHC 9.10.3, Stack 3.11.1 and Git access to the private API repository. The API revision is pinned in [stack.yaml](stack.yaml) and [stack.yaml.lock](stack.yaml.lock). The initial build may download dependencies.
+Use GHC 9.10.3, Stack 3.11.1 and [Git access to the API](#access-the-pinned-api).
+The initial build may download dependencies.
 
 ```sh
 runghc scripts/Tutorials.hs
@@ -34,7 +35,7 @@ runghc scripts/Tutorials.hs
 
 The runner reads bundled [response excerpts](examples/responses/README.md). It starts with the SBUX 10-K filed on 2025-11-14, then shows ticker matches, assets with filing provenance, income and shares, the frame comparison and its source filing, a recorded HTTP 429 and virtual send times. It makes no SEC requests.
 
-Start with [the annual filing tutorial](docs/tutorials/latest-annual-filing.md) or browse [all eight tutorials](docs/tutorials/README.md).
+Start with [the annual filing tutorial](manual/latest-annual-filing.md) or browse [all eight tutorials](manual/README.md).
 
 ## Fetch a filing on demand
 
@@ -85,27 +86,20 @@ propagates.
 Import `SEC.Edgar.Client` from the main Cabal library. The public examples in
 `examples/` use that façade. The Hspec suite and the `edgar-tutorials` example
 executable share those examples and use `RecordedSession` to supply reply and
-clock fixtures. The existing tutorial command runs the bundled offline lessons.
+clock fixtures. The tutorial command runs the bundled offline lessons.
 
-`client-internal` is a private Cabal sublibrary. Its `exposed-modules` entry
-makes `SEC.Edgar.Client.Internal` visible to sibling components with an explicit
-dependency. The façade, test suite and example executable link the same `Client`
-implementation, so a client built with the injected transport or clock runs
-through the public operations. Downstream Cabal packages can depend on the main
-library and cannot select the private sublibrary.
+The [package architecture](design/architecture.md) describes the private
+`client-internal` sublibrary and how the sibling components share it.
 
 ## Verify
 
 ```sh
-runghc scripts/Verify.hs
+runghc ci/Verify.hs
 ```
 
 The suite builds with warnings treated as errors and exercises the runnable examples with injected transport and time, including the primary-document walkthrough.
-See the [source archive rehearsal](WORKFLOW.md#review-a-source-archive)
+See the [source archive rehearsal](CONTRIBUTING.md#review-a-source-archive)
 for archive verification and installed-package checks.
-
-
-The [implementation issue](https://github.com/black-belt-badger/sec-edgar-client/issues/1) stops at a local review candidate with passing offline tutorials, tests, source archive and consumer build. Before integration, check GitHub Actions at the proposed head, including authenticated fetch of the pinned API repository. See [AGENTS.md](AGENTS.md).
 
 Use cabal-install 3.16.1.0, GNU gzip, coreutils and zlib development headers for the full check.
 CI uses Ubuntu 24.04 with GHC 9.2.8, 9.4.8, 9.6.7, 9.8.4, 9.10.3 and
@@ -115,20 +109,12 @@ replay a job, check out its SHA, put the matching GHC and Haddock first
 on `PATH`, and run:
 
 ```sh
-EXPECTED_SHA="$(git rev-parse HEAD)" runghc scripts/Verify.hs 9.4.8
+EXPECTED_SHA="$(git rev-parse HEAD)" runghc ci/Verify.hs 9.4.8
 ```
 
 With no argument the verifier uses GHC 9.10.3 and `stack.yaml`. The
-other versions use `ci/stack/` plans with checked-in locks and the same
-API revision. If the pin is available only in a local API clone, Git
-can read it using a command-scoped URL rewrite:
-
-```sh
-GIT_CONFIG_COUNT=1 \
-GIT_CONFIG_KEY_0=url.file:///absolute/path/to/sec-edgar-api.insteadOf \
-GIT_CONFIG_VALUE_0=https://github.com/black-belt-badger/sec-edgar-api.git \
-runghc scripts/Verify.hs
-```
+other versions use [matrix plans](ci/stack/) with checked-in locks and
+the same API revision.
 
 The verifier runs the seeded offline suite in the checkout and in
 independent builds of the Stack and Cabal archives. It builds Haddocks,
@@ -137,11 +123,25 @@ installed library packages. The printed `.stack-work/verification`
 subdirectory retains both archives, Haddocks and consumer binaries.
 The archive builds use the locked Stack dependency plan.
 
+### Access the pinned API
+
+[The Stack plan](stack.yaml) and its [lock](stack.yaml.lock) pin the API
+to [revision `6ea15ce`](https://github.com/black-belt-badger/sec-edgar-api/tree/6ea15ce0def6e3dff6e79f1a7dbe3e8b01569417).
+Use your individual Git read access to the private repository. If you
+already have an authorized local clone containing the pin, use a
+command-scoped URL rewrite:
+
+```sh
+GIT_CONFIG_COUNT=1 \
+GIT_CONFIG_KEY_0=url.file:///absolute/path/to/sec-edgar-api.insteadOf \
+GIT_CONFIG_VALUE_0=https://github.com/black-belt-badger/sec-edgar-api.git \
+runghc ci/Verify.hs
+```
+
 Integrate the matching API revision before the Client matrix. If the
 API squash changes its SHA, update all six Client plans and regenerate
-their lockfiles before rerunning verification. The released Hackage
-dependency, selected license and package metadata are tracked in
-[issue #4](https://github.com/black-belt-badger/sec-edgar-client/issues/4).
+their lockfiles before rerunning verification.
+
 The [candidate checklist](https://github.com/black-belt-badger/sec-edgar-client/issues/4)
 covers the tested examples and the dependency on the released API.
 [Publication](https://github.com/black-belt-badger/sec-edgar-client/issues/5)

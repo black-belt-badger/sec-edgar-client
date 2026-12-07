@@ -22,13 +22,16 @@ build-type:     Simple
 tested-with:
     GHC == 9.2.8, GHC == 9.4.8, GHC == 9.6.7, GHC == 9.8.4, GHC == 9.10.3, GHC == 9.12.4
 extra-source-files:
-    scripts/Consumer.hs
     scripts/ReviewArchive.hs
-    scripts/SourceArchive.hs
-    scripts/SourceArchiveFixtures.hs
     scripts/Tutorials.hs
     scripts/Verify.hs
+    ci/Consumer.hs
+    ci/ReviewArchive.hs
+    ci/SourceArchive.hs
+    ci/SourceArchiveFixtures.hs
+    ci/Verify.hs
     AGENTS.md
+    memory/agent-guide.md
     package.yaml
     stack.yaml
     stack.yaml.lock
@@ -47,16 +50,16 @@ extra-doc-files:
     CHANGELOG.md
     CONTRIBUTING.md
     SECURITY.md
-    WORKFLOW.md
-    docs/tutorials/company-concept.md
-    docs/tutorials/company-facts.md
-    docs/tutorials/failures.md
-    docs/tutorials/frames.md
-    docs/tutorials/latest-annual-filing.md
-    docs/tutorials/live-setup.md
-    docs/tutorials/README.md
-    docs/tutorials/replay-and-pacing.md
-    docs/tutorials/ticker-lookup.md
+    manual/company-concept.md
+    manual/company-facts.md
+    manual/failures.md
+    manual/frames.md
+    manual/latest-annual-filing.md
+    manual/live-setup.md
+    manual/README.md
+    manual/replay-and-pacing.md
+    manual/ticker-lookup.md
+    design/architecture.md
     examples/responses/README.md
 data-files:
     examples/responses/company_tickers.json
@@ -123,7 +126,7 @@ executable edgar-tutorials
   autogen-modules:
       Paths_sec_edgar_client
   hs-source-dirs:
-      tutorial
+      app/edgar-tutorials
       examples
   ghc-options: -Wall
   build-depends:

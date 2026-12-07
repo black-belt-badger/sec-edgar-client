@@ -1,142 +1,15 @@
 {-# LANGUAGE CPP #-}
 
+-- Compatibility entry point for callers using the scripts/ layout.
 module Main (main) where
 
-import Control.Monad (forM_, unless)
-import qualified Data.ByteString as Bytes
-import Data.List (isInfixOf, isPrefixOf, isSuffixOf)
-import System.Directory
-import System.Environment (getArgs, lookupEnv, setEnv, unsetEnv)
-import System.Exit (ExitCode(..), die)
-import System.FilePath
-import System.Posix.Temp (mkdtemp)
-import System.Process (callProcess, readProcess, readProcessWithExitCode)
+import System.Environment (getArgs)
+import System.Exit (exitWith)
+import System.FilePath ((</>), takeDirectory)
+import System.Process (rawSystem)
 
 main :: IO ()
 main = do
-  root <- canonicalizePath (takeDirectory __FILE__ </> "..")
-  setCurrentDirectory root
-  setEnv "GHC_ENVIRONMENT" "-"
-  mapM_ unsetEnv ["GHC_PACKAGE_PATH", "STACK_YAML", "TAR_OPTIONS", "GZIP"]
   args <- getArgs
-  version <- case args of
-    [] -> pure "9.10.3"
-    [v] | v `elem` supported -> pure v
-    _ -> die ("Usage: runghc scripts/Verify.hs [" ++ unwords supported ++ "]")
-  forM_ [("ghc", version), ("stack", "3.11.1"), ("cabal", "3.16.1.0")] $ \(tool, wanted) -> do
-    actual <- output tool ["--numeric-version"]
-    require (actual == wanted) ("Expected " ++ tool ++ " " ++ wanted ++ ", found " ++ actual)
-  hpack <- output "stack" ["--hpack-numeric-version"]
-  require (hpack == "0.39.6") ("Expected bundled Hpack 0.39.6, found " ++ hpack)
-  revision <- output "git" ["rev-parse", "HEAD"]
-  expected <- lookupEnv "EXPECTED_SHA"
-  forM_ expected $ \sha -> do
-    require (sha == revision) ("Expected Git revision " ++ sha ++ ", found " ++ revision)
-    dirty <- output "git" ["status", "--porcelain"]
-    require (null dirty) "Exact revision verification requires a clean checkout"
-  let project = root </> if version == "9.10.3" then "stack.yaml" else "ci/stack" </> version <.> "yaml"
-      stack = callProcess "stack" . (stackArgs project ++)
-      checkArchive argsForChecker = stack
-        (["exec", "--package", "zlib", "--", "runghc", "-package=zlib", "-iscripts", "scripts/ReviewArchive.hs"] ++ argsForChecker)
-      workDir = root </> ".stack-work/verification"
-  putStrLn ("Verifying " ++ package ++ " at " ++ revision ++ " with GHC " ++ version)
-  createDirectoryIfMissing True workDir
-  work <- mkdtemp (workDir </> version ++ "-")
-  putStrLn ("Verification artifacts in " ++ work)
-
-  let cabalFile = package <.> "cabal"
-  manifest <- Bytes.readFile cabalFile
-  -- Stack runs its pinned Hpack with --hpack-force before creating the archive.
-  let stackDir = work </> "stack"
-      cabalDir = work </> "cabal"
-  mapM_ createDirectory [stackDir, cabalDir]
-  stack ["--hpack-force", "sdist", "--tar-dir", stackDir]
-  generated <- Bytes.readFile cabalFile
-  require (generated == manifest) ("Regenerate " ++ cabalFile ++ " with Hpack 0.39.6")
-  callProcess "cabal" ["check"]
-  callProcess "cabal" ["sdist", "--output-directory=" ++ cabalDir]
-  expectedFiles <- map (dropDotSlash . normalise) . lines <$> output "cabal" ["sdist", "--list-only"]
-  let inventory = work </> "expected-files.txt"
-  writeFile inventory (unlines expectedFiles)
-  checkArchive ["--self-test"]
-  stack testArgs
-  config <- lines <$> readFile project
-  let packagePath = if version == "9.10.3" then "." else "../.."
-      packageEntry = "  - " ++ packagePath
-  require (length (filter (== packageEntry) config) == 1) "Unexpected Stack project package path"
-  forM_ [stackDir, cabalDir] $ \dir -> do
-    archives <- filter (".tar.gz" `isSuffixOf`) <$> listDirectory dir
-    archive <- case archives of
-      [name] -> pure (dir </> name)
-      _ -> die ("Expected one source archive in " ++ dir)
-    let name = dropExtension (dropExtension (takeFileName archive))
-        staged = dir </> "staged"
-        src = staged </> name
-        archiveProject = dir </> "stack.yaml"
-        unpackedStack = callProcess "stack" . (stackArgs archiveProject ++)
-        askStack = output "stack" . (stackArgs archiveProject ++)
-    require ((package ++ "-") `isPrefixOf` name) ("Unexpected archive name " ++ archive)
-    callProcess "sha256sum" [archive]
-    checkArchive ["--check-source", root, name, inventory, archive, staged]
-    writeFile archiveProject (unlines [if line == packageEntry then "  - staged/" ++ name else line | line <- config])
-    copyFile (project ++ ".lock") (archiveProject ++ ".lock")
-    withCurrentDirectory dir $ unpackedStack testArgs
-    docs <- askStack ["--haddock", "--no-haddock-deps", "--no-haddock-hyperlink-source", "path", "--local-doc-root"]
-    documented <- doesFileExist (docs </> name </> "index.html")
-    require documented ("Missing Haddock for " ++ name ++ " under " ++ docs)
-    snapshotDB <- askStack ["path", "--snapshot-pkg-db"]
-    installedDB <- askStack ["path", "--local-pkg-db"]
-    installRoot <- askStack ["path", "--local-install-root"]
-    verifyConsumer dir src snapshotDB installedDB installRoot
-  putStrLn ("Verified both archive consumers at Git revision " ++ revision)
-
-supported :: [String]
-supported = ["9.2.8", "9.4.8", "9.6.7", "9.8.4", "9.10.3", "9.12.4"]
-
-package :: String
-package = "sec-edgar-client"
-
-stackArgs :: FilePath -> [String]
-stackArgs project = ["--stack-yaml", project, "--system-ghc", "--no-install-ghc", "--lock-file", "error-on-write"]
-
-testArgs :: [String]
-testArgs = ["test", "--run-tests", "--rerun-tests", "--haddock", "--no-haddock-deps", "--no-haddock-hyperlink-source",
-            "--ghc-options=-Wall -Wcompat -Werror", "--ta", "--seed=9124"]
-
-output :: FilePath -> [String] -> IO String
-output cmd args = dropWhileEndNewline <$> readProcess cmd args ""
-  where dropWhileEndNewline = reverse . dropWhile (== '\n') . reverse
-
-require :: Bool -> String -> IO ()
-require ok message = unless ok (fail message)
-
-dropDotSlash :: FilePath -> FilePath
-dropDotSlash ('.':'/':rest) = rest
-dropDotSlash path = path
-
-verifyConsumer :: FilePath -> FilePath -> FilePath -> FilePath -> FilePath -> IO ()
-verifyConsumer dir source snapshotDB installedDB installRoot = do
-  let registered field = words <$> output "ghc-pkg"
-        ["--no-user-package-db", "--package-db=" ++ installedDB, "field", package, field, "--simple-output"]
-  unitIds <- registered "id"
-  publicUnit <- case unitIds of
-    [unitId] -> pure unitId
-    _ -> fail ("Expected one installed public Client library, found " ++ show unitIds)
-  exposed <- registered "exposed-modules"
-  require (exposed == ["SEC.Edgar.Client"]) ("Unexpected Client exports: " ++ show exposed)
-  let consumer = dir </> "consumer"
-      ghcArgs = ["-package-env", "-", "-clear-package-db", "-global-package-db", "-hide-all-packages", "-i",
-                 "-package-db", snapshotDB, "-package-db", installedDB]
-      -- Name-based lookup can select the private sublibrary on older GHCs.
-      enabled = ["-package-id", publicUnit] ++ concatMap (\name -> ["-package", name])
-        ["base", "sec-edgar-api", "bytestring", "http-types", "text"]
-  callProcess (installRoot </> "bin/edgar-tutorials") []
-  createDirectory consumer
-  copyFile (source </> "scripts/Consumer.hs") (consumer </> "Main.hs")
-  withCurrentDirectory consumer $ do
-    callProcess "ghc" (ghcArgs ++ enabled ++ ["-Wall", "-Wcompat", "-Werror",
-      "--make", "Main.hs", "-outputdir", "objects", "-o", "consume"])
-    callProcess "./consume" [source </> "examples/responses/company_tickers.json"]
-    writeFile "Hidden.hs" "module Hidden where\nimport SEC.Edgar.Client.Internal ()\n"
-    (code, out, err) <- readProcessWithExitCode "ghc" (ghcArgs ++ enabled ++ ["-fno-code", "Hidden.hs"]) ""
-    require (code /= ExitSuccess && all (`isInfixOf` err) ["hidden", "SEC.Edgar.Client.Internal"]) (out ++ err)
+  let ci = takeDirectory __FILE__ </> ".." </> "ci"
+  exitWith =<< rawSystem "runghc" ((ci </> "Verify.hs") : args)

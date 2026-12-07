@@ -24,12 +24,14 @@ extra-doc-files:
   - CHANGELOG.md
   - CONTRIBUTING.md
   - SECURITY.md
-  - WORKFLOW.md
-  - docs/tutorials/*.md
+  - manual/*.md
+  - design/architecture.md
   - examples/responses/README.md
 extra-source-files:
   - scripts/*.hs
+  - ci/*.hs
   - AGENTS.md
+  - memory/agent-guide.md
   - package.yaml
   - stack.yaml
   - stack.yaml.lock
@@ -65,7 +67,7 @@ executables:
   edgar-tutorials:
     main: Main.hs
     source-dirs:
-      - tutorial
+      - app/edgar-tutorials
       - examples
     generated-other-modules:
       - Paths_sec_edgar_client

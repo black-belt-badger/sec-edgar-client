@@ -56,4 +56,4 @@ jobs:
           GIT_CONFIG_KEY_0: url.file://${{ github.workspace }}/.stack-work/ci-api.insteadOf
           GIT_CONFIG_VALUE_0: https://github.com/black-belt-badger/sec-edgar-api.git
           EXPECTED_SHA: ${{ matrix.revision == 'head' && github.event.pull_request.head.sha || github.sha }}
-        run: runghc scripts/Verify.hs ${{ matrix.ghc }}
+        run: runghc ci/Verify.hs ${{ matrix.ghc }}
