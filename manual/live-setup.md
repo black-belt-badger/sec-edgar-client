@@ -24,10 +24,10 @@ openConfiguredClient = do
         Right client -> Right client
 ```
 
-The constructor rejects blank values and bytes outside printable ASCII before any SEC request. The operator supplies accurate contact information. Store the resulting client in the application environment and reuse it across calls and threads. The existing `SEC.Edgar.newClient` constructs the older filing-specific client. Import the new module qualified to make the choice explicit.
+The constructor rejects blank values and bytes outside printable ASCII before any SEC request. The operator supplies accurate contact information. Store the resulting client in the application environment and reuse it across calls and threads. Use the same client for `Client.execute`, `Client.recentFilings`, and `Client.readPrimaryDocument`.
 
 ### Make the first live run explicit
 
 After opting into live mode, call `openConfiguredClient`. On `Right client`, pass it to `latestAnnual client "SBUX"`. Print the filing date, accession and document URL if a recent annual report is found. The two requests go to `www.sec.gov` and `data.sec.gov`. A newer live filing than the recorded example is a valid result.
 
-`runghc scripts/Tutorials.hs` uses recordings. To make live requests, call [`openConfiguredClient`](../../examples/LiveSetup.hs) from your application. When live operation is selected, a missing configuration or failed request should be visible to the caller. Creating a fresh client for every ticker would create independent pacing state. If several services or agent processes fetch SEC data, coordinate that traffic at the application level. A single client’s local scheduler can only see its own sends. [Pacing walkthrough](replay-and-pacing.md) · [Handle an HTTP failure](failures.md)
+`runghc scripts/Tutorials.hs` uses recordings. To make live requests, call [`openConfiguredClient`](../examples/LiveSetup.hs) from your application. When live operation is selected, a missing configuration or failed request should be visible to the caller. Creating a fresh client for every ticker would create independent pacing state. If several services or agent processes fetch SEC data, coordinate that traffic at the application level. A single client’s local scheduler can only see its own sends. [Pacing walkthrough](replay-and-pacing.md) · [Handle an HTTP failure](failures.md)

@@ -1,17 +1,15 @@
 {-# LANGUAGE CPP #-}
 
+-- Compatibility entry point for callers using the scripts/ layout.
 module Main (main) where
 
-import System.Directory (setCurrentDirectory)
+import System.Environment (getArgs)
 import System.Exit (exitWith)
-import System.FilePath (takeDirectory, (</>))
+import System.FilePath ((</>), takeDirectory)
 import System.Process (rawSystem)
 
 main :: IO ()
 main = do
-  setCurrentDirectory (takeDirectory __FILE__ </> "..")
-  result <- rawSystem "stack"
-    [ "--system-ghc", "--no-install-ghc", "--lock-file", "error-on-write"
-    , "test", "--ghc-options=-Werror"
-    ]
-  exitWith result
+  args <- getArgs
+  let ci = takeDirectory __FILE__ </> ".." </> "ci"
+  exitWith =<< rawSystem "runghc" ((ci </> "Verify.hs") : args)

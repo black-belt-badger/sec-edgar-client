@@ -3,45 +3,57 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
+    name: GHC ${{ matrix.ghc }} (${{ matrix.revision }})
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        ghc: ['9.2.8', '9.4.8', '9.6.7', '9.8.4', '9.10.3', '9.12.4']
+        revision: ${{ fromJSON(github.event_name == 'pull_request' && '["head","merge"]' || '["head"]') }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          ref: ${{ matrix.revision == 'head' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - name: Fetch private API for Stack
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: black-belt-badger/sec-edgar-api
-          path: .ci/sec-edgar-api
+          ref: main
+          path: .stack-work/ci-api
           fetch-depth: 0
           ssh-key: ${{ secrets.EDGAR_API_READ_KEY }}
           persist-credentials: false
-      - id: haskell
-        uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
+      - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
         with:
-          ghc-version: '9.10.3'
-          enable-stack: true
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: '3.16.1.0'
           stack-version: '3.11.1'
+          enable-stack: true
           cabal-update: false
-      - name: Cache Stack dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Cache compiled Stack dependencies
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
-            ${{ steps.haskell.outputs.stack-root }}/snapshots
-            ${{ steps.haskell.outputs.stack-root }}/pantry
-            ${{ steps.haskell.outputs.stack-root }}/stack.sqlite3
-            ${{ steps.haskell.outputs.stack-root }}/setup-exe-cache
-          key: stack-deps-ubuntu-24.04-${{ runner.arch }}-${{ steps.haskell.outputs.ghc-version }}-${{ steps.haskell.outputs.stack-version }}-${{ hashFiles('stack.yaml', 'stack.yaml.lock', '**/*.cabal') }}
-      - name: Verify
+            ~/.stack/snapshots
+            ~/.stack/pantry
+            ~/.stack/stack.sqlite3
+            ~/.stack/setup-exe-cache
+          key: stack-deps-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-stack-3.11.1-${{ hashFiles('package.yaml', 'stack.yaml', 'stack.yaml.lock', 'ci/stack/*.yaml', 'ci/stack/*.yaml.lock') }}
+      - name: Verify source package and archive consumers
         env:
           GIT_CONFIG_COUNT: 1
-          GIT_CONFIG_KEY_0: url.file://${{ github.workspace }}/.ci/sec-edgar-api.insteadOf
+          GIT_CONFIG_KEY_0: url.file://${{ github.workspace }}/.stack-work/ci-api.insteadOf
           GIT_CONFIG_VALUE_0: https://github.com/black-belt-badger/sec-edgar-api.git
-        shell: sh
-        run: runghc scripts/Verify.hs
+          EXPECTED_SHA: ${{ matrix.revision == 'head' && github.event.pull_request.head.sha || github.sha }}
+        run: runghc ci/Verify.hs ${{ matrix.ghc }}

@@ -15,11 +15,11 @@ Start with [Find the latest annual filing](latest-annual-filing.md). It takes a 
 
 ### Run the recorded session
 
-From the repository root, run `runghc scripts/Tutorials.hs` with the [build prerequisites](../../README.md#run-the-tutorials-offline). The runner shares one client across the examples and reads the five bundled fixture excerpts. The opening report is the 10-K with the greatest filing date in the submissions excerpt. The runner ends with a recorded 429 and the virtual send times.
+From the repository root, run `runghc scripts/Tutorials.hs` with the [build prerequisites](../README.md#run-the-tutorials-offline). The runner shares one client across the examples and reads the five bundled fixture excerpts. The opening report is the 10-K with the greatest filing date in the submissions excerpt. The runner ends with a recorded 429 and the virtual send times.
 
 ### Reading the Haskell
 
-The examples use `OverloadedStrings`. Qualify `SEC.Edgar.Client` as `Client` to distinguish it from the filing-specific client in `SEC.Edgar`. The client owns a shared transport and pacing state. A value of type `Operation a` already contains the request and its decoder. The result type follows from the operation you pass to `execute`.
+The examples use `OverloadedStrings`. The examples qualify `SEC.Edgar.Client` as `Client` and import filing types from `SEC.Edgar`. The client owns a shared transport and pacing state. A value of type `Operation a` already contains the request and its decoder. The result type follows from the operation you pass to `execute`.
 
 ```haskell
 execute :: Client -> Operation a -> IO (Either ClientError a)
