@@ -87,7 +87,7 @@ main = do
     snapshotDB <- askStack ["path", "--snapshot-pkg-db"]
     installedDB <- askStack ["path", "--local-pkg-db"]
     installRoot <- askStack ["path", "--local-install-root"]
-    verifyConsumer dir src [snapshotDB, installedDB] installRoot
+    verifyConsumer dir src snapshotDB installedDB installRoot
   putStrLn ("Verified both archive consumers at Git revision " ++ revision)
 
 supported :: [String]
@@ -114,13 +114,22 @@ dropDotSlash :: FilePath -> FilePath
 dropDotSlash ('.':'/':rest) = rest
 dropDotSlash path = path
 
-verifyConsumer :: FilePath -> FilePath -> [FilePath] -> FilePath -> IO ()
-verifyConsumer dir source dbs installRoot = do
+verifyConsumer :: FilePath -> FilePath -> FilePath -> FilePath -> FilePath -> IO ()
+verifyConsumer dir source snapshotDB installedDB installRoot = do
+  let registered field = words <$> output "ghc-pkg"
+        ["--no-user-package-db", "--package-db=" ++ installedDB, "field", package, field, "--simple-output"]
+  unitIds <- registered "id"
+  publicUnit <- case unitIds of
+    [unitId] -> pure unitId
+    _ -> fail ("Expected one installed public Client library, found " ++ show unitIds)
+  exposed <- registered "exposed-modules"
+  require (exposed == ["SEC.Edgar.Client"]) ("Unexpected Client exports: " ++ show exposed)
   let consumer = dir </> "consumer"
-      ghcArgs = ["-package-env", "-", "-clear-package-db", "-global-package-db", "-hide-all-packages", "-i"]
-        ++ concatMap (\db -> ["-package-db", db]) dbs
-      enabled = concatMap (\name -> ["-package", name])
-        ["base", package, "sec-edgar-api", "bytestring", "http-types", "text"]
+      ghcArgs = ["-package-env", "-", "-clear-package-db", "-global-package-db", "-hide-all-packages", "-i",
+                 "-package-db", snapshotDB, "-package-db", installedDB]
+      -- Name-based lookup can select the private sublibrary on older GHCs.
+      enabled = ["-package-id", publicUnit] ++ concatMap (\name -> ["-package", name])
+        ["base", "sec-edgar-api", "bytestring", "http-types", "text"]
   callProcess (installRoot </> "bin/edgar-tutorials") []
   createDirectory consumer
   copyFile (source </> "scripts/Consumer.hs") (consumer </> "Main.hs")

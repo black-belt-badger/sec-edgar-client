@@ -43,9 +43,11 @@ main = do
     Left err -> fail (show err)
     Right _ -> putStrLn "EDGAR client constructed"
 HASKELL
+  installed_db="$(stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-pkg-db)"
+  client_unit="$(ghc-pkg --no-user-package-db --package-db="$installed_db" field sec-edgar-client id --simple-output)"
   stack --system-ghc --no-install-ghc --lock-file error-on-write exec -- \
     ghc --make -i -hide-all-packages -Wall -Werror -package base \
-    -package sec-edgar-client -outputdir .stack-work/consumer \
+    -package-id "$client_unit" -outputdir .stack-work/consumer \
     -o .stack-work/consumer/check-client .stack-work/consumer/Main.hs
   .stack-work/consumer/check-client
   runghc scripts/Tutorials.hs
