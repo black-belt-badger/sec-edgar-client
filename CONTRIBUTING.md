@@ -117,17 +117,23 @@ The verifier checks a private copy against the recorded digest and a fresh
 Cabal reference. It uses the Stack snapshot's zlib package to validate gzip
 framing and every member's trailer through end of input. It checks tar
 checksums, both tar end blocks and zero padding, and compares exact paths,
-types and regular file bytes. It creates the staging directory after
-verification and writes the checked contents. The installed-package consumer prints
+types and regular file bytes. Each archive is limited to 33 MiB compressed,
+32 MiB expanded (including TAR padding), 128 TAR headers for files and
+directories combined, and 16 MiB per file. Use ordinary octal modes with
+owner read permission on files and owner read and search permissions on
+directories. Files must have no execute bits, and both kinds must have no
+special permission bits. Validation precedes staging, which writes the
+checked bytes using the local umask. The installed-package consumer prints
 `EDGAR client constructed`. The tutorials replay the bundled responses.
 
 Pass `--self-test` in place of the three archive arguments to run the archive
 fixtures. The full verifier also runs these fixtures. They use GNU gzip
 to produce gzip inputs and GNU coreutils for the digest check. The API and client
-maintain identical local tooling so review works from either checkout and
-its Cabal archive. When changing `SourceArchive.hs` or
-`SourceArchiveFixtures.hs`, replay the fixtures in each package that carries
-a copy, including the Ollama packages.
+ship matching local copies of the archive parser, fixtures and review entry
+point so each package can be reviewed from its checkout or Cabal archive.
+Review changes to these files together and replay both package verifiers.
+See the [paired archive issue](https://github.com/black-belt-badger/sec-edgar-api/issues/21)
+for the contract and evidence.
 
 The previous command path, `scripts/ReviewArchive.hs`, also forwards the
 same arguments when invoked through Stack with zlib available.
