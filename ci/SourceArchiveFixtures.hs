@@ -95,6 +95,7 @@ archiveFixturesWith entryPoints = do
           , ("unreadable file", directory <> withMode "0000000" entry <> end, "Nonportable TAR mode")
           , ("executable file", directory <> withMode "0000744" entry <> end, "Nonportable TAR mode")
           , ("special file permissions", directory <> withMode "0004644" entry <> end, "Nonportable TAR mode")
+          , ("special directory permissions", withMode "0002755" directory <> entry <> end, "Nonportable TAR mode")
           , ("unreadable directory", withMode "0000311" directory <> entry <> end, "Nonportable TAR mode")
           , ("unsearchable directory", withMode "0000644" directory <> entry <> end, "Nonportable TAR mode")
           , ("truncated TAR payload", directory <> Bytes.take 516 entry, "Truncated TAR member payload")
@@ -116,12 +117,21 @@ archiveFixturesWith entryPoints = do
     writeTar ref restricted
     writeTar candidate restricted
     bracket (setFileCreationMask 0o077) setFileCreationMask $ \_ -> do
+      -- A fresh directory can inherit setgid from its parent.
+      let controlRoot = work </> "fresh-modes"
+          controlDir = controlRoot </> "package"
+          controlFile = controlDir </> "README.md"
+      createDirectory controlRoot
+      createDirectory controlDir
+      Bytes.writeFile controlFile contents
+      directoryMode <- fileMode <$> getFileStatus controlDir
+      regularMode <- fileMode <$> getFileStatus controlFile
       verifyAll ["README.md"] "restricted-modes"
       forM_ (zip [(1 :: Int)..] (checkers ["README.md"])) $ \(index, _) -> do
         let packageDir = work </> ("restricted-modes-" ++ show index) </> "package"
-        forM_ [(packageDir, 0o700), (packageDir </> "README.md", 0o600)] $ \(path, wanted) -> do
+        forM_ [(packageDir, directoryMode), (packageDir </> "README.md", regularMode)] $ \(path, wanted) -> do
           mode <- fileMode <$> getFileStatus path
-          unless (mode .&. 0o7777 == wanted) (fail "Staging did not use fresh file permissions")
+          unless (mode .&. 0o7777 == wanted .&. 0o7777) (fail "Staging did not use fresh file permissions")
 
     let extraPaths = ["file-" ++ show n | n <- [(1 :: Int)..127]]
         first127 = entry <> extraEntries (take 126 extraPaths)
