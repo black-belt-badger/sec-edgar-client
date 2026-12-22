@@ -107,9 +107,13 @@ readResponseBody request response =
 
     -- Drive the decoder through HTTP body EOF, every gzip trailer and any
     -- following member before handing decoded chunks to the caller.
+    -- Protect zlib's state transitions, including finalizer registration,
+    -- while keeping wire reads interruptible.
     collect chunks stream = case stream of
-      Zlib.DecompressInputRequired supply -> brRead reader >>= supply >>= collect chunks
-      Zlib.DecompressOutputAvailable chunk next -> next >>= collect (chunk : chunks)
+      Zlib.DecompressInputRequired supply -> do
+        chunk <- brRead reader
+        mask_ (supply chunk) >>= collect chunks
+      Zlib.DecompressOutputAvailable chunk next -> mask_ next >>= collect (chunk : chunks)
       Zlib.DecompressStreamEnd unused
         | BS.null unused -> pure (Lazy.fromChunks (reverse chunks))
         | otherwise -> invalid "Data after the last gzip member"
