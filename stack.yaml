@@ -5,4 +5,4 @@ packages:
   - .
 extra-deps:
   - git: https://github.com/black-belt-badger/sec-edgar-api.git
-    commit: 17deaa71d37513eb15e90f58d07a6979a3529796
+    commit: 4904dc8c1c21a92f51cb18a9d3ae500de18754c8
