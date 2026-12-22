@@ -57,7 +57,7 @@ EXPECTED_SHA="$(git rev-parse HEAD)" runghc ci/Verify.hs 9.4.8
 ```
 
 With no compiler argument the verifier uses GHC 9.10.3 and `stack.yaml`.
-The other compilers use the [matrix plans](ci/stack/) with checked-in
+The other compilers use the [matrix plans](ci/stack/9.2.8.yaml) with checked-in
 locks for the same API revision. Update all six plans and regenerate the
 locks with Stack when changing the API pin. Record the head and merge
 SHAs, compilers, archive digests and verification results in the pull request.
