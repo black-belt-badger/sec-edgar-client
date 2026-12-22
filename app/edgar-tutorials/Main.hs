@@ -3,24 +3,29 @@
 module Main (main) where
 
 import Control.Monad (forM)
+import qualified Data.ByteString.Lazy as Bytes
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Text.IO as Text
-import Network.HTTP.Types.Status (status200, status429)
+import Network.HTTP.Types.Status (status200, status403, status429)
 import System.Exit (die)
-import SEC.Edgar.Client (execute)
+import SEC.Edgar (parseCik)
+import SEC.Edgar.Client (ClientError(ResponseError), execute)
 import SEC.Edgar.Client.Internal (clientWithTransport)
-import SEC.Edgar.Operations (Frame(frameRows), Issuer(issuerCik), TickerMatch(..), frameCik,
+import SEC.Edgar.Operations (Frame(frameRows), Issuer(issuerCik), OperationError(UnsuccessfulStatus), TickerMatch(..), frameCik,
                              parseFramePeriod, prepareTickerTable)
 import CompanyConcept (assetsAtYearEnd)
 import CompanyFacts (catalogue, companyMeasures, income2024, shares2024)
 import Failures (callerMessage)
 import Frames (assetsFrame, comparison, sourceFiling)
 import LatestAnnual (FilingLookup(..), latestAnnual, reportLines)
+import ReadFiling (firstEightK)
 import RecordedSession
 import TickerLookup (watchlist)
 
 main :: IO ()
 main = do
+  readRecordedFiling
+  putStrLn "\nLatest annual filing"
   replies <- forM [tickerRoute, submissionsRoute, tickerRoute, conceptRoute, factsRoute, frameRoute, submissionsRoute] $
     \route -> do
       body <- fixture route
@@ -67,3 +72,35 @@ main = do
   either (putStrLn . callerMessage) (const (die "Expected a failed request")) result
   putStrLn "\nVirtual transport starts in milliseconds"
   print . map (`div` 1000000) =<< finish
+
+readRecordedFiling :: IO ()
+readRecordedFiling = do
+  recent <- fixture recentEightKRoute
+  document <- fixture primaryEightKRoute
+  annualOnly <- fixture submissionsRoute
+  clock <- virtualClock
+  (send, finish) <- replay clock
+    [ (recentEightKRoute, (status200, recent))
+    , (primaryEightKRoute, (status200, document))
+    , (submissionsRoute, (status200, annualOnly))
+    , (recentEightKRoute, (status200, recent))
+    , (primaryEightKRoute, (status403, "<html>denied</html>"))
+    ]
+  client <- clientWithTransport exampleIdentity clock send >>= either (die . callerMessage) pure
+  cik <- maybe (die "Invalid fixture CIK") pure (parseCik "829224")
+  putStrLn "Read the first available 8-K"
+  success <- firstEightK client cik
+  case success of
+    Right (Just body) | body == document -> putStrLn ("Read " ++ show (Bytes.length body) ++ " bytes")
+    other -> die ("Expected the recorded primary document, got " ++ show other)
+  missing <- firstEightK client cik
+  case missing of
+    Right Nothing -> putStrLn "No readable 8-K"
+    other -> die ("Expected no readable 8-K, got " ++ show other)
+  denied <- firstEightK client cik
+  case denied of
+    Left err@(ResponseError (UnsuccessfulStatus status)) | status == status403 ->
+      putStrLn (callerMessage err)
+    other -> die ("Expected HTTP 403, got " ++ show other)
+  _ <- finish
+  pure ()

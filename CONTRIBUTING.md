@@ -136,12 +136,15 @@ same arguments when invoked through Stack with zlib available.
 
 [Candidate preparation (#4)](https://github.com/black-belt-badger/sec-edgar-client/issues/4)
 records the tested revisions, archive digest, offline tutorials and
-downstream consumer built with the intended API release. Once the API
-is indexed on Hackage, repeat the consumer check with that published API
-and the same Client archive.
+downstream consumer built with the intended API release. Use the
+[downstream Cabal walkthrough](manual/downstream.md#use-candidate-archives-or-indexed-packages)
+for the candidate pair. Once the API is indexed on Hackage, repeat it
+with that published API and the same Client archive.
 
 [Publication (#5)](https://github.com/black-belt-badger/sec-edgar-client/issues/5)
 follows candidate review and separate maintainer approval. Verify the
 published digest, package documentation and offline filing tutorial in a
-fresh consumer with both packages resolved from Hackage. Record the public
-versions and release tag. Uploads and tags require maintainer approval.
+fresh consumer with both packages resolved from Hackage. Use the fixtures
+from the published Client archive and check all three filing outcomes.
+Record the public versions and release tag. Uploads and tags require
+maintainer approval.

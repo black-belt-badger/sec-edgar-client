@@ -1,18 +1,15 @@
 # Development changelog
 
-These entries describe development before the first Hackage publication.
+## 0.1.0.0 (unpublished)
 
-## Unreleased
+- Execute the five prepared EDGAR operations through a shared HTTPS
+  client with request identification, paced starts and typed errors.
+- Retrieve recent filings and validated primary documents with the same
+  client, including an offline walkthrough of success, no readable
+  document and an unsuccessful HTTP status.
+- Ship eight tutorials, attributed response excerpts, replay tests and
+  a downstream Cabal application using the public library modules.
+- Ship under the MIT licence with existing attribution.
 
-- Added recent filing and primary-document retrieval through the shared
-  managed client, with typed errors and an offline filing walkthrough.
-
-- Adopted MIT with existing attribution, added Cabal metadata and
-  bounded the paired API dependency in the library, executable and tests.
-
-## 0.1.0.0
-
-- Added a shared managed HTTPS client for the five prepared EDGAR operations,
-  including request identification, paced starts and typed failures.
-- Added an offline `edgar-tutorials` executable, eight guided lessons,
-  attributed response excerpts and replay tests for transport and pacing.
+The [release workflow](CONTRIBUTING.md#track-candidate-and-publication)
+tracks candidate verification and publication separately.
