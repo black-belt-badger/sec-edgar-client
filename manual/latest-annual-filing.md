@@ -1,6 +1,6 @@
 # Find the latest annual filing for SBUX
 
-You have a ticker and want a link to the annual report. Run `runghc scripts/Tutorials.hs` from the repository root to look up `SBUX` using the bundled responses. The session starts with this report.
+You have a ticker and want a link to the annual report. Use the [recorded session](../README.md#read-a-filing-offline) to look up `SBUX` using the bundled responses. The annual filing section prints this report.
 
 ```text
 10-K filed 2025-11-14
@@ -11,6 +11,8 @@ https://www.sec.gov/Archives/edgar/data/829224/000082922425000114/sbux-20250928.
 Start with one client supplied by your application. The runner and Hspec use the same [example functions](../examples/LatestAnnual.hs). Fetch the ticker table from `www.sec.gov`, find the issuer, then pass its CIK to the submissions operation on `data.sec.gov`. A successful lookup gives Starbucks CIK 829224. The API formats it as `CIK0000829224.json` in the request.
 
 ```haskell
+{-# LANGUAGE OverloadedStrings #-}
+
 import Data.List (find, sortOn)
 import Data.List.NonEmpty (NonEmpty)
 import Data.Ord (Down(..))

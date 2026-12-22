@@ -35,6 +35,9 @@ extra-source-files:
   - GEMINI.md
   - .agents/HARNESS.md
   - .github/copilot-instructions.md
+  - examples/downstream/Main.hs
+  - examples/downstream/filing-replay.cabal
+  - examples/downstream/cabal.project.git
   - package.yaml
   - stack.yaml
   - stack.yaml.lock

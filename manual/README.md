@@ -1,6 +1,8 @@
-# SEC EDGAR client tutorials
+# SEC EDGAR client manual
 
-Start with [Find the latest annual filing](latest-annual-filing.md). It takes a ticker as input and ends with a document you can open. The remaining lessons can be read independently.
+Start with [Read the first available 8-K](read-filing.md). It shows the
+three filing outcomes using recorded responses. The tutorial suite begins
+with that walkthrough and continues with these eight lessons.
 
 | If you want to… | Read |
 | --- | --- |
@@ -11,18 +13,43 @@ Start with [Find the latest annual filing](latest-annual-filing.md). It takes a 
 | Compare companies and trace a row to its source filing | [Frames](frames.md) |
 | Decide what to tell the caller when a request fails | [Handling failures](failures.md) |
 | Reproduce a session and check traffic control offline | [Replay and pacing](replay-and-pacing.md) |
-| Move the same caller to live HTTPS | [Live setup](live-setup.md) |
+| Configure the same caller for live HTTPS | [Live setup](live-setup.md) |
 
-### Run the recorded session
+Use the [offline runner](../README.md#read-a-filing-offline) for the recorded
+session. Live setup is an opt-in application step.
 
-From the repository root, run `runghc scripts/Tutorials.hs` with the [build prerequisites](../README.md#run-the-tutorials-offline). The runner shares one client across the examples and reads the five bundled fixture excerpts. The opening report is the 10-K with the greatest filing date in the submissions excerpt. The runner ends with a recorded 429 and the virtual send times.
+## Public interface
 
-### Reading the Haskell
+Import `SEC.Edgar.Client` from the main `sec-edgar-client` library. Import
+`Cik`, `Filing` and their accessors from `SEC.Edgar`. The [public API
+guide at the pinned revision](https://github.com/black-belt-badger/sec-edgar-api/blob/4904dc8c1c21a92f51cb18a9d3ae500de18754c8/manual/README.md#public-interface)
+describes the five prepared operations in `SEC.Edgar.Operations`.
+Preparation, response interpretation and filing URL construction are pure.
 
-The examples use `OverloadedStrings`. The examples qualify `SEC.Edgar.Client` as `Client` and import filing types from `SEC.Edgar`. The client owns a shared transport and pacing state. A value of type `Operation a` already contains the request and its decoder. The result type follows from the operation you pass to `execute`.
+| Client export | What it does |
+| --- | --- |
+| `Client`, `newClient` | Construct and reuse a managed HTTPS client with a configured User-Agent and shared pacing state. |
+| `execute` | Send the GET from an `Operation a` and interpret the response as `Either ClientError a` inside `IO`. |
+| `recentFilings` | Execute `prepareSubmissions` for one CIK and return the recent filings in SEC source order. |
+| `readPrimaryDocument` | Fetch the validated document URL and return the document bytes. If the filing has no URL, return `Right Nothing` without sending a request. |
+| `ClientError` | Distinguish invalid identity, transport errors and response errors. See [Handling failures](failures.md). |
 
-```haskell
-execute :: Client -> Operation a -> IO (Either ClientError a)
-```
+All three sending functions attach the configured identity and use the same
+125 ms minimum interval between transport starts on one client. Each sending
+call makes one attempt with redirects disabled. See [Live setup](live-setup.md)
+for identification and application-wide traffic coordination.
 
-See [Live setup](live-setup.md) for construction and [Handling failures](failures.md) for the returned errors.
+The exported names above are library functions and types. `firstEightK`
+and `latestAnnual` are tutorial helpers that compose the public functions.
+`RecordedSession` and the private `client-internal` sublibrary supply test
+transport and time to the packaged runner and Hspec. A downstream program
+can replay responses through `interpretResponse` using [public imports
+only](downstream.md).
+
+## Haddock
+
+Open the generated package's module index and select `SEC.Edgar.Client`.
+The module page links to the operation guide and describes the Client
+functions and error constructors. See the [contributor verification
+command](../CONTRIBUTING.md#verify-and-reproduce-ci) to generate local
+Haddock and find its output directory.

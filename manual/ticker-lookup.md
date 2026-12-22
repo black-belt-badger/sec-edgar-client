@@ -2,9 +2,11 @@
 
 Suppose a watchlist contains `sbux`, `GOOG` and `GOOGL`. Download the SEC ticker table once, then look up each symbol in memory. Keeping the decoded table also lets you serve later lookups without another network request.
 
-Run this example with `runghc scripts/Tutorials.hs`. [Example source](../examples/TickerLookup.hs)
+Try the [recorded session](../README.md#read-a-filing-offline). [Example source](../examples/TickerLookup.hs)
 
 ```haskell
+{-# LANGUAGE OverloadedStrings #-}
+
 import Data.Text (Text)
 import qualified SEC.Edgar.Client as Client
 import SEC.Edgar.Operations

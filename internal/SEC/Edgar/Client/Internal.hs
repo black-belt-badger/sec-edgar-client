@@ -32,12 +32,15 @@ import SEC.Edgar (Cik, Filing, documentUrl)
 import SEC.Edgar.Operations
   (Operation, OperationError(UnsuccessfulStatus), interpretResponse, operationRequest, prepareSubmissions)
 
+-- | An HTTPS client with a shared manager, User-Agent and request scheduler.
+-- Reuse it across requests and threads.
 newtype Client = Client (Request -> IO (Status, Lazy.ByteString))
 
+-- | Configuration, HTTP transport and operation response failures.
 data ClientError
-  = InvalidIdentity
-  | TransportError HttpException
-  | ResponseError OperationError
+  = InvalidIdentity               -- ^ The User-Agent is blank or contains bytes outside printable ASCII.
+  | TransportError HttpException  -- ^ The underlying HTTP exception, including failures while reading a body.
+  | ResponseError OperationError   -- ^ An unsuccessful status, invalid JSON or invalid operation payload.
 
 instance Show ClientError where
   show InvalidIdentity = "InvalidIdentity"
@@ -56,6 +59,7 @@ type Transport = Request -> IO () -> IO (Status, Lazy.ByteString)
 
 -- | Construct one client per application environment. Supply a printable
 -- ASCII User-Agent with an organization and monitored contact email.
+-- Validating the identity and constructing the client send no SEC requests.
 newClient :: ByteString -> IO (Either ClientError Client)
 newClient agent
   | validIdentity agent = do
@@ -109,12 +113,15 @@ execute :: Client -> Operation a -> IO (Either ClientError a)
 execute client operation =
   executeRequest client (pure (operationRequest operation)) (interpretResponse operation)
 
--- | Return the recent filings in submissions order.
+-- | Execute the prepared submissions request for one CIK. Return the filings
+-- in the order of the SEC's recent submissions rows.
 recentFilings :: Client -> Cik -> IO (Either ClientError [Filing])
 recentFilings client = execute client . prepareSubmissions
 
--- | Fetch the validated archive document. A filing without a primary
--- document returns @Right Nothing@ without a request.
+-- | Fetch the document at the validated archive URL. A successful response
+-- returns @Right (Just bytes)@ without interpreting the body. A filing without
+-- a primary document returns @Right Nothing@ without a request. An
+-- unsuccessful status returns 'ResponseError' with 'UnsuccessfulStatus'.
 readPrimaryDocument :: Client -> Filing -> IO (Either ClientError (Maybe Lazy.ByteString))
 readPrimaryDocument client filing = case documentUrl filing of
   Nothing -> pure (Right Nothing)

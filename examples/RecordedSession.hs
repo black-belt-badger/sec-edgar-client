@@ -3,6 +3,7 @@
 module RecordedSession
   ( Route(..)
   , tickerRoute, submissionsRoute, conceptRoute, factsRoute, frameRoute
+  , recentEightKRoute, primaryEightKRoute
   , fixture, exampleIdentity, virtualClock, replay
   ) where
 
@@ -25,6 +26,10 @@ submissionsRoute = Route "data.sec.gov" "/submissions/CIK0000829224.json" "submi
 conceptRoute = Route "data.sec.gov" "/api/xbrl/companyconcept/CIK0000829224/us-gaap/Assets.json" "companyconcept.json"
 factsRoute = Route "data.sec.gov" "/api/xbrl/companyfacts/CIK0000829224.json" "companyfacts.json"
 frameRoute = Route "data.sec.gov" "/api/xbrl/frames/us-gaap/Assets/USD/CY2024Q3I.json" "frames.json"
+
+recentEightKRoute, primaryEightKRoute :: Route
+recentEightKRoute = Route "data.sec.gov" "/submissions/CIK0000829224.json" "recent-eight-k.json"
+primaryEightKRoute = Route "www.sec.gov" "/Archives/edgar/data/829224/000000000126000001/sample.htm" "primary-eight-k.htm"
 
 fixture :: Route -> IO Lazy.ByteString
 fixture (Route _ _ file) = getDataFileName ("examples/responses/" ++ file) >>= Lazy.readFile

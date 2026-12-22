@@ -1,0 +1,16 @@
+packages: .
+
+source-repository-package
+  type: git
+  location: https://github.com/black-belt-badger/sec-edgar-api.git
+  tag: 4904dc8c1c21a92f51cb18a9d3ae500de18754c8
+
+source-repository-package
+  type: git
+  location: https://github.com/black-belt-badger/sec-edgar-client.git
+  tag: 4e6e58420dbc2ca001f841c39d373b07a5be5aeb
+
+constraints:
+  text-iso8601 >= 0.1.1.2,
+  crypton-x509 >= 1.9.1,
+  crypton-x509-validation >= 1.9.1

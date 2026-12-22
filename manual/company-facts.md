@@ -2,9 +2,11 @@
 
 When you know the issuer but want to explore what it reports, fetch Company Facts once. Both the catalogue and subsequent selections below use the same decoded response.
 
-Run this example with `runghc scripts/Tutorials.hs`. [Example source](../examples/CompanyFacts.hs)
+Try the [recorded session](../README.md#read-a-filing-offline). [Example source](../examples/CompanyFacts.hs)
 
 ```haskell
+{-# LANGUAGE OverloadedStrings #-}
+
 import qualified Data.Map.Strict as Map
 import Data.Text (Text)
 import Data.Time.Calendar (fromGregorian)

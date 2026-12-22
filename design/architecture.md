@@ -1,18 +1,25 @@
 # Package boundaries
 
-`sec-edgar-api` prepares the data requests, decodes their replies and
-builds validated filing URLs. The public `SEC.Edgar.Client` façade
-executes the prepared operations and retrieves primary documents over
-HTTPS. One client shares its manager, User-Agent and start-time scheduler
-across data and archive requests.
+The [public API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/4904dc8c1c21a92f51cb18a9d3ae500de18754c8/manual/README.md#public-interface)
+describes pure request preparation, response interpretation and filing
+URL construction in `sec-edgar-api`. The Client façade keeps HTTP
+execution separate and presents the prepared operation's result type
+in `IO (Either ClientError a)`.
 
-The private `client-internal` Cabal sublibrary holds that implementation
-and the injected transport and clock. The façade, test suite and
-[tutorial executable](../app/edgar-tutorials/Main.hs) share this
-sublibrary. The [filing example](../examples/ReadFiling.hs) and the other
-reusable examples call public operations. Hspec runs them against
-recorded or synthetic responses.
+One client shares its manager, User-Agent and monotonic scheduler across
+the data and archive hosts. The scheduler hands off at the transport
+start, so slow responses can overlap while the client spaces request
+starts. Disabling redirects and automatic retries keeps each call within
+this pacing model. Application code decides when to issue another call.
+
+The private `client-internal` Cabal sublibrary holds the implementation
+and the transport and clock injection used by the
+[tutorial executable](../app/edgar-tutorials/Main.hs) and Hspec. The
+[filing helper](../examples/ReadFiling.hs) and other tutorial functions
+compose public operations. Test setup lives in
+[`RecordedSession`](../examples/RecordedSession.hs).
 
 The [verification workflow](../CONTRIBUTING.md#verify-and-reproduce-ci)
-checks the public package boundary again using an installed consumer of
-each source archive.
+checks the façade with an installed-package consumer of each archive.
+The [downstream Cabal application](../manual/downstream.md) shows how
+an application decodes recordings without private imports.

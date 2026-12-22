@@ -2,9 +2,11 @@
 
 How much did Starbucks report in assets on September 29, 2024, and which filings repeated that figure? Once you have the Starbucks CIK, one Company Concept request supplies the history for `us-gaap/Assets`. Select the unit and **measurement date** before looking at the filing dates.
 
-Run this example with `runghc scripts/Tutorials.hs`. [Example source](../examples/CompanyConcept.hs)
+Try the [recorded session](../README.md#read-a-filing-offline). [Example source](../examples/CompanyConcept.hs)
 
 ```haskell
+{-# LANGUAGE OverloadedStrings #-}
+
 import qualified Data.Map.Strict as Map
 import Data.Time.Calendar (fromGregorian)
 import SEC.Edgar (Cik)

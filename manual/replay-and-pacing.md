@@ -1,6 +1,7 @@
 # Replay a session and check shared request pacing
 
-Take the two-request [annual filing lookup](latest-annual-filing.md). Before running it live, you can check which requests it sends, which identity it attaches on both hosts and how it paces the sends. Run `runghc scripts/Tutorials.hs` for the recorded session or `runghc ci/Verify.hs` for the Hspec assertions.
+Take the two-request [annual filing lookup](latest-annual-filing.md). Before running it live, you can check which requests it sends, which identity it attaches on both hosts and how it paces the sends. Use the [recorded session](../README.md#read-a-filing-offline) or the
+[contributor verifier](../CONTRIBUTING.md#verify-and-reproduce-ci) for the Hspec assertions.
 
 ### Replay the success
 

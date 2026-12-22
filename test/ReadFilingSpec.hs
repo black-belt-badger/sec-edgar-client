@@ -20,10 +20,10 @@ spec :: Spec
 spec = describe "reading primary documents" $ do
   it "takes the first readable 8-K in source order and shares request policy with a prepared GET" $ do
     cik <- expectJust (parseCik "829224")
-    recent <- fixture recentEightK
-    document <- fixture archive
+    recent <- fixture recentEightKRoute
+    document <- fixture primaryEightKRoute
     (client, finish) <- scripted
-      [(recentEightK, (status200, recent)), (archive, (status200, document)), (tickerRoute, (status200, "{}"))]
+      [(recentEightKRoute, (status200, recent)), (primaryEightKRoute, (status200, document)), (tickerRoute, (status200, "{}"))]
     result <- expectRight =<< firstEightK client cik
     result `shouldBe` Just document
     _ <- expectRight =<< execute client prepareTickerTable
@@ -31,8 +31,8 @@ spec = describe "reading primary documents" $ do
 
   it "returns no document without contacting the archive for a filing with an empty primary document" $ do
     cik <- expectJust (parseCik "829224")
-    recent <- fixture recentEightK
-    (client, finish) <- scripted [(recentEightK, (status200, recent))]
+    recent <- fixture recentEightKRoute
+    (client, finish) <- scripted [(recentEightKRoute, (status200, recent))]
     filings <- expectRight =<< recentFilings client cik
     filing <- expectJust (find ((== "0000000001-26-000003") . accession) filings)
     result <- expectRight =<< readPrimaryDocument client filing
@@ -41,7 +41,7 @@ spec = describe "reading primary documents" $ do
 
   it "returns no document when the walkthrough finds no readable 8-K" $ do
     cik <- expectJust (parseCik "829224")
-    (client, finish) <- scripted [(recentEightK, (status200, singleFiling "[\"\"]"))]
+    (client, finish) <- scripted [(recentEightKRoute, (status200, singleFiling "[\"\"]"))]
     result <- expectRight =<< firstEightK client cik
     result `shouldBe` Nothing
     finish `shouldReturn` [0]
@@ -57,16 +57,16 @@ spec = describe "reading primary documents" $ do
                 other -> expectationFailure (show other))
           ]
     mapM_ (\(body, check) -> do
-      (client, finish) <- scripted [(recentEightK, (status200, body))]
+      (client, finish) <- scripted [(recentEightKRoute, (status200, body))]
       expectResponseError check =<< firstEightK client cik
       finish `shouldReturn` [0]) examples
 
   it "returns unsuccessful statuses for either GET, including an HTML error body" $ do
     cik <- expectJust (parseCik "829224")
-    recent <- fixture recentEightK
+    recent <- fixture recentEightKRoute
     let failures =
-          [ ([(recentEightK, (status503, "<html>try again</html>"))], status503, [0])
-          , ([(recentEightK, (status200, recent)), (archive, (status403, "<html>denied</html>"))],
+          [ ([(recentEightKRoute, (status503, "<html>try again</html>"))], status503, [0])
+          , ([(recentEightKRoute, (status200, recent)), (primaryEightKRoute, (status403, "<html>denied</html>"))],
               status403, [0, 125000000])
           ]
     mapM_ (\(replies, status, starts) -> do
@@ -77,12 +77,12 @@ spec = describe "reading primary documents" $ do
   it "returns the original archive transport exception" $ do
     cik <- expectJust (parseCik "829224")
     clock <- virtualClock
-    recent <- fixture recentEightK
+    recent <- fixture recentEightKRoute
     (send, finish) <- replay clock
-      [(recentEightK, (status200, recent)), (archive, (status200, ""))]
+      [(recentEightKRoute, (status200, recent)), (primaryEightKRoute, (status200, ""))]
     let failArchive request started = do
           response <- send request started
-          case archive of
+          case primaryEightKRoute of
             Route destination route _
               | host request == destination && path request == route ->
                   throwIO (HttpExceptionRequest request ConnectionTimeout)
@@ -94,10 +94,6 @@ spec = describe "reading primary documents" $ do
         path request `shouldBe` "/Archives/edgar/data/829224/000000000126000001/sample.htm"
       _ -> expectationFailure (show result)
     finish `shouldReturn` [0, 125000000]
-
-recentEightK, archive :: Route
-recentEightK = Route "data.sec.gov" "/submissions/CIK0000829224.json" "recent-eight-k.json"
-archive = Route "www.sec.gov" "/Archives/edgar/data/829224/000000000126000001/sample.htm" "primary-eight-k.htm"
 
 singleFiling :: Bytes.ByteString -> Bytes.ByteString
 singleFiling documents =
