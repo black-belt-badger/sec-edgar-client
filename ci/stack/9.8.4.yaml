@@ -3,7 +3,7 @@ compiler: ghc-9.8.4
 require-stack-version: "== 3.11.1"
 extra-deps:
   - git: https://github.com/black-belt-badger/sec-edgar-api.git
-    commit: 6ea15ce0def6e3dff6e79f1a7dbe3e8b01569417
+    commit: 17deaa71d37513eb15e90f58d07a6979a3529796
   - os-string-2.0.11
 packages:
   - ../..

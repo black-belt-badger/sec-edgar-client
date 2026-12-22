@@ -31,7 +31,10 @@ extra-source-files:
     ci/SourceArchiveFixtures.hs
     ci/Verify.hs
     AGENTS.md
-    memory/agent-guide.md
+    CLAUDE.md
+    GEMINI.md
+    .agents/HARNESS.md
+    .github/copilot-instructions.md
     package.yaml
     stack.yaml
     stack.yaml.lock
