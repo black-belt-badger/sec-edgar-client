@@ -4,10 +4,10 @@ module Main (main) where
 
 import Control.Exception (bracket, onException)
 import Control.Monad (unless, void)
-import SourceArchive (Archive, againstReference, againstSource, stageArchive)
+import SourceArchive (Archive, againstReference, againstSource, copyArchive, stageArchive)
 import SourceArchiveFixtures (archiveFixturesWith)
 import System.Directory
-  ( copyFile, createDirectory, getTemporaryDirectory, listDirectory
+  ( createDirectory, getTemporaryDirectory, listDirectory
   , removePathForcibly, withCurrentDirectory
   )
 import System.Environment (getArgs)
@@ -40,7 +40,7 @@ review referenceFor candidate digest destination = do
   temporary <- getTemporaryDirectory
   bracket (mkdtemp (temporary </> "edgar-review.")) removePathForcibly $ \work -> do
     let copy = work </> "candidate.tar.gz"
-    copyFile candidate copy
+    copyArchive candidate copy
     actual <- sha256 copy
     unless (actual == digest) (die "Archive SHA-256 does not match the recorded digest")
     reference <- referenceFor work
