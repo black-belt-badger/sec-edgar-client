@@ -10,6 +10,8 @@ The complete source is [Main.hs](../examples/downstream/Main.hs) and its
 
 Run this from the root of a Client checkout or unpacked source archive. It
 creates a separate Cabal project and supplies three bundled files as inputs.
+On the first run, `cabal update` downloads the Hackage package index so
+Cabal can resolve dependencies of the pinned packages.
 
 ```sh
 source_dir="$PWD"
@@ -18,7 +20,8 @@ cp "$source_dir/examples/downstream/Main.hs" \
    "$source_dir/examples/downstream/filing-replay.cabal" "$app_dir"
 cp "$source_dir/examples/downstream/cabal.project.git" "$app_dir/cabal.project"
 (
-  cd "$app_dir"
+  cd "$app_dir" &&
+  cabal update &&
   cabal run filing-replay -- \
     "$source_dir/examples/responses/recent-eight-k.json" \
     "$source_dir/examples/responses/primary-eight-k.htm" \
@@ -51,7 +54,8 @@ the same workflow over HTTPS.
 ## Use candidate archives or indexed packages
 
 For [candidate review](../CONTRIBUTING.md#track-candidate-and-publication),
-copy the API and Client source archives into the application directory.
+set up the application directory as above, including the project file.
+Copy the API and Client source archives into that directory.
 In `cabal.project`, remove both `source-repository-package` blocks and
 replace the `packages` line with this one. Keep the project's dependency
 constraints. The X.509 bounds select versions with the certificate
@@ -61,8 +65,13 @@ validation fix. [HSEC-2026-0008](https://haskell.github.io/security-advisories/a
 packages: . sec-edgar-api-0.1.0.0.tar.gz sec-edgar-client-0.1.0.0.tar.gz
 ```
 
+Run `cabal update` in the application directory before the first
+`cabal run filing-replay` there. The archives supply the two EDGAR packages
+and Cabal still needs the index for their dependencies. Repeat the
+`cabal run` invocation above with the same fixture paths.
+
 After the API is indexed, remove its archive from the `packages` line
 and retest with the same Client archive. After both packages are indexed,
-use `packages: .` and run `cabal update` before repeating the command above.
+use `packages: .` and repeat `cabal update` and `cabal run`.
 The application's `build-depends` selects `0.1.0.0` of both libraries.
 Use the fixtures from the matching Client source archive.
