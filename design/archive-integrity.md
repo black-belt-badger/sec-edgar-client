@@ -3,7 +3,7 @@
 [API #21](https://github.com/black-belt-badger/sec-edgar-api/issues/21)
 owns this paired change. The Client branch `issue-21-archive-integrity`
 starts at `fd3f5da0de6fd3bfcd80a43026cad2a4e0f9469f`. The tested change
-is `1a96e3f1c693c9becdeb83d6cd75f3b8756e5a3e`. See
+is `c2dfc2b71db662ca4fabe4951ae9fa1beaedf7a8`. See
 `design/archive-integrity.md` in the sibling API checkout for both revisions,
 the full contract, and the combined archive evidence.
 
@@ -25,11 +25,18 @@ export PATH="/home/marek/.ghcup/ghc/9.10.3/bin:$PATH"
 EXPECTED_SHA="$(git rev-parse HEAD)" runghc ci/Verify.hs
 ```
 
-The same full verifier passed on GHC 9.2.8 and 9.4.8. Each of the
-three completed versions passed 27 examples in the checkout and 27
-in each independently staged archive. The standalone checker compiled
-with warnings as errors and passed on all six supported GHC versions.
-Full-verifier evidence for 9.6.7, 9.8.4 and 9.12.4 is pending hosted CI. Both archives built Haddock, ran the offline tutorials,
+The repaired fixture compares archive staging modes with freshly created
+controls under the same scratch parent and umask. It passes with plain and
+mode-2770 scratch on GHC 9.10.3 in both `C` and `C.utf8`. It also passes
+with mode-2770 scratch on all six supported GHC versions after compiling
+with warnings as errors. Special bits carried by TAR entries still fail
+validation. Logs are under
+`/var/tmp/9rove-marek/edgar-21-setgid.Q4pvzP/sec-edgar-client`.
+
+The full GHC 9.10.3 verifier passed with mode-2770 scratch and 27 examples
+in the checkout and in each archive. The pre-repair packaging commit
+`1a96e3f` also passed the full verifier on GHC 9.2.8 and 9.4.8 with ordinary
+scratch. Both refreshed archives built Haddock, ran the offline tutorials,
 and built and ran the installed Client consumer. The Cabal archive passed
 manual digest and reference review, and its own packaged
 `scripts/ReviewArchive.hs --self-test` passed through Stack with zlib.
@@ -43,8 +50,8 @@ with the fresh Cabal reference rejected it before staging.
 
 | Artifact | Files + dirs | SHA-256 |
 | --- | ---: | --- |
-| Stack `sec-edgar-client-0.1.0.0.tar.gz` | 71 + 20 | `89789577338c4f0e034b2bf1057c5f8aced87831eecb04e61cc5d9d288a25618` |
-| Cabal `sec-edgar-client-0.1.0.0.tar.gz` | 71 + 15 | `f3b943e586a0572bb627a27357783ce3378282b66202ea682b799cbb79aba63e` |
+| Stack `sec-edgar-client-0.1.0.0.tar.gz` | 71 + 20 | `17df3934099317acb7b949abbdb10683ad8b04cdf6e0d25cd26a39c7c6459415` |
+| Cabal `sec-edgar-client-0.1.0.0.tar.gz` | 71 + 15 | `650f6b08f67eda904d0c0216f3d8484be12ab2bfa8319d8e9248e6c5a02434d8` |
 
 The clean downstream Cabal application also built from these verified
 Cabal sources and the corresponding API archive. It replayed the recorded
