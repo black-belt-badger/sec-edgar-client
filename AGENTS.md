@@ -1,3 +1,4 @@
-# Agent instructions
+# Working on sec-edgar-client
 
-Read the [repository guidance](memory/agent-guide.md) and [contributor workflow](CONTRIBUTING.md) before editing.
+Follow the [shared AI4SE workflow](.agents/HARNESS.md) and read the
+[contributor guide](CONTRIBUTING.md) before editing.

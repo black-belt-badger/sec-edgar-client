@@ -25,15 +25,6 @@ jobs:
         with:
           ref: ${{ matrix.revision == 'head' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-      - name: Fetch private API for Stack
-        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          repository: black-belt-badger/sec-edgar-api
-          ref: main
-          path: .stack-work/ci-api
-          fetch-depth: 0
-          ssh-key: ${{ secrets.EDGAR_API_READ_KEY }}
-          persist-credentials: false
       - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
         with:
           ghc-version: ${{ matrix.ghc }}
@@ -52,8 +43,6 @@ jobs:
           key: stack-deps-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-stack-3.11.1-${{ hashFiles('package.yaml', 'stack.yaml', 'stack.yaml.lock', 'ci/stack/*.yaml', 'ci/stack/*.yaml.lock') }}
       - name: Verify source package and archive consumers
         env:
-          GIT_CONFIG_COUNT: 1
-          GIT_CONFIG_KEY_0: url.file://${{ github.workspace }}/.stack-work/ci-api.insteadOf
-          GIT_CONFIG_VALUE_0: https://github.com/black-belt-badger/sec-edgar-api.git
+          GIT_TERMINAL_PROMPT: '0'
           EXPECTED_SHA: ${{ matrix.revision == 'head' && github.event.pull_request.head.sha || github.sha }}
         run: runghc ci/Verify.hs ${{ matrix.ghc }}

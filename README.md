@@ -2,6 +2,10 @@
 
 A Haskell client for executing the five operations prepared by `sec-edgar-api` and fetching filing documents. Reuse one `SEC.Edgar.Client.Client` to share an HTTPS manager, an identifying User-Agent and request pacing across data and archive requests.
 
+Contributors use AI-assisted software engineering (AI4SE) to develop and
+review changes. Humans and assistants follow the same issue, build and
+verification steps in the [contributor workflow](CONTRIBUTING.md).
+
 ## Select packages
 
 Use both `sec-edgar-api` and `sec-edgar-client` in `build-depends` when
@@ -26,8 +30,8 @@ In a directory containing only the archives and project file, omit the
 
 ## Run the tutorials offline
 
-Use GHC 9.10.3, Stack 3.11.1 and [Git access to the API](#access-the-pinned-api).
-The initial build may download dependencies.
+Use GHC 9.10.3 and Stack 3.11.1. The first run downloads the public
+API and other dependencies using the [locked build plan](CONTRIBUTING.md#build-prerequisites).
 
 ```sh
 runghc scripts/Tutorials.hs
@@ -42,27 +46,13 @@ Start with [the annual filing tutorial](manual/latest-annual-filing.md) or brows
 The [`firstEightK` example](examples/ReadFiling.hs) reads recent submissions and
 fetches the first 8-K with a primary document in the SEC's source order. The
 result contains the document bytes. To try the example with your own identifying
-User-Agent, load the test component from this Client checkout with Cabal.
-Use GHC 9.10.3 and cabal-install 3.16.1.0.
-
-From a separate `sec-edgar-api` checkout at the [pinned API revision](#access-the-pinned-api),
-build the matching archive with `cabal sdist --output-directory=/absolute/path/to/sec-edgar-client`.
-In the root of this Client checkout, create `cabal.project.live` alongside
-`sec-edgar-client.cabal` and the resulting `sec-edgar-api-0.1.0.0.tar.gz`.
-Use the Client source in `.` for this REPL.
-
-```cabal
-packages: . sec-edgar-api-0.1.0.0.tar.gz
-constraints:
-  text-iso8601 >= 0.1.1.2,
-  crypton-x509 >= 1.9.1,
-  crypton-x509-validation >= 1.9.1
-```
+User-Agent, load the test component with the same GHC and Stack versions
+as the offline tutorials.
 
 Run the following command from the Client checkout root.
 
 ```console
-cabal repl --enable-tests sec-edgar-client:test:spec --project-file=cabal.project.live
+stack --system-ghc --no-install-ghc --lock-file error-on-write repl sec-edgar-client:test:spec
 ```
 
 ```haskell
@@ -78,7 +68,9 @@ print (fmap (fmap Bytes.length) result)
 ```
 
 Replace the example contact with your organization and monitored email before
-making a live request. Use `Client.recentFilings` to inspect filing metadata
+making a live request and reuse the client for request pacing.
+See [live setup](manual/live-setup.md) for identification and pacing requirements.
+Use `Client.recentFilings` to inspect filing metadata
 before calling `Client.readPrimaryDocument` for a specific filing. A missing
 primary document returns `Right Nothing` without an archive request.
 
@@ -110,59 +102,17 @@ The [package architecture](design/architecture.md) describes the private
 
 ## Verify
 
+Install the [build prerequisites](CONTRIBUTING.md#build-prerequisites)
+and run from the checkout root.
+
 ```sh
 runghc ci/Verify.hs
 ```
 
-The suite builds with warnings treated as errors and exercises the runnable examples with injected transport and time, including the primary-document walkthrough.
-See the [source archive rehearsal](CONTRIBUTING.md#review-a-source-archive)
-for archive verification and installed-package checks.
-
-Use cabal-install 3.16.1.0, GNU gzip, coreutils and zlib development headers for the full check.
-CI uses Ubuntu 24.04 with GHC 9.2.8, 9.4.8, 9.6.7, 9.8.4, 9.10.3 and
-9.12.4. It checks the exact PR head and the proposed merge commit on
-each compiler. Push and manual jobs check the triggering commit. To
-replay a job, check out its SHA, put the matching GHC and Haddock first
-on `PATH`, and run:
-
-```sh
-EXPECTED_SHA="$(git rev-parse HEAD)" runghc ci/Verify.hs 9.4.8
-```
-
-With no argument the verifier uses GHC 9.10.3 and `stack.yaml`. The
-other versions use [matrix plans](ci/stack/) with checked-in locks and
-the same API revision.
-
-The verifier runs the seeded offline suite in the checkout and in
-independent builds of the Stack and Cabal archives. It builds Haddocks,
-runs the packaged tutorials, then builds a clean consumer of both
-installed library packages. The printed `.stack-work/verification`
-subdirectory retains both archives, Haddocks and consumer binaries.
-The archive builds use the locked Stack dependency plan.
-
-### Access the pinned API
-
-[The Stack plan](stack.yaml) and its [lock](stack.yaml.lock) pin the API
-to [revision `6ea15ce`](https://github.com/black-belt-badger/sec-edgar-api/tree/6ea15ce0def6e3dff6e79f1a7dbe3e8b01569417).
-Use your individual Git read access to the private repository. If you
-already have an authorized local clone containing the pin, use a
-command-scoped URL rewrite:
-
-```sh
-GIT_CONFIG_COUNT=1 \
-GIT_CONFIG_KEY_0=url.file:///absolute/path/to/sec-edgar-api.insteadOf \
-GIT_CONFIG_VALUE_0=https://github.com/black-belt-badger/sec-edgar-api.git \
-runghc ci/Verify.hs
-```
-
-Integrate the matching API revision before the Client matrix. If the
-API squash changes its SHA, update all six Client plans and regenerate
-their lockfiles before rerunning verification.
-
-The [candidate checklist](https://github.com/black-belt-badger/sec-edgar-client/issues/4)
-covers the tested examples and the dependency on the released API.
-[Publication](https://github.com/black-belt-badger/sec-edgar-client/issues/5)
-follows separate approval and an API-first release.
+The verifier builds with warnings treated as errors and runs offline tests,
+tutorials and installed-package checks from both source archives. See the
+[CI reproduction steps](CONTRIBUTING.md#verify-and-reproduce-ci) and
+[source archive rehearsal](CONTRIBUTING.md#review-a-source-archive).
 
 [Development changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) ·
 [Security reporting](SECURITY.md) · [MIT licence](LICENSE)

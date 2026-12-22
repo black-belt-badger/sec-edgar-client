@@ -1,20 +1,38 @@
 # Contributing to sec-edgar-client
 
-Discuss substantial changes in the owning issue and define an observable
-acceptance check before implementation. Keep request preparation and
-decoding in `sec-edgar-api`. Exercise public client behavior through the
-[tutorial examples](manual/README.md) and Hspec with recorded responses
+Discuss substantial changes in the [owning issue](https://github.com/black-belt-badger/sec-edgar-client/issues)
+and define an observable acceptance check before implementation. The issue
+captures change requirements, the [package boundaries](design/architecture.md)
+describe design responsibilities, and the [user manual](manual/README.md)
+describes the client behavior exercised by the examples. Keep request
+preparation and decoding in `sec-edgar-api`. Exercise public client behavior
+through the tutorial examples and Hspec with recorded responses
 and injected transport and time. Keep automated tests offline with
 respect to the SEC. Preserve [fixture provenance](examples/responses/README.md)
 and keep credentials and personal contact information out of fixtures and
 logs. Use the [security policy](SECURITY.md) for private reporting.
 
+Use the [shared AI4SE workflow](.agents/HARNESS.md) for assistant setup
+and for previewing project state during review.
+
+## Build prerequisites
+
+Use Linux with Git, GHC 9.10.3 (including Haddock), Stack 3.11.1,
+cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
+(`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
+
+The [Stack plan](stack.yaml) and its [lock](stack.yaml.lock) pin
+`sec-edgar-api-0.1.0.0` to [public revision `4904dc8c`](https://github.com/black-belt-badger/sec-edgar-api/tree/4904dc8c1c21a92f51cb18a9d3ae500de18754c8).
+Stack resolves it over anonymous HTTPS. A fresh checkout builds without
+a sibling checkout, a GitHub account or Git credentials. The first run
+needs network access to download the locked dependencies. Tests,
+tutorials and consumer checks replay local responses.
+
 ## Verify and reproduce CI
 
-Install the tools in the [verification guide](README.md#verify) and arrange
-[individual Git access to the pinned API](README.md#access-the-pinned-api).
-Edit `package.yaml` and regenerate `sec-edgar-client.cabal` with
-`hpack --force` using Hpack 0.39.6.
+From the checkout root, edit `package.yaml` for manifest changes and
+regenerate `sec-edgar-client.cabal` with `hpack --force` using Hpack 0.39.6.
+Then run the same verifier as CI. The tutorial command also runs on its own.
 
 ```sh
 runghc ci/Verify.hs
@@ -24,15 +42,25 @@ runghc scripts/Tutorials.hs
 The verifier builds with warnings as errors, runs the seeded Hspec suite
 in the checkout and in both source archives, builds Haddock, and runs an
 installed-package consumer and the offline tutorials from each archive.
+It prints the `.stack-work/verification` subdirectory retaining the
+archives, Haddocks and consumer binaries.
 The command `runghc scripts/Verify.hs` remains available for existing
 automation and accepts the same optional compiler version.
 
-For a CI failure, reproduce the [compiler plan](README.md#verify) and
-the exact SHA selected by the job. CI verifies the PR head and proposed
-merge on all six Linux compilers. Push and manual jobs check the
-triggering revision. Record the SHA, compiler, archive digests and
-verification results in the pull request. Check both the head and
-proposed merge before integration.
+CI uses Ubuntu 24.04 and verifies the exact PR head and proposed merge on
+GHC 9.2.8, 9.4.8, 9.6.7, 9.8.4, 9.10.3 and 9.12.4. Push and manual jobs
+check the triggering revision. To reproduce a job, check out its SHA,
+put the matching GHC and Haddock on `PATH`, and run, for example:
+
+```sh
+EXPECTED_SHA="$(git rev-parse HEAD)" runghc ci/Verify.hs 9.4.8
+```
+
+With no compiler argument the verifier uses GHC 9.10.3 and `stack.yaml`.
+The other compilers use the [matrix plans](ci/stack/) with checked-in
+locks for the same API revision. Update all six plans and regenerate the
+locks with Stack when changing the API pin. Record the head and merge
+SHAs, compilers, archive digests and verification results in the pull request.
 
 ## Review a source archive
 
@@ -104,5 +132,16 @@ a copy, including the Ollama packages.
 The previous command path, `scripts/ReviewArchive.hs`, also forwards the
 same arguments when invoked through Stack with zlib available.
 
-Tags, uploads and publication require separate maintainer approval.
-See the [package boundaries](design/architecture.md) for component responsibilities.
+## Track candidate and publication
+
+[Candidate preparation (#4)](https://github.com/black-belt-badger/sec-edgar-client/issues/4)
+records the tested revisions, archive digest, offline tutorials and
+downstream consumer built with the intended API release. Once the API
+is indexed on Hackage, repeat the consumer check with that published API
+and the same Client archive.
+
+[Publication (#5)](https://github.com/black-belt-badger/sec-edgar-client/issues/5)
+follows candidate review and separate maintainer approval. Verify the
+published digest, package documentation and offline filing tutorial in a
+fresh consumer with both packages resolved from Hackage. Record the public
+versions and release tag. Uploads and tags require maintainer approval.
