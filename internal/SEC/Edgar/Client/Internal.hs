@@ -1,3 +1,5 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 module SEC.Edgar.Client.Internal
   ( Client
   , ClientError(..)
@@ -12,13 +14,16 @@ module SEC.Edgar.Client.Internal
   , sendHttp
   ) where
 
+import qualified Codec.Compression.Zlib.Internal as Zlib
 import Control.Concurrent (MVar, newMVar, putMVar, takeMVar, threadDelay)
-import Control.Exception (finally, mask, mask_, try)
+import Control.Exception (finally, mask, mask_, throwIO, toException, try)
 import Control.Monad (unless, when)
 import Data.Bifunctor (first)
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
+import qualified Data.ByteString.Char8 as BS8
 import qualified Data.ByteString.Lazy as Lazy
+import Data.Char (toLower)
 import Data.IORef (atomicModifyIORef', newIORef)
 import qualified Data.Text as Text
 import Data.Word (Word64)
@@ -26,7 +31,7 @@ import GHC.Clock (getMonotonicTimeNSec)
 import Network.HTTP.Client
 import Network.HTTP.Client.Internal (mWrapException)
 import Network.HTTP.Client.TLS (tlsManagerSettings)
-import Network.HTTP.Types.Header (hUserAgent)
+import Network.HTTP.Types.Header (hContentEncoding, hUserAgent)
 import Network.HTTP.Types.Status (Status, statusIsSuccessful)
 import SEC.Edgar (Cik, Filing, documentUrl)
 import SEC.Edgar.Operations
@@ -39,7 +44,7 @@ newtype Client = Client (Request -> IO (Status, Lazy.ByteString))
 -- | Configuration, HTTP transport and operation response failures.
 data ClientError
   = InvalidIdentity               -- ^ The User-Agent is blank or contains bytes outside printable ASCII.
-  | TransportError HttpException  -- ^ The underlying HTTP exception, including failures while reading a body.
+  | TransportError HttpException  -- ^ An HTTP exception, including failures reading or validating a successful body.
   | ResponseError OperationError   -- ^ An unsuccessful status, invalid JSON or invalid operation payload.
 
 instance Show ClientError where
@@ -71,17 +76,44 @@ clientManagerSettings :: ManagerSettings
 clientManagerSettings = tlsManagerSettings {managerRetryableException = const False}
 
 sendHttp :: Manager -> Transport
-sendHttp manager request started = do
+sendHttp manager original started = do
   started
+  -- Keep http-client's transfer framing and read the encoded entity ourselves.
+  let request = original {decompress = const False}
   withResponse request manager $ \response -> do
     let status = responseStatus response
     -- http-client applies the manager's wrapper when opening the response.
     -- Apply it here too so socket and TLS failures during reads are typed.
     body <- if statusIsSuccessful status
       then mWrapException manager request $
-        Lazy.fromChunks <$> brConsume (responseBody response)
+        readResponseBody request response
       else pure Lazy.empty
     pure (status, body)
+
+readResponseBody :: Request -> Response BodyReader -> IO Lazy.ByteString
+readResponseBody request response =
+  case [coding value | (name, value) <- responseHeaders response, name == hContentEncoding] of
+    [] -> readIdentity
+    ["identity"] -> readIdentity
+    ["gzip"] -> collect [] (Zlib.decompressIO Zlib.gzipFormat params)
+    _ -> invalid "Unsupported Content-Encoding"
+  where
+    coding = BS8.map toLower . BS8.dropWhileEnd ows . BS8.dropWhile ows
+    ows char = char == ' ' || char == '\t'
+    reader = responseBody response
+    readIdentity = Lazy.fromChunks <$> brConsume reader
+    params = Zlib.defaultDecompressParams {Zlib.decompressAllMembers = True}
+    invalid = throwIO . HttpExceptionRequest request . InternalException . toException . userError
+
+    -- Drive the decoder through HTTP body EOF, every gzip trailer and any
+    -- following member before handing decoded chunks to the caller.
+    collect chunks stream = case stream of
+      Zlib.DecompressInputRequired supply -> brRead reader >>= supply >>= collect chunks
+      Zlib.DecompressOutputAvailable chunk next -> next >>= collect (chunk : chunks)
+      Zlib.DecompressStreamEnd unused
+        | BS.null unused -> pure (Lazy.fromChunks (reverse chunks))
+        | otherwise -> invalid "Data after the last gzip member"
+      Zlib.DecompressStreamError err -> invalid ("Invalid gzip response: " ++ show err)
 
 systemClock :: Clock
 systemClock = Clock getMonotonicTimeNSec $ \nanoseconds ->
@@ -107,8 +139,11 @@ makeClient agent clock transport = do
       }
 
 -- | Execute the prepared request once and pass the original status and any
--- successful response body to the API interpreter. Asynchronous cancellation
--- propagates to the caller.
+-- successful response body to the API interpreter. Successful bodies support
+-- absent Content-Encoding or one identity or gzip coding (case-insensitive).
+-- Every gzip member must validate and trailing data is rejected. Unsupported
+-- encodings and invalid bodies return 'TransportError'. Asynchronous
+-- cancellation propagates to the caller.
 execute :: Client -> Operation a -> IO (Either ClientError a)
 execute client operation =
   executeRequest client (pure (operationRequest operation)) (interpretResponse operation)
@@ -119,7 +154,8 @@ recentFilings :: Client -> Cik -> IO (Either ClientError [Filing])
 recentFilings client = execute client . prepareSubmissions
 
 -- | Fetch the document at the validated archive URL. A successful response
--- returns @Right (Just bytes)@ without interpreting the body. A filing without
+-- returns @Right (Just bytes)@ after the same body validation and content
+-- decoding as 'execute', without interpreting the document. A filing without
 -- a primary document returns @Right Nothing@ without a request. An
 -- unsuccessful status returns 'ResponseError' with 'UnsuccessfulStatus'.
 readPrimaryDocument :: Client -> Filing -> IO (Either ClientError (Maybe Lazy.ByteString))

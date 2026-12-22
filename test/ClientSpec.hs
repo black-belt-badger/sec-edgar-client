@@ -5,9 +5,12 @@ module ClientSpec (spec) where
 import Control.Concurrent (newEmptyMVar, putMVar, takeMVar)
 import Control.Concurrent.Async (AsyncCancelled(..), cancel, wait, waitCatch, withAsync)
 import Control.Exception (Exception, SomeException, fromException, throwIO)
-import Control.Monad (when)
+import Control.Monad (forM_, when)
 import qualified Data.ByteString as BS
+import qualified Data.ByteString.Char8 as BS8
+import qualified Data.ByteString.Lazy as Lazy
 import Data.IORef (atomicModifyIORef', modifyIORef', newIORef, readIORef, writeIORef)
+import Data.List (find)
 import Network.HTTP.Client
   ( HttpException(..), HttpExceptionContent(..), ManagerSettings(..), host, managerSetProxy,
     newManager, noProxy
@@ -15,10 +18,11 @@ import Network.HTTP.Client
 import Network.HTTP.Client.Internal (makeConnection)
 import Network.HTTP.Types.Status (mkStatus, status200, status302, statusCode, statusMessage)
 import qualified Network.TLS as TLS
-import SEC.Edgar (parseCik)
-import SEC.Edgar.Client (Client, ClientError(..), execute, newClient)
+import SEC.Edgar (accession, parseCik)
+import SEC.Edgar.Client (Client, ClientError(..), execute, newClient, readPrimaryDocument)
 import SEC.Edgar.Client.Internal (Clock(..), Transport, clientManagerSettings, clientWithTransport, sendHttp)
-import SEC.Edgar.Operations (OperationError(..), prepareSubmissions, prepareTickerTable)
+import SEC.Edgar.Operations (OperationError(..), TickerMatch(NoMatch), interpretResponse, lookupTicker,
+                            prepareSubmissions, prepareTickerTable)
 import System.IO.Error (eofErrorType, mkIOError)
 import System.Timeout (timeout)
 import Test.Hspec
@@ -34,6 +38,11 @@ spec = do
         InvalidIdentity -> pure ()
         other -> expectationFailure (show other)))
         ["", "   ", "a\tb", "a\nb", "a\rb", BS.pack [65, 127], BS.pack [65, 128]]
+
+  describe "wire bodies through execute" $
+    wireBodySpec (`execute` prepareTickerTable) (\table -> lookupTicker "TEST" table `shouldBe` NoMatch)
+  describe "wire bodies through readPrimaryDocument" $
+    wireBodySpec readFixtureDocument (`shouldBe` Just "{}")
 
   describe "execute failures" $ do
     it "preserves the original HTTP exception and paces the next attempt" $ do
@@ -71,21 +80,6 @@ spec = do
           callerMessage err `shouldBe` "SEC returned HTTP 429"
         other -> expectationFailure (show other)) result
       finish `shouldReturn` [0, 125000000]
-
-    it "preserves the wire 429 status and reason phrase even if its body is unreadable" $ within $ do
-      let limited = "HTTP/1.1 429 Rate limit from fixture\r\n"
-          replies =
-            [ "Content-Length: 6\r\n\r\n<html>"
-            , "Content-Length: 99\r\n\r\n<html>"
-            , "Content-Encoding: gzip\r\nContent-Length: 6\r\n\r\nabcdef"
-            ]
-      mapM_ (\reply -> do
-        client <- clientWithHttpResponse (limited <> reply) (pure "") (pure ())
-        execute client prepareTickerTable >>= expectFailure (\err -> case err of
-          ResponseError (UnsuccessfulStatus status) -> do
-            statusCode status `shouldBe` 429
-            statusMessage status `shouldBe` "Rate limit from fixture"
-          other -> expectationFailure (show other))) replies
 
     it "retains the original socket I/O error from a successful response body" $
       expectBodyException (mkIOError eofErrorType "fixture socket read" Nothing Nothing)
@@ -218,6 +212,123 @@ spec = do
 
 partialSuccess :: BS.ByteString
 partialSuccess = "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n{"
+
+wireBodySpec :: (Client -> IO (Either ClientError a)) -> (a -> Expectation) -> Spec
+wireBodySpec request checkBody = do
+  forM_ [("one wire read", False), ("one byte per body read", True)] $ \(label, split) ->
+    describe label $ do
+      forM_ successes $ \(name, headers, body) ->
+        it ("accepts " ++ name) $ within $
+          checkWireReply split headers body (\client -> request client >>= expectRight >>= checkBody)
+      forM_ failures $ \(name, headers, body) ->
+        it ("rejects " ++ name) $ within $
+          checkWireReply split headers body (\client -> request client >>= expectTransportFailure)
+
+  it "validates gzip in a chunked HTTP body through the terminating chunk" $ within $ do
+    let headers = gzipHeader <> "Transfer-Encoding: chunked\r\n\r\n"
+        chunk = "e\r\n" <> BS.take 14 gzipObject <> "\r\n8\r\n" <> BS.drop 14 gzipObject <> "\r\n"
+        reply = "HTTP/1.1 200 OK\r\n" <> headers <> chunk
+    complete <- clientWithHttpResponse (reply <> "0\r\n\r\n") (pure "") (pure ())
+    request complete >>= expectRight >>= checkBody
+    incomplete <- clientWithHttpResponse reply (pure "") (pure ())
+    request incomplete >>= expectTransportFailure
+
+  it "preserves the wire 429 status and reason phrase without reading the error body" $ within $ do
+    let limited = "HTTP/1.1 429 Rate limit from fixture\r\n"
+        replies =
+          [ "Content-Length: 6\r\n\r\n<html>"
+          , "Content-Length: 99\r\n\r\n<html>"
+          , gzipHeader <> "Content-Length: 6\r\n\r\nabcdef"
+          , "Content-Encoding: br\r\nContent-Length: 6\r\n\r\nabcdef"
+          ]
+        unexpectedRead = fail "Read the unsuccessful response body"
+    forM_ replies $ \reply -> do
+      closed <- newIORef False
+      client <- clientWithHttpResponse (limited <> reply) unexpectedRead (writeIORef closed True)
+      request client >>= expectFailure (\err -> case err of
+        ResponseError (UnsuccessfulStatus status) -> do
+          statusCode status `shouldBe` 429
+          statusMessage status `shouldBe` "Rate limit from fixture"
+        other -> expectationFailure (show other))
+      readIORef closed `shouldReturn` True
+
+  it "propagates cancellation while waiting for the gzip trailer and closes the response" $ within $ do
+    reading <- newEmptyMVar
+    release <- newEmptyMVar
+    closed <- newIORef False
+    let initial = wireHeaders gzipHeader gzipObject <> BS.take 14 gzipObject
+        readRest = putMVar reading () >> takeMVar release
+    client <- clientWithHttpResponse initial readRest (writeIORef closed True)
+    withAsync (request client) $ \inFlight -> do
+      takeMVar reading
+      cancel inFlight
+      expectCancelled =<< waitCatch inFlight
+    readIORef closed `shouldReturn` True
+  where
+    -- Two separate members encoding "{" and "}" ensure both outputs are used.
+    firstMember = BS.pack [31,139,8,0,0,0,0,0,2,255,171,6,0,57,71,213,21,1,0,0,0]
+    secondMember = BS.pack [31,139,8,0,0,0,0,0,2,255,171,5,0,12,226,182,252,1,0,0,0]
+    namedMember = BS.take 3 gzipObject <> BS.singleton 8 <> BS.take 6 (BS.drop 4 gzipObject)
+      <> "fixture\0" <> BS.drop 10 gzipObject
+    successes =
+      [ ("an unencoded body", "", "{}")
+      , ("explicit identity", "Content-Encoding: IDENTITY\r\n", "{}")
+      , ("the complete gzip control", gzipHeader, gzipObject)
+      , ("mixed-case gzip with whitespace", "Content-Encoding: \tGZip \t\r\n", gzipObject)
+      , ("a gzip member with an optional filename", gzipHeader, namedMember)
+      , ("concatenated gzip members", gzipHeader, firstMember <> secondMember)
+      ]
+    failures =
+      [ ("an empty gzip entity", gzipHeader, "")
+      , ("a truncated gzip header", gzipHeader, BS.take 9 gzipObject)
+      , ("truncated compressed data", gzipHeader, BS.take 12 gzipObject)
+      , ("a missing gzip trailer", gzipHeader, BS.take 14 gzipObject)
+      , ("a partial gzip trailer", gzipHeader, BS.take 21 gzipObject)
+      , ("an invalid gzip CRC", gzipHeader, BS.take 14 gzipObject <> "\0" <> BS.drop 15 gzipObject)
+      , ("an invalid gzip length trailer", gzipHeader, BS.take 18 gzipObject <> "\3\0\0\0")
+      , ("trailing gzip padding", gzipHeader, gzipObject <> "\0")
+      , ("trailing junk", gzipHeader, gzipObject <> "junk")
+      , ("a truncated following member", gzipHeader, gzipObject <> BS.take 1 secondMember)
+      , ("a following member with a corrupt trailer", gzipHeader, firstMember <> BS.init secondMember <> "\1")
+      , ("an unsupported content coding", "Content-Encoding: br\r\n", "{}")
+      , ("an empty Content-Encoding field", "Content-Encoding:\r\n", "{}")
+      , ("a list of content codings", "Content-Encoding: gzip, identity\r\n", gzipObject)
+      , ("repeated Content-Encoding fields", gzipHeader <> gzipHeader, gzipObject)
+      ]
+
+gzipObject :: BS.ByteString
+gzipObject = BS.pack [31,139,8,0,0,0,0,0,2,255,171,174,5,0,67,191,166,163,2,0,0,0]
+
+gzipHeader :: BS.ByteString
+gzipHeader = "Content-Encoding: gzip\r\n"
+
+wireHeaders :: BS.ByteString -> BS.ByteString -> BS.ByteString
+wireHeaders headers body = "HTTP/1.1 200 OK\r\nConnection: close\r\n" <> headers
+  <> "Content-Length: " <> BS8.pack (show (BS.length body)) <> "\r\n\r\n"
+
+checkWireReply :: Bool -> BS.ByteString -> BS.ByteString -> (Client -> Expectation) -> Expectation
+checkWireReply split headers body check = do
+  let headBytes = wireHeaders headers body
+      (initial, remaining) = if split then (headBytes, body) else (headBytes <> body, "")
+  unread <- newIORef remaining
+  closed <- newIORef False
+  let readRest = atomicModifyIORef' unread (\bytes -> (BS.drop 1 bytes, BS.take 1 bytes))
+  client <- clientWithHttpResponse initial readRest (writeIORef closed True)
+  check client
+  readIORef closed `shouldReturn` True
+
+readFixtureDocument :: Client -> IO (Either ClientError (Maybe Lazy.ByteString))
+readFixtureDocument client = do
+  cik <- maybe (fail "Invalid fixture CIK") pure (parseCik "829224")
+  recent <- fixture recentEightKRoute
+  filings <- either (fail . show) pure (interpretResponse (prepareSubmissions cik) status200 recent)
+  filing <- maybe (fail "Missing fixture filing") pure (find ((== "0000000001-26-000001") . accession) filings)
+  readPrimaryDocument client filing
+
+expectTransportFailure :: Either ClientError a -> Expectation
+expectTransportFailure = expectFailure $ \err -> case err of
+  TransportError (HttpExceptionRequest _ _) -> pure ()
+  other -> expectationFailure (show other)
 
 -- Supply raw HTTP bytes to the production adapter without using the network.
 clientWithHttpResponse :: BS.ByteString -> IO BS.ByteString -> IO () -> IO Client

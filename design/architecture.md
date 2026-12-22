@@ -12,6 +12,14 @@ start, so slow responses can overlap while the client spaces request
 starts. Disabling redirects and automatic retries keeps each call within
 this pacing model. Application code decides when to issue another call.
 
+The production transport uses `http-client` for HTTP framing. With its
+automatic content decoding disabled, the client validates gzip with zlib
+while the response is open. It returns buffered bytes to the API interpreter
+or document caller only after the body reader and gzip decoder reach their
+terminators. Unsuccessful responses are closed after
+their headers and preserve the original status. See the
+[response encoding and failure policy](../manual/failures.md).
+
 The private `client-internal` Cabal sublibrary holds the implementation
 and the transport and clock injection used by the
 [tutorial executable](../app/edgar-tutorials/Main.hs) and Hspec. The

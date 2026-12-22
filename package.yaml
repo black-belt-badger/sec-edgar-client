@@ -68,6 +68,7 @@ internal-libraries:
       - http-types >= 0.12 && < 0.13
       - sec-edgar-api ^>= 0.1.0.0
       - text >= 2.1 && < 2.2
+      - zlib >= 0.7.1.1 && < 0.8
 
 executables:
   edgar-tutorials:
