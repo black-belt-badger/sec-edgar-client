@@ -64,7 +64,10 @@ internal-libraries:
     dependencies:
       - bytestring >= 0.12 && < 0.13
       - http-client >= 0.7.19 && < 0.8
-      - http-client-tls >= 0.3.6.4 && < 0.5
+      - http-client-tls >= 0.4.0 && < 0.5
+      # Keep the managed TLS backend on the fixed certificate libraries.
+      - crypton-x509 >= 1.11.1 && < 1.12
+      - crypton-x509-validation >= 1.10.2 && < 1.12
       - http-types >= 0.12 && < 0.13
       - sec-edgar-api ^>= 0.1.0.0
       - text >= 2.1 && < 2.2
@@ -111,6 +114,6 @@ tests:
       - sec-edgar-client:client-internal
       - text >= 2.1 && < 2.2
       - time >= 1.12 && < 1.15
-      - tls >= 2.1.8 && < 2.7
+      - tls >= 2.4 && < 2.7
     generated-other-modules:
       - Paths_sec_edgar_client

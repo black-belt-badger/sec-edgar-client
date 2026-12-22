@@ -22,7 +22,7 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 (`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
 
 The [Stack plan](stack.yaml) and its [lock](stack.yaml.lock) pin
-`sec-edgar-api-0.1.0.0` to [public revision `4904dc8c`](https://github.com/black-belt-badger/sec-edgar-api/tree/4904dc8c1c21a92f51cb18a9d3ae500de18754c8).
+`sec-edgar-api-0.1.0.0` to [public revision `5fb540bb`](https://github.com/black-belt-badger/sec-edgar-api/tree/5fb540bb558b923f6df2f5a29f87457e69fd9c70).
 Stack resolves it over anonymous HTTPS. A fresh checkout builds without
 a sibling checkout, a GitHub account or Git credentials. The first run
 needs network access to download the locked dependencies. Tests,
