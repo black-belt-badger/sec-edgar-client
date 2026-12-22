@@ -86,6 +86,13 @@ packages:
   original:
     hackage: crypton-x509-validation-1.11.0
 - completed:
+    hackage: hpke-0.4.0@sha256:cb67e334dc43ac548a7a537e49bd13ed12cf4574dd05e8bc946365e37e5638e7,2050
+    pantry-tree:
+      sha256: 8921aa6d06f8f3452806008ab2fa48eff3183c6b16e2ee00d405f1980706649e
+      size: 1560
+  original:
+    hackage: hpke-0.4.0
+- completed:
     hackage: http-client-tls-0.4.0@sha256:39fc60a864134946c773953fb96a836cd769b3af6fa03a4bfc547168a15e541d,2117
     pantry-tree:
       sha256: bd70a8c19ffb88ba8b26f803e4dcf6af24010f14321be26ff764bb6f236ce2e5

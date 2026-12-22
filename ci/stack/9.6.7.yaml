@@ -14,6 +14,7 @@ extra-deps:
   - crypton-x509-store-1.10.2
   - crypton-x509-system-1.10.2
   - crypton-x509-validation-1.11.0
+  - hpke-0.4.0
   - http-client-tls-0.4.0
   - ram-0.22.1
   - time-hourglass-0.3.0
