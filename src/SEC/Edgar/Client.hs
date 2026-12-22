@@ -19,7 +19,11 @@
 -- has no document URL.
 --
 -- 'newClient' rejects blank identities and bytes outside printable ASCII with
--- 'InvalidIdentity'. 'TransportError' carries the original HTTP exception.
+-- 'InvalidIdentity'. 'TransportError' carries the HTTP exception for failed
+-- requests, unreadable bodies and unsupported or invalid content encodings.
+-- Successful bodies may omit Content-Encoding or specify one @identity@ or
+-- @gzip@ coding, matched case-insensitively. Gzip bodies are decoded through
+-- the last member's trailer and extra data is rejected.
 -- 'ResponseError' wraps an unsuccessful status, invalid JSON or an invalid
 -- decoded payload. Asynchronous cancellation propagates to the caller.
 --

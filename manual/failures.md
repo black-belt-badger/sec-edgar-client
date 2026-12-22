@@ -28,7 +28,20 @@ callerMessage err = case err of
 | Return HTTP 200 and valid submissions JSON for a different CIK | ResponseError with InvalidPayload | Discard the response |
 | Return HTTP 200 and a valid table without the requested symbol | Successful NoMatch after lookup | Tell the user the ticker was absent |
 
-The sample messages deliberately omit raw HTTP requests. A transport exception may carry headers including the operator’s contact information. Keep the underlying cause available to the application, and use a short message for the user. The live client closes an unsuccessful response after reading its headers and preserves the received status. If reading a successful response body fails, `TransportError` retains the underlying HTTP exception. An interrupted or cancelled Haskell thread can still stop.
+The sample messages deliberately omit raw HTTP requests. A transport exception may carry headers including the operator’s contact information. Keep the underlying cause available to the application, and use a short message for the user. The live client closes an unsuccessful response after reading its headers and preserves the status code and reason phrase. Asynchronous cancellation propagates to the caller and releases the response.
+
+For `execute`, `recentFilings` and `readPrimaryDocument`, a successful
+response may omit `Content-Encoding` or use a single field with the coding
+`identity` or `gzip`. The coding is case-insensitive and may be surrounded by
+spaces or tabs. An empty field, repeated fields, coding lists and other
+codings return `TransportError`.
+
+The client returns decoded bytes only after validating every member of a
+gzip entity, including each member's checksum and size trailer. Concatenated
+members are decoded in order. A truncated entity, invalid trailer or any
+bytes after the last member (including zero padding) return `TransportError`.
+The same error type carries HTTP exceptions from failures while reading a
+successful response body.
 
 The offline runner prints the recorded 429 through [`callerMessage`](../examples/Failures.hs).
 The [filing walkthrough](read-filing.md) shows a 403 from the archive and

@@ -7,6 +7,9 @@
 - Retrieve recent filings and validated primary documents with the same
   client, including an offline walkthrough of success, no readable
   document and an unsuccessful HTTP status.
+- Validate complete gzip responses for prepared operations and primary
+  documents. Report corrupt or truncated bodies and unsupported content
+  encodings as typed transport failures.
 - Ship eight tutorials, attributed response excerpts, replay tests and
   a downstream Cabal application using the public library modules.
 - Ship under the MIT licence with existing attribution.
