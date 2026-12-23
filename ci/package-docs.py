@@ -27,7 +27,7 @@ METHOD_GROUPS = {
 # Also look through entity-escaped HTML and percent-encoded URLs.
 MACHINE_PATH = re.compile(r"/(?:home|Users|root|tmp|var/tmp)/", re.I)
 PAGE_SUFFIXES = {".md", ".html", ".htm"}
-LINK_SUFFIXES = PAGE_SUFFIXES | {".css"}
+LINK_SUFFIXES = PAGE_SUFFIXES | {".css", ".svg"}
 
 
 def require(ok, message):
@@ -127,7 +127,7 @@ def drop_generated_paths(docs, package):
             suffix = page.suffix.lower()
             if page == generated or suffix not in LINK_SUFFIXES | {".json"}:
                 continue
-            text = (" ".join(parse(page).urls) if suffix == ".css"
+            text = (" ".join(parse(page).urls) if suffix in {".css", ".svg"}
                     else page.read_text(encoding="utf-8"))
             require(generated.name not in unquote(unescape(text)),
                     f"{page.relative_to(docs)} still references {generated.name}")
@@ -282,6 +282,18 @@ def check_manual_links(bundles, stage, name):
         b'cursor: url("https://example.invalid/cursor"), auto }'
     )
     badge = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
+    drawing = (
+        b'<svg xmlns="http://www.w3.org/2000/svg" xmlns:link="http://www.w3.org/1999/xlink">'
+        b'<image href="nested/inner.svg"/><image link:href="legacy.svg"/>'
+        b'<style><![CDATA[.sample { filter: url(effects.svg#blend) }]]></style>'
+        b'<rect class="sample" fill="url(#paint)"/>'
+        b'<defs><linearGradient id="paint"/></defs></svg>'
+    )
+    svg_targets = {
+        "nested/inner.svg": badge,
+        "legacy.svg": badge,
+        "effects.svg#blend": b'<svg xmlns="http://www.w3.org/2000/svg"><filter id="blend"/></svg>',
+    }
     responsive = (
         '<picture><source srcset="diagram-source.svg 160w 80h, diagram-wide.svg 320w">'
         '<img srcset="data:image/svg+xml,%3Csvg%3E 1x, diagram,hi.svg 2x,'
@@ -322,8 +334,11 @@ def check_manual_links(bundles, stage, name):
         (origin / "nested").mkdir()
         (origin / "nested/theme.css").write_bytes(theme)
         (origin / "manual badge.svg").write_bytes(badge)
-        for image in images + css_images + ("embedded.svg",):
+        (origin / "embedded.svg").write_bytes(drawing)
+        for image in images + css_images:
             (origin / image).write_bytes(badge)
+        for reference, contents in svg_targets.items():
+            (origin / urlsplit(reference).path).write_bytes(contents)
         include_manual_targets(docs, source)
         write_bundle(docs, archive)
 
@@ -355,10 +370,16 @@ def check_manual_links(bundles, stage, name):
     expect_refusal(checked, f"supplement.htm: missing anchor {absolute}#diagram")
     detail.write_text(detail_html, encoding="utf-8")
     embedded = packaged / "embedded.svg"
-    require(embedded.is_file() and embedded.read_bytes() == badge, "Missing or incorrect embedded SVG")
+    require(embedded.is_file() and embedded.read_bytes() == drawing, "Missing or incorrect embedded SVG")
     embedded.unlink()
     expect_refusal(checked, "supplement.htm: broken required link embedded.svg")
-    embedded.write_bytes(badge)
+    embedded.write_bytes(drawing)
+    for reference, contents in svg_targets.items():
+        asset = packaged / urlsplit(reference).path
+        require(asset.is_file() and asset.read_bytes() == contents, f"Missing or incorrect SVG target {reference}")
+        asset.unlink()
+        expect_refusal(checked, f"embedded.svg: broken required link {reference}")
+        asset.write_bytes(contents)
     asset = packaged / "manual badge.svg"
     asset.unlink()
     expect_refusal(checked, "nested/theme.css: broken required link ../manual badge.svg")
@@ -372,6 +393,7 @@ def check_manual_links(bundles, stage, name):
     print("Responsive image candidates retained and missing candidates refused")
     print("CSS image-set candidates and .htm transitive targets retained and their removal refused")
     print("Object data and same-package Hackage links retained and missing targets refused")
+    print("Nested SVG references retained and missing assets refused")
     print("Transitive stylesheet import retained and missing CSS asset refused")
     print("Transitive HTML stylesheet retained and missing HTML anchor refused")
     print("UTF-8 link accepted with its target and refused without it")

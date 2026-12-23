@@ -196,10 +196,11 @@ done
 ```
 
 Use an installed UTF-8 locale for the second check. Packaging includes
-local files linked from Markdown, `.html` and `.htm` pages, and CSS. It
-follows relative and same-package Hackage documentation links, HTML
-`object` data, stylesheet imports, and responsive image candidates. It repairs generated links and discards an unreferenced
-generated `Paths` page. The offline check re-extracts the pair,
+local files linked from Markdown, `.html` and `.htm` pages, CSS, and SVG.
+It follows relative and same-package Hackage documentation links, HTML
+`object` data, stylesheet imports, responsive image candidates, and SVG
+`href`, `xlink:href`, and CSS references. It repairs generated links and
+discards an unreferenced generated `Paths` page. The offline check re-extracts the pair,
 scans exported files for machine paths, and checks local and paired links
 and anchors, including Source, Contents and search assets. Hackage generates
 the package Contents page. External dependency and support links are
@@ -211,8 +212,8 @@ It follows a Markdown link through a `.htm` page to its linked page, a
 stylesheet and imported assets. It verifies responsive candidates from
 `img`, `source` and CSS `image-set()`, and rejects missing candidates,
 missing linked pages, missing stylesheet assets and removed HTML anchors.
-Both packages are checked for missing `object` data and missing targets
-of same-package Hackage documentation links.
+Both packages are checked for missing `object` data, missing nested SVG
+assets, and missing targets of same-package Hackage documentation links.
 Repeat packaging with the same generated inputs in a second output
 directory and compare the tarballs byte for byte before recording hashes.
 
