@@ -178,6 +178,7 @@ def package_docs(args):
         stage = Path(work).resolve()
         source = unpack(args.source, stage, source_name)
         docs = unpack(args.generated, stage, source_name + "-docs")
+        shutil.copyfile(source / "LICENSE", docs / "LICENSE")
         repair_links(docs, package, args.private_source, f"/package/base-{args.base_version}/docs")
         include_manual_targets(docs, source)
         drop_generated_paths(docs, package)
@@ -208,7 +209,7 @@ def check_docs(bundles):
     for package, modules in MODULES.items():
         name, docs = next((key, root) for key, root in bundles.items() if key.startswith(package + "-"))
         require(not list((docs / "src").glob("Paths_*.html")), f"{name}: unexpected generated Paths page")
-        assets = ("README.md", "manual/README.md", "doc-index.html", "doc-index.json",
+        assets = ("LICENSE", "README.md", "manual/README.md", "doc-index.html", "doc-index.json",
                   "haddock-bundle.min.js", "quick-jump.min.js", "quick-jump.css",
                   "linuwial.css", "src/highlight.js", "src/style.css")
         for asset in assets:
