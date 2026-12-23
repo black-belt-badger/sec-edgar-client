@@ -13,7 +13,7 @@ import tarfile
 from tempfile import TemporaryDirectory
 from urllib.parse import quote, unquote, urlsplit
 
-from doc_links import local_target, parse
+from doc_links import local_target, parse, svg_fragment_id
 
 MODULES = {
     "sec-edgar-api": ("SEC.Edgar", "SEC.Edgar.Operations", "SEC.Edgar.Internal"),
@@ -222,9 +222,8 @@ def check_docs(bundles):
             suffix = target.suffix.lower()
             if url.fragment and suffix in PAGE_SUFFIXES:
                 fragment = unquote(url.fragment)
-                # SVG view specifications are fragments without an element ID.
-                svg_view = suffix == ".svg" and fragment.startswith("svgView(") and fragment.endswith(")")
-                require(svg_view or fragment in document(target).ids,
+                anchor = svg_fragment_id(fragment) if suffix == ".svg" else fragment
+                require(anchor is None or anchor in document(target).ids,
                         f"{page.relative_to(docs)}: missing anchor {link}")
 
         pages = documents_in(docs)
@@ -325,6 +324,8 @@ def check_manual_links(bundles, stage, name):
             '<object data="embedded.svg" type="image/svg+xml"></object>'
             '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="inline.svg#mark"/></svg>'
             '<a href="embedded.svg#svgView(viewBox(0,0,10,10))">Detail view</a>'
+            '<a href="embedded.svg#xywh=0,0,10,10&amp;t=1">Timed detail</a>'
+            '<a href="embedded.svg#paint&amp;t=1">Timed element</a>'
             '<a name="legacy-anchor"></a>' + responsive
         )
         origin = source / fixture.name

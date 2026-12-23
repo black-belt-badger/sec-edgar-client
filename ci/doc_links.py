@@ -253,6 +253,15 @@ def svg_links(path):
     return Links(urls, ids)
 
 
+def svg_fragment_id(fragment):
+    # SVG view specifications and spatial or temporal selectors address a
+    # region or time in the document. An element ID can also precede a time.
+    name = fragment.partition("&t=")[0]
+    if name.startswith(("xywh=", "t=")) or (name.startswith("svgView(") and name.endswith(")")):
+        return None
+    return name
+
+
 def parse(path):
     suffix = path.suffix.lower()
     if suffix == ".css":
