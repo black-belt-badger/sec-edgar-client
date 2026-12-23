@@ -268,13 +268,20 @@ def check_manual_links(bundles, stage):
         b'cursor: url("https://example.invalid/cursor"), auto }'
     )
     badge = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
+    responsive = (
+        '<picture><source srcset="diagram-source.svg 160w 80h, diagram-wide.svg 320w">'
+        '<img srcset="data:image/svg+xml,%3Csvg%3E 1x, diagram,hi.svg 2x,'
+        ' diagram-fallback.svg, invalid.svg invalid(foo, missing.svg), also-invalid.svg 0w"'
+        ' alt="Diagram"></picture>'
+    )
+    images = ("diagram-source.svg", "diagram-wide.svg", "diagram,hi.svg", "diagram-fallback.svg")
     target_html = "<p>Linked page</p>"
     anchor = 'id="review-sample-heading"'
     supplement = (
         '<link rel="stylesheet" href="supplement.css">'
         f'<h2 {anchor}>Review sample heading</h2>'
         '<a href="manual.md#review-markdown-heading">Manual</a>'
-        '<a name="legacy-anchor"></a>'
+        '<a name="legacy-anchor"></a>' + responsive
     )
     source = stage / "manual-source"
     with TemporaryDirectory(prefix="manual-links-", dir=docs) as work:
@@ -295,6 +302,8 @@ def check_manual_links(bundles, stage):
         (origin / "nested").mkdir()
         (origin / "nested/theme.css").write_bytes(theme)
         (origin / "manual badge.svg").write_bytes(badge)
+        for image in images:
+            (origin / image).write_bytes(badge)
         include_manual_targets(docs, source)
         write_bundle(docs, archive)
 
@@ -307,6 +316,13 @@ def check_manual_links(bundles, stage):
         require(asset.is_file() and asset.read_bytes() == expected,
                 f"Missing or incorrect transitively linked asset {relative}")
     check_docs(checked)
+    for image in images:
+        asset = packaged / image
+        require(asset.is_file() and asset.read_bytes() == badge,
+                f"Missing or incorrect responsive image {image}")
+        asset.unlink()
+        expect_refusal(checked, f"supplement.html: broken required link {image}")
+        asset.write_bytes(badge)
     asset = packaged / "manual badge.svg"
     asset.unlink()
     expect_refusal(checked, "nested/theme.css: broken required link ../manual badge.svg")
@@ -317,6 +333,7 @@ def check_manual_links(bundles, stage):
     target.write_text(target_html, encoding="utf-8")
     (packaged / "supplement.html").write_text(supplement.replace(f" {anchor}", ""), encoding="utf-8")
     expect_refusal(checked, "missing anchor supplement.html#review-sample-heading")
+    print("Responsive image candidates retained and missing candidates refused")
     print("Transitive stylesheet import retained and missing CSS asset refused")
     print("Transitive HTML stylesheet retained and missing HTML anchor refused")
     print("UTF-8 link accepted with its target and refused without it")
