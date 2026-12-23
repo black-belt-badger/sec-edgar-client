@@ -1,5 +1,11 @@
 # Client 0.1.0.0 paired release preparation
 
+The December 23 local replacements for issues #26 and #27 have a separate
+[paired review receipt](review-26-27.md) and [manifest](review-26-27.json).
+The Client and coordinated release remain **HOLD** pending
+[Client #21](https://github.com/black-belt-badger/sec-edgar-client/issues/21).
+The original candidate preparation record follows.
+
 [Client #4](https://github.com/black-belt-badger/sec-edgar-client/issues/4),
 [API #7](https://github.com/black-belt-badger/sec-edgar-api/issues/7) and
 [API #20](https://github.com/black-belt-badger/sec-edgar-api/issues/20)

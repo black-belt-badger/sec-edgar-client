@@ -1,5 +1,9 @@
 # Client archive integrity receipt
 
+This receipt records the original archive-tooling baselines. The
+[paired #26 and #27 receipt](review-26-27.md) records the later correction
+for descriptor read-ahead and its measured source-read limits.
+
 [API #21](https://github.com/black-belt-badger/sec-edgar-api/issues/21)
 owns this paired change. The Client branch `issue-21-archive-integrity`
 starts at `fd3f5da0de6fd3bfcd80a43026cad2a4e0f9469f`. The tested change
