@@ -1,5 +1,8 @@
 # EDGAR #26 documentation link repair
 
+The [stylesheet repair receipt](review-26-27-css.md) records
+the current local candidate identities and the stylesheet import and asset checks.
+
 The [documentation locale repair receipt](review-26-27-locale.md) records the preceding
 candidate. This link repair adds new source and documentation identities.
 
