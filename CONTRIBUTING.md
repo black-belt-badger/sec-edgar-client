@@ -138,6 +138,66 @@ for the contract and evidence.
 The previous command path, `scripts/ReviewArchive.hs`, also forwards the
 same arguments when invoked through Stack with zlib available.
 
+## Package and check Hackage documentation
+
+Use Linux, Python 3.12 or newer, `cmark-gfm`, cabal-install 3.16.1.0,
+and GHC 9.10.3 with Haddock. Use the same candidate source tarballs
+for the documentation build and the packaging step. In a fresh scratch
+directory, unpack both Cabal source archives and set `packages:` in
+`cabal.project` to the two unpacked package directories. Build both packages
+together so Haddock can resolve the API interfaces from the paired source.
+
+```sh
+cabal haddock --offline -j2 --haddock-for-hackage all
+```
+
+With Cabal 3.16.1.0, the first pass generates the interfaces in Hackage
+layout. Within this disposable project's `dist-newstyle/build`, locate
+the API library's `doc/html` directory and the Client private library's
+`l/client-internal/doc/html` directory. In those two directories, respectively,
+create these relative symlinks so Cabal can find the generated interfaces
+on the second pass.
+
+```sh
+ln -s sec-edgar-api-0.1.0.0-docs "$api_html/sec-edgar-api"
+ln -s sec-edgar-client-0.1.0.0-docs/client-internal "$client_internal_html/sec-edgar-client"
+cabal haddock --offline -j2 --haddock-for-hackage --haddock-option=--pretty-html all
+```
+
+Both source archives ship identical packaging and checking commands.
+Set `tool` to the path to `ci/package-docs.py` in either checkout or source
+extract, `source_dir` to the directory containing the Cabal source tarballs,
+and `output` to a separate, existing output directory.
+
+```sh
+for package in sec-edgar-api sec-edgar-client; do
+  name="$package-0.1.0.0"
+  set --
+  if [ "$package" = sec-edgar-client ]; then
+    set -- --private-source "$client_internal_html/$name-docs/client-internal/src/SEC.Edgar.Client.Internal.html"
+  fi
+  python3 -B "$tool" pack "$source_dir/$name.tar.gz" \
+    "dist-newstyle/$name-docs.tar.gz" "$output/$name-docs.tar.gz" "$@"
+done
+
+for locale in C C.utf8; do
+  LC_ALL="$locale" PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 python3 -B "$tool" check \
+    "$output/sec-edgar-api-0.1.0.0-docs.tar.gz" \
+    "$output/sec-edgar-client-0.1.0.0-docs.tar.gz" --regression
+done
+```
+
+Use an installed UTF-8 locale for the second check. Packaging includes
+transitively linked manual files, repairs generated links and discards an
+unreferenced generated `Paths` page. The offline check re-extracts the pair,
+scans exported files for machine paths, and checks local and paired links
+and anchors, including Source, Contents and search assets. Hackage generates
+the package Contents page. External dependency and support links are
+outside the offline check. The regression inserts an escaped machine path
+and separately removes a required source page to verify both refusals.
+Repeat packaging with the same generated inputs in a second output
+directory and compare the tarballs byte for byte before recording hashes.
+
 ## Track candidate and publication
 
 [Candidate preparation (#4)](https://github.com/black-belt-badger/sec-edgar-client/issues/4)

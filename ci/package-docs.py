@@ -1,0 +1,273 @@
+"""Build and check portable Hackage documentation tarballs for the EDGAR pair."""
+
+from argparse import ArgumentParser
+import gzip
+from html import unescape
+import json
+from pathlib import Path
+import re
+import shutil
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote, urlsplit
+
+from doc_links import local_target, parse
+
+MODULES = {
+    "sec-edgar-api": ("SEC.Edgar", "SEC.Edgar.Operations", "SEC.Edgar.Internal"),
+    "sec-edgar-client": ("SEC.Edgar.Client", "SEC.Edgar.Client.Internal"),
+}
+METHOD_GROUPS = {
+    "Data-Eq": ("-47--61-", "-61--61-"),
+    "Data-Ord": ("-60-", "-60--61-", "-62-", "-62--61-", "compare", "max", "min"),
+    "Prelude": ("show", "showList", "showsPrec"),
+}
+# Also look through entity-escaped HTML and percent-encoded URLs.
+MACHINE_PATH = re.compile(r"/(?:home|Users|root|tmp|var/tmp)/", re.I)
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def unpack(archive, work, name):
+    with tarfile.open(archive, "r:gz") as bundle:
+        members = bundle.getmembers()
+        require(all(
+            Path(item.name).parts[:1] == (name,) and ".." not in Path(item.name).parts
+            and (item.isfile() or item.isdir())
+            for item in members
+        ), f"{archive.name}: expected only regular files and directories under {name}")
+        bundle.extractall(work, members, filter="data")
+    root = work / name
+    require(root.is_dir(), f"{archive.name}: missing {name}")
+    return root
+
+
+def include_manual_targets(docs, source):
+    pending = sorted(docs.rglob("*.md"))
+    while pending:
+        page = pending.pop()
+        for link in sorted(parse(page).urls):
+            url = urlsplit(link)
+            if url.scheme or url.netloc or url.path.startswith("/"):
+                continue
+            target = local_target(docs, page, url)
+            if target.is_file():
+                continue
+            relative = target.relative_to(docs)
+            original = source / relative
+            require(original.is_file(), f"{page.relative_to(docs)} links to missing source file {relative}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(original, target)
+            if target.suffix == ".md":
+                pending.append(target)
+
+
+def repair_links(docs, package, private_source, base):
+    if package == "sec-edgar-client":
+        internal = "SEC.Edgar.Client.Internal.html"
+        shutil.copyfile(private_source, docs / "src" / internal)
+        wrapper = docs / "src/SEC.Edgar.Client.html"
+        label = r'(<span class="hs-identifier"\s*>SEC\.Edgar\.Client\.Internal</span\s*>)'
+        linked, count = re.subn(label, rf'<a href="{internal}">\1</a>', wrapper.read_text(encoding="utf-8"))
+        require(count == 1, "Expected one private module import in the Client source page")
+        wrapper.write_text(linked, encoding="utf-8")
+
+    for page in sorted(docs.glob("SEC-*.html")):
+        markup = page.read_text(encoding="utf-8")
+        for provider, methods in METHOD_GROUPS.items():
+            for method in methods:
+                markup = markup.replace(f'href="#v:{method}"', f'href="{base}/{provider}.html#v:{method}"')
+        if package == "sec-edgar-api":
+            markup = markup.replace('href="SEC-Edgar-Internal.html"', 'href="src/SEC.Edgar.Internal.html"')
+        else:
+            markup = markup.replace(
+                f'href="/package/{docs.name.removesuffix("-docs")}/docs/SEC-Edgar-Client-Internal.html"',
+                'href="src/SEC.Edgar.Client.Internal.html"',
+            )
+        page.write_text(markup, encoding="utf-8")
+
+
+def drop_generated_paths(docs, package):
+    generated = docs / "src" / f"Paths_{package.replace('-', '_')}.html"
+    if generated.is_file():
+        for page in sorted(docs.rglob("*")):
+            if page == generated or page.suffix not in {".html", ".md", ".json"}:
+                continue
+            text = page.read_text(encoding="utf-8")
+            require(generated.name not in unquote(unescape(text)),
+                    f"{page.relative_to(docs)} still references {generated.name}")
+        generated.unlink()
+
+
+def write_bundle(docs, output):
+    def portable(entry):
+        entry.uid = entry.gid = entry.mtime = 0
+        entry.uname = entry.gname = ""
+        entry.mode = 0o755 if entry.isdir() else 0o644
+        return entry
+
+    with TemporaryDirectory(prefix="package-docs-", dir=output.parent) as stage:
+        draft = Path(stage) / output.name
+        with draft.open("wb") as stream:
+            with gzip.GzipFile(filename="", fileobj=stream, mode="wb", mtime=0) as compressed:
+                with tarfile.open(fileobj=compressed, mode="w", format=tarfile.USTAR_FORMAT) as bundle:
+                    bundle.add(docs, arcname=docs.name, filter=portable)
+        draft.replace(output)
+
+
+def package_docs(args):
+    source_name = args.source.name.removesuffix(".tar.gz")
+    package = next((name for name in MODULES if source_name.startswith(name + "-")), None)
+    require(package, "Expected an EDGAR source tarball")
+    require((package == "sec-edgar-client") == bool(args.private_source),
+            "Only the Client package requires --private-source")
+    with TemporaryDirectory(prefix="edgar-docs-") as work:
+        source = unpack(args.source, Path(work), source_name)
+        docs = unpack(args.generated, Path(work), source_name + "-docs")
+        include_manual_targets(docs, source)
+        repair_links(docs, package, args.private_source, f"/package/base-{args.base_version}/docs")
+        drop_generated_paths(docs, package)
+        check_public_paths(docs)
+        write_bundle(docs, args.output)
+
+
+def check_public_paths(docs):
+    # Scan file bytes too, so binaries such as the Haddock interface are covered.
+    for page in sorted(docs.rglob("*")):
+        if page.is_file():
+            text = page.read_bytes().decode("utf-8", errors="replace")
+            require(not MACHINE_PATH.search(unquote(unescape(text))),
+                    f"{docs.name}/{page.relative_to(docs)}: reviewer-machine path")
+
+
+def check_docs(bundles):
+    documents = {}
+
+    def document(page):
+        if page not in documents:
+            documents[page] = parse(page)
+        return documents[page]
+
+    for docs in bundles.values():
+        check_public_paths(docs)
+
+    for package, modules in MODULES.items():
+        name, docs = next((key, root) for key, root in bundles.items() if key.startswith(package + "-"))
+        require(not list((docs / "src").glob("Paths_*.html")), f"{name}: unexpected generated Paths page")
+        assets = ("README.md", "manual/README.md", "doc-index.html", "doc-index.json",
+                  "haddock-bundle.min.js", "quick-jump.min.js", "quick-jump.css",
+                  "linuwial.css", "src/highlight.js", "src/style.css")
+        for asset in assets:
+            require((docs / asset).stat().st_size > 0, f"{name}: empty {asset}")
+        for module in modules[:-1]:
+            page = docs / (module.replace(".", "-") + ".html")
+            links = document(page).urls
+            for link in (f"src/{module}.html", f"/package/{name}"):
+                require(link in links, f"{page.name}: missing required link {link}")
+        if package == "sec-edgar-client":
+            api = next(key for key in bundles if key.startswith("sec-edgar-api-"))
+            client_page = docs / "SEC-Edgar-Client.html"
+            api_link = f"/package/{api}/docs/SEC-Edgar-Operations.html#t:Operation"
+            require(api_link in document(client_page).urls,
+                    f"{client_page.name}: missing cross-package link {api_link}")
+        private = modules[-1] + ".html"
+        private_parent = ("SEC-Edgar.html" if package == "sec-edgar-api"
+                          else "src/SEC.Edgar.Client.html")
+        private_link = f"src/{private}" if package == "sec-edgar-api" else private
+        require(private_link in document(docs / private_parent).urls,
+                f"{private_parent}: missing required link {private_link}")
+
+        def check_link(page, link):
+            url = urlsplit(link)
+            if url.path.startswith("/package/sec-edgar-"):
+                target_name, delimiter, path = url.path.removeprefix("/package/").partition("/docs/")
+                require(target_name in bundles, f"{page.name}: unknown EDGAR package in {link}")
+                if not delimiter:
+                    return  # Hackage generates the package Contents page.
+                root = bundles[target_name]
+                target = local_target(root, root / "index.html", urlsplit(path))
+            elif url.scheme or url.netloc or url.path.startswith("/"):
+                return  # Offline review covers only the exported bundles.
+            else:
+                target = local_target(docs, page, url)
+            require(target.is_file(), f"{page.relative_to(docs)}: broken required link {link}")
+            if url.fragment and target.suffix in {".html", ".md"}:
+                require(unquote(url.fragment) in document(target).ids,
+                        f"{page.relative_to(docs)}: missing anchor {link}")
+
+        pages = sorted([*docs.rglob("*.html"), *docs.rglob("*.md")])
+        for page in pages:
+            for link in sorted(document(page).urls):
+                check_link(page, link)
+
+        index = docs / "doc-index.json"
+        entries = json.loads(index.read_text(encoding="utf-8"))
+        require(entries, f"{name}: empty search index")
+        for row in entries:
+            check_link(index, row["link"])
+        print(f"{name}: checked {len(pages)} pages and {len(entries)} search entries")
+
+
+def check_archives(args):
+    for package, archive in zip(MODULES, (args.api, args.client)):
+        require(archive.name.startswith(package + "-") and archive.name.endswith("-docs.tar.gz"),
+                f"Expected the {package} documentation archive")
+    with TemporaryDirectory(prefix="edgar-docs-check-") as work:
+        bundles = {
+            archive.name.removesuffix("-docs.tar.gz"):
+            unpack(archive, Path(work), archive.name.removesuffix(".tar.gz"))
+            for archive in (args.api, args.client)
+        }
+        check_docs(bundles)
+        if args.regression:
+            docs = next(iter(bundles.values()))
+            added = docs / "src/Paths_sec_edgar_api.html"
+            # Encode the slash so the test also exercises decoding in the scanner.
+            added.write_text("<p>&#47;home/reviewer/install</p>", encoding="utf-8")
+            expect_refusal(bundles, "reviewer-machine path")
+            added.unlink()
+            source = docs / "src/SEC.Edgar.html"
+            source.unlink()
+            expect_refusal(bundles, "broken required link")
+            print("Both documentation regressions refused as expected")
+
+
+def expect_refusal(bundles, diagnostic):
+    try:
+        check_docs(bundles)
+    except ValueError as error:
+        require(diagnostic in str(error), f"Unexpected regression diagnostic: {error}")
+    else:
+        raise ValueError(f"Checker accepted a bundle with {diagnostic}")
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    subcommands = parser.add_subparsers(required=True)
+    pack = subcommands.add_parser("pack", help="repair and package one generated bundle")
+    pack.add_argument("source", type=Path)
+    pack.add_argument("generated", type=Path)
+    pack.add_argument("output", type=Path)
+    pack.add_argument("--private-source", type=Path)
+    pack.add_argument("--base-version", default="4.20.2.0")
+    pack.set_defaults(run=package_docs)
+    check = subcommands.add_parser("check", help="re-extract and check the API and Client pair offline")
+    check.add_argument("api", type=Path)
+    check.add_argument("client", type=Path)
+    check.add_argument("--regression", action="store_true")
+    check.set_defaults(run=check_archives)
+    args = parser.parse_args()
+    try:
+        args.run(args)
+    except (OSError, ValueError, tarfile.TarError) as error:
+        print(f"Documentation check failed: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
