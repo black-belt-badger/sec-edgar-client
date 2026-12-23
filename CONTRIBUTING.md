@@ -39,7 +39,7 @@ runghc ci/Verify.hs
 runghc scripts/Tutorials.hs
 ```
 
-The verifier requires Python 3.12 or newer and builds with warnings as errors, runs the seeded Hspec suite
+The verifier requires Python 3.12 or newer and a Linux C compiler (`cc`). It builds with warnings as errors, runs the seeded Hspec suite
 in the checkout and in both source archives, builds Haddock, and runs an
 installed-package consumer and the offline tutorials from each archive.
 It prints the `.stack-work/verification` subdirectory retaining the
@@ -132,9 +132,11 @@ Pass `--self-test` in place of the three archive arguments to run the archive
 fixtures. The full verifier also runs these fixtures. They use GNU gzip
 to produce gzip inputs and GNU coreutils for the digest check.
 The full verifier also runs `ci/check-archive-reads.py` against its compiled
-review command and Cabal archive. In addition to exact-limit staging, this
-test keeps a Linux FIFO open and verifies that 126 bytes of a 127-byte tail
-remain unread after each over-limit refusal. The API and client
+review command and Cabal archive. For both entry points, the test counts
+regular-file reads and checks the source descriptor offset at close.
+It checks exact-limit staging and refuses a 127-byte tail after reading
+at most one extra byte. It also exercises chunked input through a Linux
+FIFO and checks the unread tail after refusal. The API and client
 ship matching local copies of the archive parser, fixtures and review entry
 point so each package can be reviewed from its checkout or Cabal archive.
 Review changes to these files together and replay both package verifiers.
