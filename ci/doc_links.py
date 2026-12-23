@@ -1,10 +1,11 @@
 """Render Markdown consistently for docs packaging and link review."""
 
 from html.parser import HTMLParser
+import os
 import re
 import subprocess
 import unicodedata
-from urllib.parse import unquote
+from urllib.parse import unquote_to_bytes
 
 class Document(HTMLParser):
     def __init__(self, html):
@@ -53,7 +54,8 @@ def parse(path):
 
 def local_target(root, page, url):
     """Resolve a relative link within the archive root."""
-    target = (page.parent / unquote(url.path)).resolve() if url.path else page
+    path = os.fsdecode(unquote_to_bytes(url.path))
+    target = (page.parent / path).resolve() if path else page
     if not target.is_relative_to(root):
         raise ValueError(f"{page.relative_to(root)} links outside the bundle: {url.geturl()}")
     return target

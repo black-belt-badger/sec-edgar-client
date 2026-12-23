@@ -195,6 +195,8 @@ and anchors, including Source, Contents and search assets. Hackage generates
 the package Contents page. External dependency and support links are
 outside the offline check. The regression inserts an escaped machine path
 and separately removes a required source page to verify both refusals.
+It also checks literal and percent-encoded UTF-8 links with the target
+present and verifies the broken-link diagnostic after removing the target.
 Repeat packaging with the same generated inputs in a second output
 directory and compare the tarballs byte for byte before recording hashes.
 
