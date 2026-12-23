@@ -66,7 +66,7 @@ def bundle_target(bundles, docs, page, url, *, defer_other_packages=False):
         require(root is not None, f"{page.name}: unknown EDGAR package in {url.geturl()}")
         if delimiter:
             return local_target(root, root / "index.html", url._replace(path=path))
-        return None  # Hackage generates the package Contents page.
+        return None  # A package overview is outside the documentation bundle.
     if url.scheme or url.netloc or url.path.startswith("/"):
         return None
     return local_target(docs, page, url)
