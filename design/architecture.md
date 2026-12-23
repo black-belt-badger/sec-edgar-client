@@ -1,6 +1,6 @@
 # Package boundaries
 
-The [public API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/4904dc8c1c21a92f51cb18a9d3ae500de18754c8/manual/README.md#public-interface)
+The [public API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/5fb540bb558b923f6df2f5a29f87457e69fd9c70/manual/README.md#choose-an-operation)
 describes pure request preparation, response interpretation and filing
 URL construction in `sec-edgar-api`. The Client façade keeps HTTP
 execution separate and presents the prepared operation's result type
