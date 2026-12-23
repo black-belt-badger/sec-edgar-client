@@ -1,6 +1,7 @@
 """Read local link references in Markdown, HTML and CSS."""
 
 from html.parser import HTMLParser
+import math
 import os
 import re
 import subprocess
@@ -72,6 +73,58 @@ def stylesheet_urls(text):
     return urls
 
 
+# The URL token can contain commas (especially in a data URL). Only trailing
+# URL commas and commas outside parenthesized descriptors end a candidate.
+# See https://html.spec.whatwg.org/multipage/images.html#parsing-a-srcset-attribute
+HTML_SPACE = " \t\n\f\r"
+SRCSET_START = re.compile(r"[, \t\n\f\r]*")
+SRCSET_URL = re.compile(r"[^ \t\n\f\r]+")
+SRCSET_DESCRIPTORS = re.compile(r"(?:\([^)]*(?:\)|$)|[^,(])*")
+SRCSET_SPACE = re.compile(r"[ \t\n\f\r]+")
+SRCSET_DIMENSION = re.compile(r"[0-9]*[1-9][0-9]*")
+SRCSET_DENSITY = re.compile(r"-?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+
+
+def valid_srcset_descriptors(descriptors):
+    kinds = set()
+    for descriptor in descriptors:
+        value, kind = descriptor[:-1], descriptor[-1]
+        if kind in kinds:
+            return False
+        if kind in {"w", "h"}:
+            if not SRCSET_DIMENSION.fullmatch(value):
+                return False
+        elif kind == "x":
+            if not SRCSET_DENSITY.fullmatch(value):
+                return False
+            density = float(value)
+            if density < 0 or not math.isfinite(density):
+                return False
+        else:
+            return False
+        kinds.add(kind)
+    return kinds in (set(), {"w"}, {"x"}, {"w", "h"})
+
+
+def srcset_urls(value):
+    offset = 0
+    while True:
+        offset = SRCSET_START.match(value, offset).end()
+        token = SRCSET_URL.match(value, offset)
+        if token is None:
+            return
+        url = token[0]
+        offset = token.end()
+        if url.endswith(","):
+            yield url.rstrip(",")
+            continue
+        suffix = SRCSET_DESCRIPTORS.match(value, offset)
+        offset = suffix.end()
+        descriptors = suffix[0].strip(HTML_SPACE)
+        if not descriptors or valid_srcset_descriptors(SRCSET_SPACE.split(descriptors)):
+            yield url
+
+
 class Document(HTMLParser):
     def __init__(self, html, *, markdown=False):
         super().__init__()
@@ -87,6 +140,8 @@ class Document(HTMLParser):
         for key in ("href", "src"):
             if key in attributes:
                 self.urls.add(attributes[key])
+        if tag in {"img", "source"} and attributes.get("srcset"):
+            self.urls.update(srcset_urls(attributes["srcset"]))
         if attributes.get("style"):
             self.urls.update(stylesheet_urls(attributes["style"]))
         if tag == "style":
