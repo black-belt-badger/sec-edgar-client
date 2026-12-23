@@ -1,4 +1,4 @@
-"""Read local link references in Markdown, HTML and CSS."""
+"""Read local link references in Markdown, HTML, SVG and CSS."""
 
 from html.parser import HTMLParser
 import math
@@ -8,6 +8,7 @@ import subprocess
 import unicodedata
 from typing import NamedTuple
 from urllib.parse import unquote_to_bytes
+from xml.etree import ElementTree
 
 
 # The scanner only needs CSS strings, names and URL arguments. Consume
@@ -193,10 +194,38 @@ class Document(HTMLParser):
             self.heading = None
 
 
+SVG_NS = "http://www.w3.org/2000/svg"
+XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
+SVG_STYLES = {
+    "style", "fill", "stroke", "filter", "clip-path", "mask", "cursor",
+    "marker", "marker-start", "marker-mid", "marker-end",
+}
+
+
+def svg_links(path):
+    try:
+        root = ElementTree.parse(path).getroot()
+    except ElementTree.ParseError as error:
+        raise ValueError(f"{path.name}: malformed SVG: {error}") from error
+
+    urls = set()
+    for element in root.iter():
+        href = element.get("href", element.get(XLINK_HREF))
+        if href:
+            urls.add(href)
+        if element.tag in {"style", f"{{{SVG_NS}}}style"}:
+            urls.update(stylesheet_urls("".join(element.itertext())))
+        for attribute in SVG_STYLES & element.attrib.keys():
+            urls.update(stylesheet_urls(element.attrib[attribute]))
+    return Links(urls, set())
+
+
 def parse(path):
     suffix = path.suffix.lower()
     if suffix == ".css":
         return Links(stylesheet_urls(path.read_text(encoding="utf-8")), set())
+    if suffix == ".svg":
+        return svg_links(path)
     if suffix == ".md":
         rendered = subprocess.check_output(
             ["cmark-gfm", "--unsafe", "-e", "table", "-e", "autolink", "-e", "strikethrough",
