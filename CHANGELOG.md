@@ -7,6 +7,7 @@
 - Retrieve recent filings and validated primary documents with the same
   client, including an offline walkthrough of success, no readable
   document and an unsuccessful HTTP status.
+- Use the final HTTP status and body for prepared operations and primary documents after an informational response such as HTTP 102.
 - Validate complete gzip responses for prepared operations and primary
   documents. Report corrupt or truncated bodies and unsupported content
   encodings as typed transport failures.

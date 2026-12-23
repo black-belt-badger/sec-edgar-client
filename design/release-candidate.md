@@ -2,9 +2,9 @@
 
 The December 23 local replacements for issues #26 and #27 have a separate
 [paired review receipt](review-26-27.md) and [manifest](review-26-27.json).
-The Client and coordinated release remain **HOLD** pending
+Those inputs were held for
 [Client #21](https://github.com/black-belt-badger/sec-edgar-client/issues/21).
-The original candidate preparation record follows.
+The final-status repair landed in [PR #23](https://github.com/black-belt-badger/sec-edgar-client/pull/23). [Arkalos #35](https://github.com/black-belt-badger/arkalos/issues/35) tracks the new paired verification. The original candidate preparation record follows.
 
 [Client #4](https://github.com/black-belt-badger/sec-edgar-client/issues/4),
 [API #7](https://github.com/black-belt-badger/sec-edgar-api/issues/7) and

@@ -30,10 +30,10 @@ cp "$source_dir/examples/downstream/cabal.project.git" "$app_dir/cabal.project"
 ```
 
 The [project file](../examples/downstream/cabal.project.git) builds the
-public Client baseline `7464fb8366f0f94af82d319667646ec65ef9d1ad` with
-API `5fb540bb558b923f6df2f5a29f87457e69fd9c70`. Cabal first downloads
+public Client baseline `58b354eee58c0c5c11260df798d261ce42b13418` with
+API `175c0dcaff648eaeb360ad418c8468b15ef1ae82`. Cabal first downloads
 sources and dependencies. These immutable commits provide the public Git
-walkthrough, including the Client gzip fix. Use the actual candidate archives
+walkthrough, including gzip validation and final HTTP status handling. Use the actual candidate archives
 for release verification. The executable makes no SEC requests.
 
 ```text
@@ -60,8 +60,7 @@ set up the application directory as above, including the project file.
 Copy the API and Client source archives into that directory.
 In `cabal.project`, remove both `source-repository-package` blocks and
 replace the `packages` line with this one. Keep the project's dependency
-constraints. They also protect runs against the public Git pair, whose package
-manifests predate these floors. See
+constraints. They record the dependency floors used for this paired replay. See
 [HSEC-2026-0007](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0007.html),
 [HSEC-2026-0008](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0008.html),
 [HSEC-2026-0016](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0016.html),

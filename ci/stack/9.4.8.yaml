@@ -3,7 +3,7 @@ compiler: ghc-9.4.8
 require-stack-version: "== 3.11.1"
 extra-deps:
   - git: https://github.com/black-belt-badger/sec-edgar-api.git
-    commit: 5fb540bb558b923f6df2f5a29f87457e69fd9c70
+    commit: 175c0dcaff648eaeb360ad418c8468b15ef1ae82
   - crypton-2.3.2
   - crypton-asn1-encoding-0.11.0
   - crypton-asn1-parse-0.10.0
