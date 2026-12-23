@@ -51,24 +51,41 @@ def stylesheet_urls(text):
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\f", "\n")
     urls = set()
     importing = False
+    depth = 0
+    option_start = {}
     offset = 0
     while offset < len(text):
         token = CSS_TOKEN.match(text, offset)
         offset = token.end()
         if token.lastgroup == "gap":
             continue
+        # A quoted URL can start an image-set option. Commas and strings
+        # inside its descriptors or nested image functions have other meanings.
+        quoted_url = importing or option_start.get(depth, False)
+        if depth in option_start:
+            option_start[depth] = token[0] == ","
         if token.lastgroup == "name":
             name = unescape_css(token[0]).lower()
             importing = name == "@import"
-            if name == "url" and text[offset:offset + 1] == "(":
-                argument = CSS_URL.match(text, offset + 1)
-                if argument is not None:
-                    quoted, bare = argument.groups()
-                    urls.add(unescape_css(quoted[1:-1] if quoted is not None else bare))
-                    offset = argument.end()
+            if text[offset:offset + 1] == "(":
+                if name in {"image-set", "-webkit-image-set"}:
+                    depth += 1
+                    option_start[depth] = True
+                    offset += 1
+                elif name == "url":
+                    argument = CSS_URL.match(text, offset + 1)
+                    if argument is not None:
+                        quoted, bare = argument.groups()
+                        urls.add(unescape_css(quoted[1:-1] if quoted is not None else bare))
+                        offset = argument.end()
         else:
-            if importing and token.lastgroup == "string":
+            if quoted_url and token.lastgroup == "string":
                 urls.add(unescape_css(token[0][1:-1]))
+            if token[0] == "(":
+                depth += 1
+            elif token[0] == ")" and depth:
+                option_start.pop(depth, None)
+                depth -= 1
             importing = False
     return urls
 
@@ -175,9 +192,10 @@ class Document(HTMLParser):
 
 
 def parse(path):
-    if path.suffix == ".css":
+    suffix = path.suffix.lower()
+    if suffix == ".css":
         return Links(stylesheet_urls(path.read_text(encoding="utf-8")), set())
-    if path.suffix == ".md":
+    if suffix == ".md":
         rendered = subprocess.check_output(
             ["cmark-gfm", "--unsafe", "-e", "table", "-e", "autolink", "-e", "strikethrough",
              "-e", "tagfilter", "-e", "tasklist", str(path)], encoding="utf-8"

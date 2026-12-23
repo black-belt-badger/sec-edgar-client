@@ -26,7 +26,8 @@ METHOD_GROUPS = {
 }
 # Also look through entity-escaped HTML and percent-encoded URLs.
 MACHINE_PATH = re.compile(r"/(?:home|Users|root|tmp|var/tmp)/", re.I)
-LINK_SUFFIXES = {".md", ".html", ".css"}
+PAGE_SUFFIXES = {".md", ".html", ".htm"}
+LINK_SUFFIXES = PAGE_SUFFIXES | {".css"}
 
 
 def require(ok, message):
@@ -53,7 +54,7 @@ def unpack(archive, work, name):
 
 
 def documents_in(docs):
-    return sorted(path for path in docs.rglob("*") if path.suffix in LINK_SUFFIXES and path.is_file())
+    return sorted(path for path in docs.rglob("*") if path.suffix.lower() in LINK_SUFFIXES and path.is_file())
 
 
 def include_manual_targets(docs, source):
@@ -75,7 +76,7 @@ def include_manual_targets(docs, source):
                 require(original.is_file(), f"{page.relative_to(docs)} links to missing source file {relative}")
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(original, target)
-            if target.suffix in LINK_SUFFIXES:
+            if target.suffix.lower() in LINK_SUFFIXES:
                 pending.append(target)
 
 
@@ -108,9 +109,10 @@ def drop_generated_paths(docs, package):
     generated = docs / "src" / f"Paths_{package.replace('-', '_')}.html"
     if generated.is_file():
         for page in sorted(docs.rglob("*")):
-            if page == generated or page.suffix not in LINK_SUFFIXES | {".json"}:
+            suffix = page.suffix.lower()
+            if page == generated or suffix not in LINK_SUFFIXES | {".json"}:
                 continue
-            text = (" ".join(parse(page).urls) if page.suffix == ".css"
+            text = (" ".join(parse(page).urls) if suffix == ".css"
                     else page.read_text(encoding="utf-8"))
             require(generated.name not in unquote(unescape(text)),
                     f"{page.relative_to(docs)} still references {generated.name}")
@@ -210,7 +212,7 @@ def check_docs(bundles):
             else:
                 target = local_target(docs, page, url)
             require(target.is_file(), f"{page.relative_to(docs)}: broken required link {link}")
-            if url.fragment and target.suffix in {".html", ".md"}:
+            if url.fragment and target.suffix.lower() in PAGE_SUFFIXES:
                 require(unquote(url.fragment) in document(target).ids,
                         f"{page.relative_to(docs)}: missing anchor {link}")
 
@@ -265,6 +267,10 @@ def check_manual_links(bundles, stage):
         b'/* url(ignored-comment.svg) */'
         b'p { content: "url(ignored-string.svg)";'
         b'background: url(../manual\\ badge.svg);'
+        b'background-image: image-set(linear-gradient(red, blue) 3x,'
+        b'url("../diagram-lo.svg") 1x, /* high density */'
+        b"'../diagram-\\68 i.svg' type(\"image/svg+xml\") 2x);"
+        b'border-image-source: -webkit-image-set("../diagram-border.svg" 1x);'
         b'cursor: url("https://example.invalid/cursor"), auto }'
     )
     badge = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
@@ -275,12 +281,14 @@ def check_manual_links(bundles, stage):
         ' alt="Diagram"></picture>'
     )
     images = ("diagram-source.svg", "diagram-wide.svg", "diagram,hi.svg", "diagram-fallback.svg")
+    css_images = ("diagram-lo.svg", "diagram-hi.svg", "diagram-border.svg")
     target_html = "<p>Linked page</p>"
     anchor = 'id="review-sample-heading"'
     supplement = (
         '<link rel="stylesheet" href="supplement.css">'
         f'<h2 {anchor}>Review sample heading</h2>'
         '<a href="manual.md#review-markdown-heading">Manual</a>'
+        '<a href="diagram-detail.html">Diagram detail</a>'
         '<a name="legacy-anchor"></a>' + responsive
     )
     source = stage / "manual-source"
@@ -293,16 +301,17 @@ def check_manual_links(bundles, stage):
         (fixture / local_name).write_text(target_html, encoding="utf-8")
         (fixture / "manual.md").write_text(
             "# Review Markdown Heading\n\n"
-            "[Heading](supplement.html#review-sample-heading)\n"
-            "[Named anchor](supplement.html#legacy-anchor)\n",
+            "[Heading](supplement.htm#review-sample-heading)\n"
+            "[Named anchor](supplement.htm#legacy-anchor)\n",
             encoding="utf-8",
         )
-        (origin / "supplement.html").write_text(supplement, encoding="utf-8")
+        (origin / "supplement.htm").write_text(supplement, encoding="utf-8")
+        (origin / "diagram-detail.html").write_text(target_html, encoding="utf-8")
         (origin / "supplement.css").write_bytes(stylesheet)
         (origin / "nested").mkdir()
         (origin / "nested/theme.css").write_bytes(theme)
         (origin / "manual badge.svg").write_bytes(badge)
-        for image in images:
+        for image in images + css_images:
             (origin / image).write_bytes(badge)
         include_manual_targets(docs, source)
         write_bundle(docs, archive)
@@ -316,13 +325,22 @@ def check_manual_links(bundles, stage):
         require(asset.is_file() and asset.read_bytes() == expected,
                 f"Missing or incorrect transitively linked asset {relative}")
     check_docs(checked)
-    for image in images:
+    for image in images + css_images:
         asset = packaged / image
         require(asset.is_file() and asset.read_bytes() == badge,
                 f"Missing or incorrect responsive image {image}")
         asset.unlink()
-        expect_refusal(checked, f"supplement.html: broken required link {image}")
+        link = f"supplement.htm: broken required link {image}" if image in images else (
+            f"nested/theme.css: broken required link ../{image}"
+        )
+        expect_refusal(checked, link)
         asset.write_bytes(badge)
+    detail = packaged / "diagram-detail.html"
+    require(detail.is_file() and detail.read_text(encoding="utf-8") == target_html,
+            "Missing or incorrect .htm-linked diagram detail")
+    detail.unlink()
+    expect_refusal(checked, "supplement.htm: broken required link diagram-detail.html")
+    detail.write_text(target_html, encoding="utf-8")
     asset = packaged / "manual badge.svg"
     asset.unlink()
     expect_refusal(checked, "nested/theme.css: broken required link ../manual badge.svg")
@@ -331,9 +349,10 @@ def check_manual_links(bundles, stage):
     target.unlink()
     expect_refusal(checked, f"{page.relative_to(docs)}: broken required link {encoded}")
     target.write_text(target_html, encoding="utf-8")
-    (packaged / "supplement.html").write_text(supplement.replace(f" {anchor}", ""), encoding="utf-8")
-    expect_refusal(checked, "missing anchor supplement.html#review-sample-heading")
+    (packaged / "supplement.htm").write_text(supplement.replace(f" {anchor}", ""), encoding="utf-8")
+    expect_refusal(checked, "missing anchor supplement.htm#review-sample-heading")
     print("Responsive image candidates retained and missing candidates refused")
+    print("CSS image-set candidates and .htm transitive targets retained and their removal refused")
     print("Transitive stylesheet import retained and missing CSS asset refused")
     print("Transitive HTML stylesheet retained and missing HTML anchor refused")
     print("UTF-8 link accepted with its target and refused without it")
