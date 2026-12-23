@@ -1,5 +1,8 @@
 # EDGAR #26 SVG dependency repair
 
+The [SVG reference repair receipt](review-26-27-svg-links.md) records
+the current local candidate identities and SVG reference checks.
+
 The [documentation asset repair receipt](review-26-27-objects.md) records the preceding
 candidate. The SVG dependency repair adds new source and documentation identities.
 
