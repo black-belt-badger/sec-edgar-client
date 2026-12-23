@@ -1,5 +1,8 @@
 # EDGAR #26 transitive documentation repair
 
+The [documentation asset repair receipt](review-26-27-objects.md) records
+the current local candidate identities and responsive-image checks.
+
 The [responsive image repair receipt](review-26-27-srcset.md) records the preceding
 candidate. The transitive documentation repair adds new source and documentation identities.
 
