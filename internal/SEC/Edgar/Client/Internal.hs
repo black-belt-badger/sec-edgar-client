@@ -10,6 +10,7 @@ module SEC.Edgar.Client.Internal
   , Clock(..)
   , Transport
   , clientWithTransport
+  , newClientManager
   , clientManagerSettings
   , sendHttp
   ) where
@@ -24,12 +25,13 @@ import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as BS8
 import qualified Data.ByteString.Lazy as Lazy
 import Data.Char (toLower)
-import Data.IORef (atomicModifyIORef', newIORef)
+import Data.IORef (atomicModifyIORef', newIORef, writeIORef)
 import qualified Data.Text as Text
 import Data.Word (Word64)
 import GHC.Clock (getMonotonicTimeNSec)
 import Network.HTTP.Client
 import Network.HTTP.Client.Internal (mWrapException)
+import qualified Network.HTTP.Client.Internal as HTTP
 import Network.HTTP.Client.TLS (tlsManagerSettings)
 import Network.HTTP.Types.Header (hContentEncoding, hUserAgent)
 import Network.HTTP.Types.Status (Status, statusIsSuccessful)
@@ -68,12 +70,57 @@ type Transport = Request -> IO () -> IO (Status, Lazy.ByteString)
 newClient :: ByteString -> IO (Either ClientError Client)
 newClient agent
   | validIdentity agent = do
-      manager <- newManager clientManagerSettings
+      manager <- newClientManager clientManagerSettings
       Right <$> makeClient agent systemClock (sendHttp manager)
   | otherwise = pure (Left InvalidIdentity)
 
 clientManagerSettings :: ManagerSettings
 clientManagerSettings = tlsManagerSettings {managerRetryableException = const False}
+
+-- Both public operations send bodyless HTTPS GETs. Filter interim header
+-- sections before http-client can release their connection back to the pool.
+-- The manager still owns TLS, proxy setup, the header timeout and final body.
+newClientManager :: ManagerSettings -> IO Manager
+newClientManager settings = newManager settings
+  { managerTlsConnection = do
+      connect <- managerTlsConnection settings
+      pure $ \addr name targetPort -> connect addr name targetPort >>= wrap
+  , HTTP.managerTlsProxyConnection = do
+      connect <- HTTP.managerTlsProxyConnection settings
+      pure $ \tunnel check name addr proxyName targetPort ->
+        connect tunnel check name addr proxyName targetPort >>= wrap
+  }
+  where
+    wrap conn = do
+      awaitingStatus <- newIORef False
+      let write bytes = HTTP.connectionWrite conn bytes >> writeIORef awaitingStatus True
+          readChunk = do
+            firstRead <- atomicModifyIORef' awaitingStatus (\pending -> (False, pending))
+            if firstRead then nextStatus conn (3 :: Int) else HTTP.connectionRead conn
+      pure conn {HTTP.connectionRead = readChunk, HTTP.connectionWrite = write}
+
+    nextStatus conn blankAllowance = do
+      bytes <- HTTP.connectionRead conn
+      if BS.null bytes then pure bytes else do
+        line <- HTTP.connectionReadLineWith headerLimit conn bytes
+        if BS.null line && blankAllowance > 0 then nextStatus conn (blankAllowance - 1)
+        else if interim line then do
+          -- Let http-client parse and limit the fields as an ordinary header
+          -- section. Its special 100/103 handling could consume the next one.
+          HTTP.connectionUnreadLine conn "HTTP/1.1 102 Processing"
+          _ <- HTTP.parseStatusHeaders headerLimit (HTTP.managerMaxNumberHeaders settings)
+                 conn Nothing (const (pure ())) Nothing
+          nextStatus conn 3
+        else pure (line <> "\r\n")
+
+    headerLimit = HTTP.managerMaxHeaderLength settings
+    interim line = case BS8.split ' ' line of
+      version : rest | version == "HTTP/1.0" || version == "HTTP/1.1" ->
+        case dropWhile BS.null rest of
+          code : _ -> BS.length code == 3 && BS.head code == 49 && code /= "101"
+                      && BS.all (\b -> b >= 48 && b <= 57) code
+          _ -> False
+      _ -> False
 
 sendHttp :: Manager -> Transport
 sendHttp manager original started = do

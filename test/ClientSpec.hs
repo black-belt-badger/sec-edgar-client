@@ -13,14 +13,14 @@ import Data.IORef (atomicModifyIORef', modifyIORef', newIORef, readIORef, writeI
 import Data.List (find)
 import Network.HTTP.Client
   ( HttpException(..), HttpExceptionContent(..), ManagerSettings(..), host, managerSetProxy,
-    newManager, noProxy
+    noProxy
   )
 import Network.HTTP.Client.Internal (makeConnection)
 import Network.HTTP.Types.Status (mkStatus, status200, status302, statusCode, statusMessage)
 import qualified Network.TLS as TLS
 import SEC.Edgar (accession, parseCik)
 import SEC.Edgar.Client (Client, ClientError(..), execute, newClient, readPrimaryDocument)
-import SEC.Edgar.Client.Internal (Clock(..), Transport, clientManagerSettings, clientWithTransport, sendHttp)
+import SEC.Edgar.Client.Internal (Clock(..), Transport, newClientManager, clientManagerSettings, clientWithTransport, sendHttp)
 import SEC.Edgar.Operations (OperationError(..), TickerMatch(NoMatch), interpretResponse, lookupTicker,
                             prepareSubmissions, prepareTickerTable)
 import System.IO.Error (eofErrorType, mkIOError)
@@ -131,7 +131,7 @@ spec = do
               (\bytes -> modifyIORef' writes ((number, bytes) :)) (pure ())
           settings = managerSetProxy noProxy clientManagerSettings {managerTlsConnection = pure open}
           requests = filter (BS.isPrefixOf "GET /files/company_tickers.json HTTP/1.1\r\n" . snd)
-      manager <- newManager settings
+      manager <- newClientManager settings
       client <- expectRight =<< clientWithTransport exampleIdentity clock (sendHttp manager)
       _ <- expectRight =<< execute client prepareTickerTable
       execute client prepareTickerTable >>= expectFailure (\err -> case err of
@@ -223,6 +223,15 @@ wireBodySpec request checkBody = do
       forM_ failures $ \(name, headers, body) ->
         it ("rejects " ++ name) $ within $
           checkWireReply split headers body (\client -> request client >>= expectTransportFailure)
+
+  it "uses the final status and body after informational responses" $ within $ do
+    let interim = "HTTP/1.1 103 Early Hints\r\n\r\nHTTP/1.1 102 Processing\r\nX-Progress: yes\r\n\r\n"
+    success <- clientWithHttpResponse (interim <> wireHeaders "" "{}" <> "{}") (pure "") (pure ())
+    request success >>= expectRight >>= checkBody
+    denied <- clientWithHttpResponse (interim <> "HTTP/1.1 429 Later\r\nContent-Length: 0\r\n\r\n") (pure "") (pure ())
+    request denied >>= expectFailure (\err -> case err of
+      ResponseError (UnsuccessfulStatus status) -> statusCode status `shouldBe` 429
+      other -> expectationFailure (show other))
 
   it "validates gzip in a chunked HTTP body through the terminating chunk" $ within $ do
     let headers = gzipHeader <> "Transfer-Encoding: chunked\r\n\r\n"
@@ -339,7 +348,7 @@ clientWithHttpResponse initial readRest close = do
         let readChunk = atomicModifyIORef' firstRead (\chunk -> (Nothing, chunk)) >>= maybe readRest pure
         makeConnection readChunk (const (pure ())) close
       settings = managerSetProxy noProxy clientManagerSettings {managerTlsConnection = pure open}
-  manager <- newManager settings
+  manager <- newClientManager settings
   expectRight =<< clientWithTransport exampleIdentity clock (sendHttp manager)
 
 expectBodyException :: (Exception e, Eq e) => e -> Expectation
