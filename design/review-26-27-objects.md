@@ -1,5 +1,8 @@
 # EDGAR #26 documentation asset repair
 
+The [SVG dependency repair receipt](review-26-27-svg.md) records
+the current local candidate identities and SVG dependency checks.
+
 The [transitive documentation repair receipt](review-26-27-imageset.md) records the preceding
 candidate. The documentation asset repair adds new source and documentation identities.
 
