@@ -4,13 +4,14 @@ from argparse import ArgumentParser
 import gzip
 from html import unescape
 import json
+import os
 from pathlib import Path
 import re
 import shutil
 import sys
 import tarfile
 from tempfile import TemporaryDirectory
-from urllib.parse import unquote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 from doc_links import local_target, parse
 
@@ -33,14 +34,18 @@ def require(ok, message):
 
 
 def unpack(archive, work, name):
-    with tarfile.open(archive, "r:gz") as bundle:
+    with tarfile.open(archive, "r:gz", encoding="utf-8") as bundle:
         members = bundle.getmembers()
         require(all(
             Path(item.name).parts[:1] == (name,) and ".." not in Path(item.name).parts
             and (item.isfile() or item.isdir())
             for item in members
         ), f"{archive.name}: expected only regular files and directories under {name}")
-        bundle.extractall(work, members, filter="data")
+        # Archive names use UTF-8 bytes even when Python's filesystem codec is ASCII.
+        # Convert the names before the data filter resolves filesystem paths.
+        entries = [item.replace(name=os.fsdecode(item.name.encode("utf-8", "surrogateescape")), deep=False)
+                   for item in members]
+        bundle.extractall(work, entries, filter="data")
     root = work / name
     require(root.is_dir(), f"{archive.name}: missing {name}")
     return root
@@ -126,8 +131,9 @@ def package_docs(args):
     require((package == "sec-edgar-client") == bool(args.private_source),
             "Only the Client package requires --private-source")
     with TemporaryDirectory(prefix="edgar-docs-") as work:
-        source = unpack(args.source, Path(work), source_name)
-        docs = unpack(args.generated, Path(work), source_name + "-docs")
+        stage = Path(work).resolve()
+        source = unpack(args.source, stage, source_name)
+        docs = unpack(args.generated, stage, source_name + "-docs")
         include_manual_targets(docs, source)
         repair_links(docs, package, args.private_source, f"/package/base-{args.base_version}/docs")
         drop_generated_paths(docs, package)
@@ -217,13 +223,15 @@ def check_archives(args):
         require(archive.name.startswith(package + "-") and archive.name.endswith("-docs.tar.gz"),
                 f"Expected the {package} documentation archive")
     with TemporaryDirectory(prefix="edgar-docs-check-") as work:
+        stage = Path(work).resolve()
         bundles = {
             archive.name.removesuffix("-docs.tar.gz"):
-            unpack(archive, Path(work), archive.name.removesuffix(".tar.gz"))
+            unpack(archive, stage, archive.name.removesuffix(".tar.gz"))
             for archive in (args.api, args.client)
         }
         check_docs(bundles)
         if args.regression:
+            check_utf8_links(bundles, stage)
             docs = next(iter(bundles.values()))
             added = docs / "src/Paths_sec_edgar_api.html"
             # Encode the slash so the test also exercises decoding in the scanner.
@@ -233,7 +241,28 @@ def check_archives(args):
             source = docs / "src/SEC.Edgar.html"
             source.unlink()
             expect_refusal(bundles, "broken required link")
-            print("Both documentation regressions refused as expected")
+            print("Machine-path and missing-Source regressions refused as expected")
+
+
+def check_utf8_links(bundles, stage):
+    name, docs = next(iter(bundles.items()))
+    filename = "missing-łódź.html"
+    local_name = os.fsdecode(filename.encode("utf-8"))
+    encoded = quote(filename)
+    archive = stage / "utf8-link-regression.tar.gz"
+    with TemporaryDirectory(prefix="utf8-link-", dir=docs) as work:
+        fixture = Path(work)
+        page = fixture / "index.html"
+        page.write_text(f'<a href="{filename}">literal</a><a href="{encoded}">escaped</a>', encoding="utf-8")
+        (fixture / local_name).write_text("<p>Linked page</p>", encoding="utf-8")
+        write_bundle(docs, archive)
+
+    checked = dict(bundles)
+    checked[name] = unpack(archive, stage / "round-trip", docs.name)
+    check_docs(checked)
+    (checked[name] / fixture.name / local_name).unlink()
+    expect_refusal(checked, f"{page.relative_to(docs)}: broken required link {encoded}")
+    print("UTF-8 link accepted with its target and refused without it")
 
 
 def expect_refusal(bundles, diagnostic):
