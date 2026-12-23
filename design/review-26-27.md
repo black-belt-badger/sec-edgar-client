@@ -1,5 +1,8 @@
 # EDGAR #26 and #27 local replacement candidates
 
+The [review repair receipt](review-26-27-repair.md) records the current
+local replacement candidates and deterministic regular-file read checks.
+
 The tested source commits are the #27 implementation parents of the
 receipt-only review commits. This receipt and its manifest are excluded
 from both source distributions. The final review heads are recorded
