@@ -53,21 +53,24 @@ def unpack(archive, work, name):
 
 def include_manual_targets(docs, source):
     pending = sorted(docs.rglob("*.md"))
+    visited = set()
     while pending:
         page = pending.pop()
+        if page in visited:
+            continue
+        visited.add(page)
         for link in sorted(parse(page).urls):
             url = urlsplit(link)
             if url.scheme or url.netloc or url.path.startswith("/"):
                 continue
             target = local_target(docs, page, url)
-            if target.is_file():
-                continue
-            relative = target.relative_to(docs)
-            original = source / relative
-            require(original.is_file(), f"{page.relative_to(docs)} links to missing source file {relative}")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(original, target)
-            if target.suffix == ".md":
+            if not target.is_file():
+                relative = target.relative_to(docs)
+                original = source / relative
+                require(original.is_file(), f"{page.relative_to(docs)} links to missing source file {relative}")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(original, target)
+            if target.suffix in {".md", ".html"}:
                 pending.append(target)
 
 
@@ -134,8 +137,8 @@ def package_docs(args):
         stage = Path(work).resolve()
         source = unpack(args.source, stage, source_name)
         docs = unpack(args.generated, stage, source_name + "-docs")
-        include_manual_targets(docs, source)
         repair_links(docs, package, args.private_source, f"/package/base-{args.base_version}/docs")
+        include_manual_targets(docs, source)
         drop_generated_paths(docs, package)
         check_public_paths(docs)
         write_bundle(docs, args.output)
@@ -231,7 +234,7 @@ def check_archives(args):
         }
         check_docs(bundles)
         if args.regression:
-            check_utf8_links(bundles, stage)
+            check_manual_links(bundles, stage)
             docs = next(iter(bundles.values()))
             added = docs / "src/Paths_sec_edgar_api.html"
             # Encode the slash so the test also exercises decoding in the scanner.
@@ -244,24 +247,53 @@ def check_archives(args):
             print("Machine-path and missing-Source regressions refused as expected")
 
 
-def check_utf8_links(bundles, stage):
+def check_manual_links(bundles, stage):
     name, docs = next(iter(bundles.items()))
     filename = "missing-łódź.html"
     local_name = os.fsdecode(filename.encode("utf-8"))
     encoded = quote(filename)
-    archive = stage / "utf8-link-regression.tar.gz"
-    with TemporaryDirectory(prefix="utf8-link-", dir=docs) as work:
+    archive = stage / "manual-links-regression.tar.gz"
+    stylesheet = b"p { color: black; }"
+    target_html = "<p>Linked page</p>"
+    anchor = 'id="review-sample-heading"'
+    supplement = (
+        '<link rel="stylesheet" href="supplement.css">'
+        f'<h2 {anchor}>Review sample heading</h2>'
+        '<a href="manual.md#review-markdown-heading">Manual</a>'
+        '<a name="legacy-anchor"></a>'
+    )
+    source = stage / "manual-source"
+    with TemporaryDirectory(prefix="manual-links-", dir=docs) as work:
         fixture = Path(work)
+        origin = source / fixture.name
+        origin.mkdir(parents=True)
         page = fixture / "index.html"
         page.write_text(f'<a href="{filename}">literal</a><a href="{encoded}">escaped</a>', encoding="utf-8")
-        (fixture / local_name).write_text("<p>Linked page</p>", encoding="utf-8")
+        (fixture / local_name).write_text(target_html, encoding="utf-8")
+        (fixture / "manual.md").write_text(
+            "# Review Markdown Heading\n\n"
+            "[Heading](supplement.html#review-sample-heading)\n"
+            "[Named anchor](supplement.html#legacy-anchor)\n",
+            encoding="utf-8",
+        )
+        (origin / "supplement.html").write_text(supplement, encoding="utf-8")
+        (origin / "supplement.css").write_bytes(stylesheet)
+        include_manual_targets(docs, source)
         write_bundle(docs, archive)
 
     checked = dict(bundles)
     checked[name] = unpack(archive, stage / "round-trip", docs.name)
+    packaged = checked[name] / fixture.name
+    require((packaged / "supplement.css").is_file(), "Missing transitively linked stylesheet")
+    require((packaged / "supplement.css").read_bytes() == stylesheet, "Incorrect transitively linked stylesheet")
     check_docs(checked)
-    (checked[name] / fixture.name / local_name).unlink()
+    target = packaged / local_name
+    target.unlink()
     expect_refusal(checked, f"{page.relative_to(docs)}: broken required link {encoded}")
+    target.write_text(target_html, encoding="utf-8")
+    (packaged / "supplement.html").write_text(supplement.replace(f" {anchor}", ""), encoding="utf-8")
+    expect_refusal(checked, "missing anchor supplement.html#review-sample-heading")
+    print("Transitive HTML stylesheet retained and missing HTML anchor refused")
     print("UTF-8 link accepted with its target and refused without it")
 
 

@@ -8,11 +8,12 @@ import unicodedata
 from urllib.parse import unquote_to_bytes
 
 class Document(HTMLParser):
-    def __init__(self, html):
+    def __init__(self, html, *, markdown=False):
         super().__init__()
         self.urls = set()
         self.ids = set()
         self.heading = None
+        self.markdown = markdown
         self.feed(html)
 
     def handle_starttag(self, tag, attributes):
@@ -20,8 +21,11 @@ class Document(HTMLParser):
         for key in ("href", "src"):
             if key in attributes:
                 self.urls.add(attributes[key])
-        self.ids.update(attributes[k] for k in ("id", "name") if k in attributes)
-        if re.fullmatch(r"h[1-6]", tag):
+        if attributes.get("id"):
+            self.ids.add(attributes["id"])
+        if tag == "a" and attributes.get("name"):
+            self.ids.add(attributes["name"])
+        if self.markdown and re.fullmatch(r"h[1-6]", tag):
             self.heading = []
 
     def handle_data(self, data):
@@ -47,7 +51,7 @@ def parse(path):
             ["cmark-gfm", "--unsafe", "-e", "table", "-e", "autolink", "-e", "strikethrough",
              "-e", "tagfilter", "-e", "tasklist", str(path)], encoding="utf-8"
         )
-        return Document(rendered)
+        return Document(rendered, markdown=True)
     return Document(path.read_text(encoding="utf-8"))
 
 

@@ -188,7 +188,8 @@ done
 ```
 
 Use an installed UTF-8 locale for the second check. Packaging includes
-transitively linked manual files, repairs generated links and discards an
+files linked transitively from Markdown and HTML manual pages, repairs
+generated links and discards an
 unreferenced generated `Paths` page. The offline check re-extracts the pair,
 scans exported files for machine paths, and checks local and paired links
 and anchors, including Source, Contents and search assets. Hackage generates
@@ -197,6 +198,8 @@ outside the offline check. The regression inserts an escaped machine path
 and separately removes a required source page to verify both refusals.
 It also checks literal and percent-encoded UTF-8 links with the target
 present and verifies the broken-link diagnostic after removing the target.
+It follows a Markdown link through HTML to a stylesheet and refuses a
+link to a removed HTML anchor.
 Repeat packaging with the same generated inputs in a second output
 directory and compare the tarballs byte for byte before recording hashes.
 
