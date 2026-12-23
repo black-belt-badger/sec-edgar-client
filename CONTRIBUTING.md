@@ -188,9 +188,10 @@ done
 ```
 
 Use an installed UTF-8 locale for the second check. Packaging includes
-local files linked from Markdown, HTML and CSS, including stylesheet
-imports, stylesheet assets and responsive images. It repairs generated links and discards an
-unreferenced generated `Paths` page. The offline check re-extracts the pair,
+local files linked from Markdown, `.html` and `.htm` pages, and CSS. It
+follows stylesheet imports and responsive images referenced by HTML or CSS
+`image-set()`. It repairs generated links and discards an unreferenced
+generated `Paths` page. The offline check re-extracts the pair,
 scans exported files for machine paths, and checks local and paired links
 and anchors, including Source, Contents and search assets. Hackage generates
 the package Contents page. External dependency and support links are
@@ -198,10 +199,10 @@ outside the offline check. The regression inserts an escaped machine path
 and separately removes a required source page to verify both refusals.
 It also checks literal and percent-encoded UTF-8 links with the target
 present and verifies the broken-link diagnostic after removing the target.
-It follows a Markdown link through HTML to a stylesheet, its imports
-and their assets. It verifies candidates from both `img` and `source`
-responsive image lists and rejects missing candidates, stylesheet assets
-and removed HTML anchors.
+It follows a Markdown link through a `.htm` page to its linked page, a
+stylesheet and imported assets. It verifies responsive candidates from
+`img`, `source` and CSS `image-set()`, and rejects missing candidates,
+missing linked pages, missing stylesheet assets and removed HTML anchors.
 Repeat packaging with the same generated inputs in a second output
 directory and compare the tarballs byte for byte before recording hashes.
 
