@@ -2,6 +2,8 @@
 
 Suppose you ask for the ticker catalogue and the SEC returns HTTP 429 with an HTML body. The caller needs the status so it can stop making requests. Trying to parse that response as catalogue JSON would hide the reason for the failure.
 
+An interim HTTP 102 keeps the original GET open. A subsequent 200 supplies the response body. A subsequent 429 returns `UnsuccessfulStatus` with that final status.
+
 The client has one error type for callers. Configuration and transport failures originate in the client. A received HTTP response goes through the pinned operation interpreter, whose errors retain the distinction between status, JSON syntax and payload shape or identity.
 
 ```haskell
@@ -45,5 +47,5 @@ successful response body.
 
 The offline runner prints the recorded 429 through [`callerMessage`](../examples/Failures.hs).
 The [filing walkthrough](read-filing.md) shows a 403 from the archive and
-a successful result with no document. The [pinned API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/5fb540bb558b923f6df2f5a29f87457e69fd9c70/manual/README.md#choose-an-operation)
+a successful result with no document. The [pinned API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/175c0dcaff648eaeb360ad418c8468b15ef1ae82/manual/README.md#choose-an-operation)
 describes the pure interpreter that supplies the wrapped operation errors.

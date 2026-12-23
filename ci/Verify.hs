@@ -36,8 +36,6 @@ main = do
     require (null dirty) "Exact revision verification requires a clean checkout"
   let project = root </> if version == "9.10.3" then "stack.yaml" else "ci/stack" </> version <.> "yaml"
       stack = callProcess "stack" . (stackArgs project ++)
-      checkArchive argsForChecker = stack
-        (["exec", "--package", "zlib", "--", "runghc", "-package=zlib", "-ici", "ci/ReviewArchive.hs"] ++ argsForChecker)
       workDir = root </> ".stack-work/verification"
   putStrLn ("Verifying " ++ package ++ " at " ++ revision ++ " with GHC " ++ version)
   createDirectoryIfMissing True workDir
@@ -58,7 +56,17 @@ main = do
   expectedFiles <- map (dropDotSlash . normalise) . lines <$> output "cabal" ["sdist", "--list-only"]
   let inventory = work </> "expected-files.txt"
   writeFile inventory (unlines expectedFiles)
-  checkArchive ["--self-test"]
+  cabalArchives <- filter (".tar.gz" `isSuffixOf`) <$> listDirectory cabalDir
+  cabalArchive <- case cabalArchives of
+    [name] -> pure (cabalDir </> name)
+    _ -> die "Expected one Cabal archive for the input budget fixtures"
+  let archiveChecker = work </> "review-archive"
+  stack ["exec", "--package", "zlib", "--", "ghc", "--make", "-Wall", "-Wcompat", "-Werror",
+         "-package=zlib", "-ici", "-outputdir", work </> "archive-checker-objects",
+         "-o", archiveChecker, "ci/ReviewArchive.hs"]
+  callProcess archiveChecker ["--self-test"]
+  callProcess "python3" ["-B", "ci/check-archive-reads.py", archiveChecker, root,
+                        dropExtension (dropExtension (takeFileName cabalArchive)), inventory, cabalArchive]
   stack testArgs
   config <- lines <$> readFile project
   let packagePath = if version == "9.10.3" then "." else "../.."
@@ -77,7 +85,7 @@ main = do
         askStack = output "stack" . (stackArgs archiveProject ++)
     require ((package ++ "-") `isPrefixOf` name) ("Unexpected archive name " ++ archive)
     callProcess "sha256sum" [archive]
-    checkArchive ["--check-source", root, name, inventory, archive, staged]
+    callProcess archiveChecker ["--check-source", root, name, inventory, archive, staged]
     writeFile archiveProject (unlines [if line == packageEntry then "  - staged/" ++ name else line | line <- config])
     copyFile (project ++ ".lock") (archiveProject ++ ".lock")
     withCurrentDirectory dir $ unpackedStack testArgs

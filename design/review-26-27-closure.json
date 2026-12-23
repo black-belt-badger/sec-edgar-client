@@ -1,0 +1,169 @@
+{
+  "packages": {
+    "sec-edgar-api": {
+      "issue_26": {
+        "branch": "issue-26-portable-haddock",
+        "checkout": "/home/marek/.codex/worktrees/edgar-26/sec-edgar-api",
+        "initial_commit": "f3ca1bf783d8e1b664716f382ecd09761000d6b0",
+        "locale_fix": "f3a7e5bfd533a8a1e48fa59db200ffa8cc2b3b61",
+        "link_fix": "7179850a0917a21ed43ef24368324c4acdac6da5"
+      },
+      "branch": "issue-27-bounded-archive-reads",
+      "checkout": "/home/marek/.codex/worktrees/edgar-27/sec-edgar-api",
+      "previous_source_commit": "94a6d0defbae374633d7e530bfa636766ab374b0",
+      "previous_review_head": "5e417051efa07dedef0b131ae36094b71d62ff27",
+      "source_commit": "c22260b640f04b685ab5073b2737b3c828b04eb7",
+      "artifacts": {
+        "source": {
+          "path": "source/sec-edgar-api-0.1.0.0.tar.gz",
+          "size": 53349,
+          "sha256": "16d753527b4ace05fb9dce1a9a803266056a496598676b01e553595df8aa8b7a"
+        },
+        "stack": {
+          "path": "stack/sec-edgar-api-0.1.0.0.tar.gz",
+          "size": 52668,
+          "sha256": "024ac5cd599a2e74ab88a26faf03c26ffc4b6047e2b949d7e1bd0e4cbd6a03e0"
+        },
+        "docs": {
+          "path": "docs/sec-edgar-api-0.1.0.0-docs.tar.gz",
+          "size": 105249,
+          "sha256": "4a976b4dbd54c67d9ff7fd14b8b3278bb127f6603ea3a9bd2d9c4e23aa23028b"
+        }
+      },
+      "compilers": {
+        "9.10.3": {
+          "compiler": "/home/marek/.ghcup/ghc/9.10.3/bin/ghc-9.10.3",
+          "snapshot_package_db": "/home/marek/.stack/snapshots/x86_64-linux/1d8c3ec2d257d584760c0eb7eeded58afe950e5079b17a0b1257227d7d4fa8d2/9.10.3/pkgdb",
+          "preflight_link": "passed",
+          "verification": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-closure/stack-work-api/verification/9.10.3-I2A1yn",
+          "log": "verify-api-9.10.3.log"
+        },
+        "9.2.8": {
+          "compiler": "/home/marek/.ghcup/ghc/9.2.8/bin/ghc-9.2.8",
+          "snapshot_package_db": "/home/marek/.stack/snapshots/x86_64-linux/6ab6dc23ece064ed7639f26127f086d983f3b79020c2d0f259e1137e84596d70/9.2.8/pkgdb",
+          "preflight_link": "passed",
+          "verification": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-closure/stack-work-api/verification/9.2.8-tjJXxy",
+          "log": "verify-api-9.2.8.log"
+        }
+      }
+    },
+    "sec-edgar-client": {
+      "issue_26": {
+        "branch": "issue-26-portable-haddock",
+        "checkout": "/home/marek/.codex/worktrees/edgar-26/sec-edgar-client",
+        "initial_commit": "22b1427af9da079a7f7cd48bb71fe23d14a67924",
+        "locale_fix": "1cab1303d7bef136070e42704f4f1f642dc3c921",
+        "link_fix": "9575f279bc7838e571cd57b0455c115ec011e27a"
+      },
+      "branch": "issue-27-bounded-archive-reads",
+      "checkout": "/home/marek/.codex/worktrees/edgar-27/sec-edgar-client",
+      "previous_source_commit": "5d031c42fc98dd68cebb80b6fd16bd092b7366f7",
+      "previous_review_head": "61419e223feecacfc7ef2169f900eb58bb135588",
+      "source_commit": "f07721021d6c579fe3a7f0673ab6558654d12225",
+      "artifacts": {
+        "source": {
+          "path": "source/sec-edgar-client-0.1.0.0.tar.gz",
+          "size": 68613,
+          "sha256": "e0d6905827200c31041a6e2707a2cdb521c4fe665fc48d3c251bbc00abb07325"
+        },
+        "stack": {
+          "path": "stack/sec-edgar-client-0.1.0.0.tar.gz",
+          "size": 65669,
+          "sha256": "348d4b0dcc0d462a6843c02aa9612cd3a52170129f54161a744841d93713ee09"
+        },
+        "docs": {
+          "path": "docs/sec-edgar-client-0.1.0.0-docs.tar.gz",
+          "size": 97307,
+          "sha256": "6347ce0e175d11e07b12fa9f7b582920f6b907705a4b2617b709466fb5a1652e"
+        }
+      },
+      "compilers": {
+        "9.10.3": {
+          "compiler": "/home/marek/.ghcup/ghc/9.10.3/bin/ghc-9.10.3",
+          "snapshot_package_db": "/home/marek/.stack/snapshots/x86_64-linux/bf4d266b43de0ab185945ee06dd717c56e58bc9d4ab23f8c71d3dfecd063e638/9.10.3/pkgdb",
+          "preflight_link": "passed",
+          "verification": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-closure/stack-work-client/verification/9.10.3-LiM7te",
+          "log": "verify-client-9.10.3.log"
+        },
+        "9.2.8": {
+          "compiler": "/home/marek/.ghcup/ghc/9.2.8/bin/ghc-9.2.8",
+          "snapshot_package_db": "/home/marek/.stack/snapshots/x86_64-linux/a0be994f4825043301c196b3c75f61837d83ad134204d5780b0f77671ecd870e/9.2.8/pkgdb",
+          "preflight_link": "passed",
+          "verification": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-closure/stack-work-client/verification/9.2.8-sH2SXQ",
+          "log": "verify-client-9.2.8.log"
+        }
+      }
+    }
+  },
+  "stack_root": "/home/marek/.stack",
+  "previous_receipt": {
+    "path": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-locale/final/RECEIPT.md",
+    "sha256": "e169876bb5b72e6a83a363504e15befd3fa1ae6737e5c1113e94cfc3d6b4cdd2"
+  },
+  "previous_manifest": {
+    "path": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-locale/final/manifest.json",
+    "sha256": "adf7707306adf215965e70b4460c276e79040a5e5eb8865177a68f19f2b2a155"
+  },
+  "docs_and_cabal_exit_codes": {
+    "docs-first": 0,
+    "docs-second": 0,
+    "pack-api-docs": 0,
+    "pack-client-docs": 0,
+    "pack-api-repack": 0,
+    "pack-client-repack": 0,
+    "docs-check-C": 0,
+    "docs-check-C.utf8": 0,
+    "paired-build": 0,
+    "paired": 0,
+    "paired-managed": 0,
+    "paired-wire": 1,
+    "api-cabal-app": 0
+  },
+  "paired_cabal_origins": [
+    {
+      "pkg-name": "sec-edgar-api",
+      "pkg-version": "0.1.0.0",
+      "pkg-src": {
+        "type": "local-tar",
+        "path": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-closure/final/source/sec-edgar-api-0.1.0.0.tar.gz"
+      },
+      "id": "sec-edgar-api-0.1.0.0-3e08f3a7ce7c77b9754f34adce6c07283b94769d3fb1f023f706b846bc59b0ad"
+    },
+    {
+      "pkg-name": "sec-edgar-client",
+      "pkg-version": "0.1.0.0",
+      "pkg-src": {
+        "type": "local-tar",
+        "path": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-closure/final/source/sec-edgar-client-0.1.0.0.tar.gz"
+      },
+      "id": "sec-edgar-client-0.1.0.0-35c8ebdb1fe526982dc79f52cb7365c97e3eeed0e6bbadaec7a4ae5e4ce9d93a"
+    },
+    {
+      "pkg-name": "sec-edgar-client",
+      "pkg-version": "0.1.0.0",
+      "pkg-src": {
+        "type": "local-tar",
+        "path": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-closure/final/source/sec-edgar-client-0.1.0.0.tar.gz"
+      },
+      "id": "sec-edgar-client-0.1.0.0-e-edgar-tutorials-449b27ca8d43796d54eb6365f827d7bc7c59b9e7de7d0b15c4eda69b4046d5f6"
+    },
+    {
+      "pkg-name": "sec-edgar-client",
+      "pkg-version": "0.1.0.0",
+      "pkg-src": {
+        "type": "local-tar",
+        "path": "/var/tmp/9rove-marek/edgar-26-27/repair-doc-closure/final/source/sec-edgar-client-0.1.0.0.tar.gz"
+      },
+      "id": "sec-edgar-client-0.1.0.0-l-client-internal-7daa9de16bade6b3f232875c5dc4dd75243394208e9443c4c32030dd38dc0a10"
+    }
+  ],
+  "inventory": "inventory.json",
+  "issues_pending_comment_links": [
+    "black-belt-badger/sec-edgar-api#26",
+    "black-belt-badger/sec-edgar-api#27",
+    "black-belt-badger/sec-edgar-api#7",
+    "black-belt-badger/sec-edgar-client#4"
+  ],
+  "client_status": "HOLD",
+  "paired_status": "HOLD"
+}

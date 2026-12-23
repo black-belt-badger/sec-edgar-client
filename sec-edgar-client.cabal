@@ -30,6 +30,10 @@ extra-source-files:
     ci/SourceArchive.hs
     ci/SourceArchiveFixtures.hs
     ci/Verify.hs
+    ci/package-docs.py
+    ci/doc_links.py
+    ci/check-archive-reads.py
+    ci/archive-io-count.c
     AGENTS.md
     CLAUDE.md
     GEMINI.md

@@ -1,3 +1,5 @@
+{-# LANGUAGE InterruptibleFFI #-}
+
 -- Keep this tooling module and SourceArchiveFixtures.hs in sync across the
 -- SEC EDGAR API and Client repositories.
 module SourceArchive
@@ -10,19 +12,28 @@ module SourceArchive
   ) where
 
 import qualified Codec.Compression.Zlib.Internal as Zlib
+import Control.Exception (bracket, onException)
 import Control.Monad (forM_, unless)
 import Data.Bits ((.&.))
 import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Char8 as Char8
+import qualified Data.ByteString.Internal as ByteString
 import Data.Char (digitToInt)
 import Data.List (isSuffixOf, unfoldr)
 import qualified Data.List as List
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
+import Data.Word (Word8)
+import Foreign.C.Error (throwErrnoIfMinus1RetryMayBlock)
+import Foreign.C.Types (CInt (..), CSize (..))
+import Foreign.Ptr (Ptr)
+import GHC.Conc (threadWaitRead)
 import System.Directory (createDirectoryIfMissing, listDirectory)
 import System.FilePath.Posix ((</>), takeDirectory)
-import System.IO (Handle, IOMode (ReadMode, WriteMode), withBinaryFile)
+import System.IO (IOMode (ReadMode, WriteMode), hClose, openBinaryFile, withBinaryFile)
 import System.Posix.Files (getSymbolicLinkStatus, isDirectory, isRegularFile)
+import System.Posix.IO (FdOption (CloseOnExec, NonBlockingRead), closeFd, handleToFd, setFdOption)
+import System.Posix.Types (CSsize (..), Fd (..))
 
 data Member = Directory | Regular Bytes.ByteString
 
@@ -95,17 +106,35 @@ expandedLimit = 32 * 1024 * 1024
 memberLimit = 16 * 1024 * 1024
 memberCountLimit = 128
 
--- Enforce the same byte budget before hashing the private review copy and
--- while reading an archive directly. At the limit, probe for EOF.
-readCompressedChunk :: Handle -> Int -> IO Bytes.ByteString
-readCompressedChunk handle remaining = do
-  chunk <- Bytes.hGetSome handle (min (32 * 1024) (remaining + 1))
+-- Transfer ownership before reading through the descriptor. Keeping the
+-- initial binary open preserves the handle opener's interruption semantics.
+withArchiveInput :: FilePath -> (Fd -> IO a) -> IO a
+withArchiveInput path use = bracket acquire closeFd $ \fd -> do
+  setFdOption fd CloseOnExec True
+  setFdOption fd NonBlockingRead True
+  use fd
+  where
+    acquire = do
+      input <- openBinaryFile path ReadMode
+      handleToFd input `onException` hClose input
+
+foreign import ccall interruptible "read"
+  readFd :: CInt -> Ptr Word8 -> CSize -> IO CSsize
+
+-- Read without prefetch. A short read is progress, while zero marks EOF.
+-- Wait interruptibly if a pipe or other nonblocking source is temporarily empty.
+readCompressedChunk :: Fd -> Int -> IO Bytes.ByteString
+readCompressedChunk fd@(Fd raw) remaining = do
+  let count = min (32 * 1024) (remaining + 1)
+  chunk <- ByteString.createAndTrim count $ \buffer ->
+    fromIntegral <$> throwErrnoIfMinus1RetryMayBlock "archive read"
+      (readFd raw buffer (fromIntegral count)) (threadWaitRead fd)
   require (Bytes.length chunk <= remaining) "Oversized compressed archive"
   pure chunk
 
 copyArchive :: FilePath -> FilePath -> IO ()
 copyArchive source destination =
-  withBinaryFile source ReadMode $ \input ->
+  withArchiveInput source $ \input ->
     withBinaryFile destination WriteMode $ \output ->
       let copy remaining = do
             chunk <- readCompressedChunk input remaining
@@ -115,7 +144,7 @@ copyArchive source destination =
       in copy compressedLimit
 
 readArchive :: FilePath -> IO Archive
-readArchive path = withBinaryFile path ReadMode $ \handle -> do
+readArchive path = withArchiveInput path $ \handle -> do
   let params = Zlib.defaultDecompressParams {Zlib.decompressAllMembers = True}
       invalid reason = fail ("Invalid gzip stream: " ++ path ++ ": " ++ reason)
       collect compressed expanded chunks stream = case stream of

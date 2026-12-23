@@ -22,7 +22,7 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 (`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
 
 The [Stack plan](stack.yaml) and its [lock](stack.yaml.lock) pin
-`sec-edgar-api-0.1.0.0` to [public revision `5fb540bb`](https://github.com/black-belt-badger/sec-edgar-api/tree/5fb540bb558b923f6df2f5a29f87457e69fd9c70).
+`sec-edgar-api-0.1.0.0` to [public revision `175c0dca`](https://github.com/black-belt-badger/sec-edgar-api/tree/175c0dcaff648eaeb360ad418c8468b15ef1ae82).
 Stack resolves it over anonymous HTTPS. A fresh checkout builds without
 a sibling checkout, a GitHub account or Git credentials. The first run
 needs network access to download the locked dependencies. Tests,
@@ -39,7 +39,7 @@ runghc ci/Verify.hs
 runghc scripts/Tutorials.hs
 ```
 
-The verifier builds with warnings as errors, runs the seeded Hspec suite
+The verifier requires Python 3.12 or newer and a Linux C compiler (`cc`). It builds with warnings as errors, runs the seeded Hspec suite
 in the checkout and in both source archives, builds Haddock, and runs an
 installed-package consumer and the offline tutorials from each archive.
 It prints the `.stack-work/verification` subdirectory retaining the
@@ -114,7 +114,9 @@ HASKELL
 ```
 
 The verifier checks a private copy against the recorded digest and a fresh
-Cabal reference. It uses the Stack snapshot's zlib package to validate gzip
+Cabal reference. Both direct validation and private copying read at most 33 MiB
+from the source plus one byte to distinguish an exact-limit archive from
+a larger input. It uses the Stack snapshot's zlib package to validate gzip
 framing and every member's trailer through end of input. It checks tar
 checksums, both tar end blocks and zero padding, and compares exact paths,
 types and regular file bytes. Each archive is limited to 33 MiB compressed,
@@ -128,7 +130,13 @@ checked bytes using the local umask. The installed-package consumer prints
 
 Pass `--self-test` in place of the three archive arguments to run the archive
 fixtures. The full verifier also runs these fixtures. They use GNU gzip
-to produce gzip inputs and GNU coreutils for the digest check. The API and client
+to produce gzip inputs and GNU coreutils for the digest check.
+The full verifier also runs `ci/check-archive-reads.py` against its compiled
+review command and Cabal archive. For both entry points, the test counts
+regular-file reads and checks the source descriptor offset at close.
+It checks exact-limit staging and refuses a 127-byte tail after reading
+at most one extra byte. It also exercises chunked input through a Linux
+FIFO and checks the unread tail after refusal. The API and client
 ship matching local copies of the archive parser, fixtures and review entry
 point so each package can be reviewed from its checkout or Cabal archive.
 Review changes to these files together and replay both package verifiers.
@@ -137,6 +145,78 @@ for the contract and evidence.
 
 The previous command path, `scripts/ReviewArchive.hs`, also forwards the
 same arguments when invoked through Stack with zlib available.
+
+## Package and check Hackage documentation
+
+Use Linux, Python 3.12 or newer, `cmark-gfm`, cabal-install 3.16.1.0,
+and GHC 9.10.3 with Haddock. Use the same candidate source tarballs
+for the documentation build and the packaging step. In a fresh scratch
+directory, unpack both Cabal source archives and set `packages:` in
+`cabal.project` to the two unpacked package directories. Build both packages
+together so Haddock can resolve the API interfaces from the paired source.
+
+```sh
+cabal haddock --offline -j2 --haddock-for-hackage all
+```
+
+With Cabal 3.16.1.0, the first pass generates the interfaces in Hackage
+layout. Within this disposable project's `dist-newstyle/build`, locate
+the API library's `doc/html` directory and the Client private library's
+`l/client-internal/doc/html` directory. In those two directories, respectively,
+create these relative symlinks so Cabal can find the generated interfaces
+on the second pass.
+
+```sh
+ln -s sec-edgar-api-0.1.0.0-docs "$api_html/sec-edgar-api"
+ln -s sec-edgar-client-0.1.0.0-docs/client-internal "$client_internal_html/sec-edgar-client"
+cabal haddock --offline -j2 --haddock-for-hackage --haddock-option=--pretty-html all
+```
+
+Both source archives ship identical packaging and checking commands.
+Set `tool` to the path to `ci/package-docs.py` in either checkout or source
+extract, `source_dir` to the directory containing the Cabal source tarballs,
+and `output` to a separate, existing output directory.
+
+```sh
+for package in sec-edgar-api sec-edgar-client; do
+  name="$package-0.1.0.0"
+  set --
+  if [ "$package" = sec-edgar-client ]; then
+    set -- --private-source "$client_internal_html/$name-docs/client-internal/src/SEC.Edgar.Client.Internal.html"
+  fi
+  python3 -B "$tool" pack "$source_dir/$name.tar.gz" \
+    "dist-newstyle/$name-docs.tar.gz" "$output/$name-docs.tar.gz" "$@"
+done
+
+for locale in C C.utf8; do
+  LC_ALL="$locale" PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 python3 -B "$tool" check \
+    "$output/sec-edgar-api-0.1.0.0-docs.tar.gz" \
+    "$output/sec-edgar-client-0.1.0.0-docs.tar.gz" --regression
+done
+```
+
+Use an installed UTF-8 locale for the second check. Packaging includes
+local files linked from Markdown, `.html` and `.htm` pages, CSS, and SVG.
+It follows relative and same-package Hackage documentation links, HTML
+`object` data, stylesheet imports, responsive image candidates, and SVG
+`href`, `xlink:href`, and CSS references, including `xml-stylesheet` links. It repairs generated links and
+discards an unreferenced generated `Paths` page. The offline check re-extracts the pair,
+scans exported files for machine paths, and checks local and paired links
+and anchors, including Source, Contents and search assets. Hackage generates
+the package Contents page. External dependency and support links are
+outside the offline check. The regression inserts an escaped machine path
+and separately removes a required source page to verify both refusals.
+It also checks literal and percent-encoded UTF-8 links with the target
+present and verifies the broken-link diagnostic after removing the target.
+It follows a Markdown link through a `.htm` page to its linked page, a
+stylesheet and imported assets. It verifies responsive candidates from
+`img`, `source` and CSS `image-set()`, and rejects missing candidates,
+missing linked pages, missing stylesheet assets and removed HTML anchors.
+Both packages are checked for missing `object` data, missing nested SVG
+assets, inline SVG XLink targets, missing SVG element IDs, and missing
+targets of same-package Hackage documentation links.
+Repeat packaging with the same generated inputs in a second output
+directory and compare the tarballs byte for byte before recording hashes.
 
 ## Track candidate and publication
 

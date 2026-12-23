@@ -30,6 +30,10 @@ extra-doc-files:
 extra-source-files:
   - scripts/*.hs
   - ci/*.hs
+  - ci/package-docs.py
+  - ci/doc_links.py
+  - ci/check-archive-reads.py
+  - ci/archive-io-count.c
   - AGENTS.md
   - CLAUDE.md
   - GEMINI.md
