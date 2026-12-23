@@ -1,11 +1,76 @@
-"""Render Markdown consistently for docs packaging and link review."""
+"""Read local link references in Markdown, HTML and CSS."""
 
 from html.parser import HTMLParser
 import os
 import re
 import subprocess
 import unicodedata
+from typing import NamedTuple
 from urllib.parse import unquote_to_bytes
+
+
+# The scanner only needs CSS strings, names and URL arguments. Consume
+# comments and unrelated quoted strings as tokens so references inside them
+# cannot be mistaken for imports or function calls.
+CSS_ESCAPE = r"\\(?>[0-9a-fA-F]{1,6}[ \t\n]?|[^\n0-9a-fA-F])"
+CSS_STRING = rf"""(?:"(?:{CSS_ESCAPE}|\\\n|[^"\\\n])*"|'(?:{CSS_ESCAPE}|\\\n|[^'\\\n])*')"""
+CSS_NAME = rf"(?:[-_a-zA-Z0-9\u0080-\U0010ffff]|{CSS_ESCAPE})+"
+CSS_GAP = r"(?>[ \t\n]+|/\*.*?(?:\*/|\Z))"
+CSS_TOKEN = re.compile(
+    rf"(?P<gap>{CSS_GAP})|(?P<string>{CSS_STRING})|(?P<name>@?{CSS_NAME})|.",
+    re.DOTALL,
+)
+CSS_URL = re.compile(
+    rf"""[ \t\n]*(?:(?P<quoted>{CSS_STRING})(?:{CSS_GAP})*|"""
+    rf"""(?P<bare>(?:{CSS_ESCAPE}|[^ \t"'()\\\x00-\x1f\x7f])*))[ \t\n]*\)""",
+    re.DOTALL,
+)
+CSS_UNESCAPE = re.compile(r"\\(?:([0-9a-fA-F]{1,6})[ \t\n]?|(.))", re.DOTALL)
+
+
+class Links(NamedTuple):
+    urls: set[str]
+    ids: set[str]
+
+
+def unescape_css(value):
+    def replace(match):
+        digits, character = match.groups()
+        if digits is None:
+            return "" if character == "\n" else character
+        codepoint = int(digits, 16)
+        if not 0 < codepoint <= 0x10FFFF or 0xD800 <= codepoint <= 0xDFFF:
+            return "\uFFFD"
+        return chr(codepoint)
+
+    return CSS_UNESCAPE.sub(replace, value)
+
+
+def stylesheet_urls(text):
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\f", "\n")
+    urls = set()
+    importing = False
+    offset = 0
+    while offset < len(text):
+        token = CSS_TOKEN.match(text, offset)
+        offset = token.end()
+        if token.lastgroup == "gap":
+            continue
+        if token.lastgroup == "name":
+            name = unescape_css(token[0]).lower()
+            importing = name == "@import"
+            if name == "url" and text[offset:offset + 1] == "(":
+                argument = CSS_URL.match(text, offset + 1)
+                if argument is not None:
+                    quoted, bare = argument.groups()
+                    urls.add(unescape_css(quoted[1:-1] if quoted is not None else bare))
+                    offset = argument.end()
+        else:
+            if importing and token.lastgroup == "string":
+                urls.add(unescape_css(token[0][1:-1]))
+            importing = False
+    return urls
+
 
 class Document(HTMLParser):
     def __init__(self, html, *, markdown=False):
@@ -14,6 +79,7 @@ class Document(HTMLParser):
         self.ids = set()
         self.heading = None
         self.markdown = markdown
+        self.in_style = False
         self.feed(html)
 
     def handle_starttag(self, tag, attributes):
@@ -21,6 +87,10 @@ class Document(HTMLParser):
         for key in ("href", "src"):
             if key in attributes:
                 self.urls.add(attributes[key])
+        if attributes.get("style"):
+            self.urls.update(stylesheet_urls(attributes["style"]))
+        if tag == "style":
+            self.in_style = True
         if attributes.get("id"):
             self.ids.add(attributes["id"])
         if tag == "a" and attributes.get("name"):
@@ -29,10 +99,14 @@ class Document(HTMLParser):
             self.heading = []
 
     def handle_data(self, data):
+        if self.in_style:
+            self.urls.update(stylesheet_urls(data))
         if self.heading is not None:
             self.heading.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "style":
+            self.in_style = False
         if re.fullmatch(r"h[1-6]", tag) and self.heading is not None:
             heading = "".join(self.heading).lower()
             slug = "".join(c for c in heading if c in " -_" or unicodedata.category(c)[0] in "LN").replace(" ", "-")
@@ -46,13 +120,17 @@ class Document(HTMLParser):
 
 
 def parse(path):
+    if path.suffix == ".css":
+        return Links(stylesheet_urls(path.read_text(encoding="utf-8")), set())
     if path.suffix == ".md":
         rendered = subprocess.check_output(
             ["cmark-gfm", "--unsafe", "-e", "table", "-e", "autolink", "-e", "strikethrough",
              "-e", "tagfilter", "-e", "tasklist", str(path)], encoding="utf-8"
         )
-        return Document(rendered, markdown=True)
-    return Document(path.read_text(encoding="utf-8"))
+        document = Document(rendered, markdown=True)
+    else:
+        document = Document(path.read_text(encoding="utf-8"))
+    return Links(document.urls, document.ids)
 
 
 

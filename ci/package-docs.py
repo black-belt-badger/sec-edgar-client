@@ -26,6 +26,7 @@ METHOD_GROUPS = {
 }
 # Also look through entity-escaped HTML and percent-encoded URLs.
 MACHINE_PATH = re.compile(r"/(?:home|Users|root|tmp|var/tmp)/", re.I)
+LINK_SUFFIXES = {".md", ".html", ".css"}
 
 
 def require(ok, message):
@@ -51,8 +52,12 @@ def unpack(archive, work, name):
     return root
 
 
+def documents_in(docs):
+    return sorted(path for path in docs.rglob("*") if path.suffix in LINK_SUFFIXES and path.is_file())
+
+
 def include_manual_targets(docs, source):
-    pending = sorted(docs.rglob("*.md"))
+    pending = documents_in(docs)
     visited = set()
     while pending:
         page = pending.pop()
@@ -70,7 +75,7 @@ def include_manual_targets(docs, source):
                 require(original.is_file(), f"{page.relative_to(docs)} links to missing source file {relative}")
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(original, target)
-            if target.suffix in {".md", ".html"}:
+            if target.suffix in LINK_SUFFIXES:
                 pending.append(target)
 
 
@@ -103,9 +108,10 @@ def drop_generated_paths(docs, package):
     generated = docs / "src" / f"Paths_{package.replace('-', '_')}.html"
     if generated.is_file():
         for page in sorted(docs.rglob("*")):
-            if page == generated or page.suffix not in {".html", ".md", ".json"}:
+            if page == generated or page.suffix not in LINK_SUFFIXES | {".json"}:
                 continue
-            text = page.read_text(encoding="utf-8")
+            text = (" ".join(parse(page).urls) if page.suffix == ".css"
+                    else page.read_text(encoding="utf-8"))
             require(generated.name not in unquote(unescape(text)),
                     f"{page.relative_to(docs)} still references {generated.name}")
         generated.unlink()
@@ -208,7 +214,7 @@ def check_docs(bundles):
                 require(unquote(url.fragment) in document(target).ids,
                         f"{page.relative_to(docs)}: missing anchor {link}")
 
-        pages = sorted([*docs.rglob("*.html"), *docs.rglob("*.md")])
+        pages = documents_in(docs)
         for page in pages:
             for link in sorted(document(page).urls):
                 check_link(page, link)
@@ -218,7 +224,7 @@ def check_docs(bundles):
         require(entries, f"{name}: empty search index")
         for row in entries:
             check_link(index, row["link"])
-        print(f"{name}: checked {len(pages)} pages and {len(entries)} search entries")
+        print(f"{name}: checked {len(pages)} documents and {len(entries)} search entries")
 
 
 def check_archives(args):
@@ -253,7 +259,15 @@ def check_manual_links(bundles, stage):
     local_name = os.fsdecode(filename.encode("utf-8"))
     encoded = quote(filename)
     archive = stage / "manual-links-regression.tar.gz"
-    stylesheet = b"p { color: black; }"
+    stylesheet = b'@import /* retained */ "nested/theme.css" screen;'
+    theme = (
+        b'@import url("../supplement.css");'
+        b'/* url(ignored-comment.svg) */'
+        b'p { content: "url(ignored-string.svg)";'
+        b'background: url(../manual\\ badge.svg);'
+        b'cursor: url("https://example.invalid/cursor"), auto }'
+    )
+    badge = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
     target_html = "<p>Linked page</p>"
     anchor = 'id="review-sample-heading"'
     supplement = (
@@ -278,21 +292,32 @@ def check_manual_links(bundles, stage):
         )
         (origin / "supplement.html").write_text(supplement, encoding="utf-8")
         (origin / "supplement.css").write_bytes(stylesheet)
+        (origin / "nested").mkdir()
+        (origin / "nested/theme.css").write_bytes(theme)
+        (origin / "manual badge.svg").write_bytes(badge)
         include_manual_targets(docs, source)
         write_bundle(docs, archive)
 
     checked = dict(bundles)
     checked[name] = unpack(archive, stage / "round-trip", docs.name)
     packaged = checked[name] / fixture.name
-    require((packaged / "supplement.css").is_file(), "Missing transitively linked stylesheet")
-    require((packaged / "supplement.css").read_bytes() == stylesheet, "Incorrect transitively linked stylesheet")
+    for relative, expected in (("supplement.css", stylesheet), ("nested/theme.css", theme),
+                               ("manual badge.svg", badge)):
+        asset = packaged / relative
+        require(asset.is_file() and asset.read_bytes() == expected,
+                f"Missing or incorrect transitively linked asset {relative}")
     check_docs(checked)
+    asset = packaged / "manual badge.svg"
+    asset.unlink()
+    expect_refusal(checked, "nested/theme.css: broken required link ../manual badge.svg")
+    asset.write_bytes(badge)
     target = packaged / local_name
     target.unlink()
     expect_refusal(checked, f"{page.relative_to(docs)}: broken required link {encoded}")
     target.write_text(target_html, encoding="utf-8")
     (packaged / "supplement.html").write_text(supplement.replace(f" {anchor}", ""), encoding="utf-8")
     expect_refusal(checked, "missing anchor supplement.html#review-sample-heading")
+    print("Transitive stylesheet import retained and missing CSS asset refused")
     print("Transitive HTML stylesheet retained and missing HTML anchor refused")
     print("UTF-8 link accepted with its target and refused without it")
 
