@@ -57,7 +57,23 @@ def documents_in(docs):
     return sorted(path for path in docs.rglob("*") if path.suffix.lower() in LINK_SUFFIXES and path.is_file())
 
 
+def bundle_target(bundles, docs, page, url, *, defer_other_packages=False):
+    if url.path.startswith("/package/sec-edgar-"):
+        name, delimiter, path = url.path.removeprefix("/package/").partition("/docs/")
+        root = bundles.get(name)
+        if root is None and defer_other_packages:
+            return None  # The paired check has the other package's bundle.
+        require(root is not None, f"{page.name}: unknown EDGAR package in {url.geturl()}")
+        if delimiter:
+            return local_target(root, root / "index.html", url._replace(path=path))
+        return None  # Hackage generates the package Contents page.
+    if url.scheme or url.netloc or url.path.startswith("/"):
+        return None
+    return local_target(docs, page, url)
+
+
 def include_manual_targets(docs, source):
+    bundles = {docs.name.removesuffix("-docs"): docs}
     pending = documents_in(docs)
     visited = set()
     while pending:
@@ -66,10 +82,9 @@ def include_manual_targets(docs, source):
             continue
         visited.add(page)
         for link in sorted(parse(page).urls):
-            url = urlsplit(link)
-            if url.scheme or url.netloc or url.path.startswith("/"):
+            target = bundle_target(bundles, docs, page, urlsplit(link), defer_other_packages=True)
+            if target is None:
                 continue
-            target = local_target(docs, page, url)
             if not target.is_file():
                 relative = target.relative_to(docs)
                 original = source / relative
@@ -200,17 +215,9 @@ def check_docs(bundles):
 
         def check_link(page, link):
             url = urlsplit(link)
-            if url.path.startswith("/package/sec-edgar-"):
-                target_name, delimiter, path = url.path.removeprefix("/package/").partition("/docs/")
-                require(target_name in bundles, f"{page.name}: unknown EDGAR package in {link}")
-                if not delimiter:
-                    return  # Hackage generates the package Contents page.
-                root = bundles[target_name]
-                target = local_target(root, root / "index.html", urlsplit(path))
-            elif url.scheme or url.netloc or url.path.startswith("/"):
-                return  # Offline review covers only the exported bundles.
-            else:
-                target = local_target(docs, page, url)
+            target = bundle_target(bundles, docs, page, url)
+            if target is None:
+                return
             require(target.is_file(), f"{page.relative_to(docs)}: broken required link {link}")
             if url.fragment and target.suffix.lower() in PAGE_SUFFIXES:
                 require(unquote(url.fragment) in document(target).ids,
@@ -242,7 +249,8 @@ def check_archives(args):
         }
         check_docs(bundles)
         if args.regression:
-            check_manual_links(bundles, stage)
+            for name in bundles:
+                check_manual_links(bundles, stage, name)
             docs = next(iter(bundles.values()))
             added = docs / "src/Paths_sec_edgar_api.html"
             # Encode the slash so the test also exercises decoding in the scanner.
@@ -255,8 +263,8 @@ def check_archives(args):
             print("Machine-path and missing-Source regressions refused as expected")
 
 
-def check_manual_links(bundles, stage):
-    name, docs = next(iter(bundles.items()))
+def check_manual_links(bundles, stage, name):
+    docs = bundles[name]
     filename = "missing-łódź.html"
     local_name = os.fsdecode(filename.encode("utf-8"))
     encoded = quote(filename)
@@ -284,16 +292,18 @@ def check_manual_links(bundles, stage):
     css_images = ("diagram-lo.svg", "diagram-hi.svg", "diagram-border.svg")
     target_html = "<p>Linked page</p>"
     anchor = 'id="review-sample-heading"'
-    supplement = (
-        '<link rel="stylesheet" href="supplement.css">'
-        f'<h2 {anchor}>Review sample heading</h2>'
-        '<a href="manual.md#review-markdown-heading">Manual</a>'
-        '<a href="diagram-detail.html">Diagram detail</a>'
-        '<a name="legacy-anchor"></a>' + responsive
-    )
     source = stage / "manual-source"
     with TemporaryDirectory(prefix="manual-links-", dir=docs) as work:
         fixture = Path(work)
+        absolute = f"/package/{name}/docs/{fixture.name}/diagram-detail.html"
+        supplement = (
+            '<link rel="stylesheet" href="supplement.css">'
+            f'<h2 {anchor}>Review sample heading</h2>'
+            '<a href="manual.md#review-markdown-heading">Manual</a>'
+            f'<a href="{absolute}#diagram">Diagram detail</a>'
+            '<object data="embedded.svg" type="image/svg+xml"></object>'
+            '<a name="legacy-anchor"></a>' + responsive
+        )
         origin = source / fixture.name
         origin.mkdir(parents=True)
         page = fixture / "index.html"
@@ -306,12 +316,13 @@ def check_manual_links(bundles, stage):
             encoding="utf-8",
         )
         (origin / "supplement.htm").write_text(supplement, encoding="utf-8")
-        (origin / "diagram-detail.html").write_text(target_html, encoding="utf-8")
+        detail_html = '<p id="diagram">Diagram detail</p>'
+        (origin / "diagram-detail.html").write_text(detail_html, encoding="utf-8")
         (origin / "supplement.css").write_bytes(stylesheet)
         (origin / "nested").mkdir()
         (origin / "nested/theme.css").write_bytes(theme)
         (origin / "manual badge.svg").write_bytes(badge)
-        for image in images + css_images:
+        for image in images + css_images + ("embedded.svg",):
             (origin / image).write_bytes(badge)
         include_manual_targets(docs, source)
         write_bundle(docs, archive)
@@ -336,11 +347,18 @@ def check_manual_links(bundles, stage):
         expect_refusal(checked, link)
         asset.write_bytes(badge)
     detail = packaged / "diagram-detail.html"
-    require(detail.is_file() and detail.read_text(encoding="utf-8") == target_html,
+    require(detail.is_file() and detail.read_text(encoding="utf-8") == detail_html,
             "Missing or incorrect .htm-linked diagram detail")
     detail.unlink()
-    expect_refusal(checked, "supplement.htm: broken required link diagram-detail.html")
-    detail.write_text(target_html, encoding="utf-8")
+    expect_refusal(checked, f"supplement.htm: broken required link {absolute}#diagram")
+    detail.write_text("<p>Diagram detail</p>", encoding="utf-8")
+    expect_refusal(checked, f"supplement.htm: missing anchor {absolute}#diagram")
+    detail.write_text(detail_html, encoding="utf-8")
+    embedded = packaged / "embedded.svg"
+    require(embedded.is_file() and embedded.read_bytes() == badge, "Missing or incorrect embedded SVG")
+    embedded.unlink()
+    expect_refusal(checked, "supplement.htm: broken required link embedded.svg")
+    embedded.write_bytes(badge)
     asset = packaged / "manual badge.svg"
     asset.unlink()
     expect_refusal(checked, "nested/theme.css: broken required link ../manual badge.svg")
@@ -353,6 +371,7 @@ def check_manual_links(bundles, stage):
     expect_refusal(checked, "missing anchor supplement.htm#review-sample-heading")
     print("Responsive image candidates retained and missing candidates refused")
     print("CSS image-set candidates and .htm transitive targets retained and their removal refused")
+    print("Object data and same-package Hackage links retained and missing targets refused")
     print("Transitive stylesheet import retained and missing CSS asset refused")
     print("Transitive HTML stylesheet retained and missing HTML anchor refused")
     print("UTF-8 link accepted with its target and refused without it")

@@ -157,6 +157,8 @@ class Document(HTMLParser):
         for key in ("href", "src"):
             if key in attributes:
                 self.urls.add(attributes[key])
+        if tag == "object" and attributes.get("data"):
+            self.urls.add(attributes["data"])
         if tag in {"img", "source"} and attributes.get("srcset"):
             self.urls.update(srcset_urls(attributes["srcset"]))
         if attributes.get("style"):
