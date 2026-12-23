@@ -151,13 +151,18 @@ class Document(HTMLParser):
         self.heading = None
         self.markdown = markdown
         self.in_style = False
+        self.svg_depth = 0
         self.feed(html)
 
     def handle_starttag(self, tag, attributes):
         attributes = dict(attributes)
+        if tag == "svg":
+            self.svg_depth += 1
         for key in ("href", "src"):
             if key in attributes:
                 self.urls.add(attributes[key])
+        if self.svg_depth and "href" not in attributes and attributes.get("xlink:href"):
+            self.urls.add(attributes["xlink:href"])
         if tag == "object" and attributes.get("data"):
             self.urls.add(attributes["data"])
         if tag in {"img", "source"} and attributes.get("srcset"):
@@ -182,6 +187,8 @@ class Document(HTMLParser):
     def handle_endtag(self, tag):
         if tag == "style":
             self.in_style = False
+        if tag == "svg" and self.svg_depth:
+            self.svg_depth -= 1
         if re.fullmatch(r"h[1-6]", tag) and self.heading is not None:
             heading = "".join(self.heading).lower()
             slug = "".join(c for c in heading if c in " -_" or unicodedata.category(c)[0] in "LN").replace(" ", "-")
@@ -202,22 +209,48 @@ SVG_STYLES = {
 }
 
 
+class SVGTreeBuilder(ElementTree.TreeBuilder):
+    def __init__(self):
+        super().__init__()
+        self.stylesheets = set()
+        self.has_root = False
+
+    def start(self, tag, attrs):
+        self.has_root = True
+        return super().start(tag, attrs)
+
+    def pi(self, target, data):
+        if target != "xml-stylesheet" or self.has_root:
+            return
+        # XML pseudo-attributes use quoted values and XML character references.
+        try:
+            attributes = ElementTree.fromstring(f"<stylesheet {data}/>").attrib
+        except ElementTree.ParseError:
+            return
+        if href := attributes.get("href"):
+            self.stylesheets.add(href)
+
+
 def svg_links(path):
+    builder = SVGTreeBuilder()
     try:
-        root = ElementTree.parse(path).getroot()
+        root = ElementTree.parse(path, parser=ElementTree.XMLParser(target=builder)).getroot()
     except ElementTree.ParseError as error:
         raise ValueError(f"{path.name}: malformed SVG: {error}") from error
 
-    urls = set()
+    urls = builder.stylesheets
+    ids = set()
     for element in root.iter():
         href = element.get("href", element.get(XLINK_HREF))
         if href:
             urls.add(href)
+        if element_id := element.get("id"):
+            ids.add(element_id)
         if element.tag in {"style", f"{{{SVG_NS}}}style"}:
             urls.update(stylesheet_urls("".join(element.itertext())))
         for attribute in SVG_STYLES & element.attrib.keys():
             urls.update(stylesheet_urls(element.attrib[attribute]))
-    return Links(urls, set())
+    return Links(urls, ids)
 
 
 def parse(path):

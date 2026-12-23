@@ -26,8 +26,8 @@ METHOD_GROUPS = {
 }
 # Also look through entity-escaped HTML and percent-encoded URLs.
 MACHINE_PATH = re.compile(r"/(?:home|Users|root|tmp|var/tmp)/", re.I)
-PAGE_SUFFIXES = {".md", ".html", ".htm"}
-LINK_SUFFIXES = PAGE_SUFFIXES | {".css", ".svg"}
+PAGE_SUFFIXES = {".md", ".html", ".htm", ".svg"}
+LINK_SUFFIXES = PAGE_SUFFIXES | {".css"}
 
 
 def require(ok, message):
@@ -219,8 +219,12 @@ def check_docs(bundles):
             if target is None:
                 return
             require(target.is_file(), f"{page.relative_to(docs)}: broken required link {link}")
-            if url.fragment and target.suffix.lower() in PAGE_SUFFIXES:
-                require(unquote(url.fragment) in document(target).ids,
+            suffix = target.suffix.lower()
+            if url.fragment and suffix in PAGE_SUFFIXES:
+                fragment = unquote(url.fragment)
+                # SVG view specifications are fragments without an element ID.
+                svg_view = suffix == ".svg" and fragment.startswith("svgView(") and fragment.endswith(")")
+                require(svg_view or fragment in document(target).ids,
                         f"{page.relative_to(docs)}: missing anchor {link}")
 
         pages = documents_in(docs)
@@ -283,15 +287,20 @@ def check_manual_links(bundles, stage, name):
     )
     badge = b'<svg xmlns="http://www.w3.org/2000/svg"/>'
     drawing = (
+        b'<?xml-stylesheet type="text/css" href="nested/figure&#45;review.css"?>'
         b'<svg xmlns="http://www.w3.org/2000/svg" xmlns:link="http://www.w3.org/1999/xlink">'
         b'<image href="nested/inner.svg"/><image link:href="legacy.svg"/>'
+        b'<use href="symbols.svg#mark"/>'
         b'<style><![CDATA[.sample { filter: url(effects.svg#blend) }]]></style>'
         b'<rect class="sample" fill="url(#paint)"/>'
         b'<defs><linearGradient id="paint"/></defs></svg>'
     )
+    symbol = b'<svg xmlns="http://www.w3.org/2000/svg"><symbol id="mark"/></svg>'
     svg_targets = {
         "nested/inner.svg": badge,
         "legacy.svg": badge,
+        "nested/figure-review.css": b'.sample { opacity: 0.8 }',
+        "symbols.svg#mark": symbol,
         "effects.svg#blend": b'<svg xmlns="http://www.w3.org/2000/svg"><filter id="blend"/></svg>',
     }
     responsive = (
@@ -314,6 +323,8 @@ def check_manual_links(bundles, stage, name):
             '<a href="manual.md#review-markdown-heading">Manual</a>'
             f'<a href="{absolute}#diagram">Diagram detail</a>'
             '<object data="embedded.svg" type="image/svg+xml"></object>'
+            '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="inline.svg#mark"/></svg>'
+            '<a href="embedded.svg#svgView(viewBox(0,0,10,10))">Detail view</a>'
             '<a name="legacy-anchor"></a>' + responsive
         )
         origin = source / fixture.name
@@ -335,6 +346,7 @@ def check_manual_links(bundles, stage, name):
         (origin / "nested/theme.css").write_bytes(theme)
         (origin / "manual badge.svg").write_bytes(badge)
         (origin / "embedded.svg").write_bytes(drawing)
+        (origin / "inline.svg").write_bytes(symbol)
         for image in images + css_images:
             (origin / image).write_bytes(badge)
         for reference, contents in svg_targets.items():
@@ -380,6 +392,14 @@ def check_manual_links(bundles, stage, name):
         asset.unlink()
         expect_refusal(checked, f"embedded.svg: broken required link {reference}")
         asset.write_bytes(contents)
+    for page_name, svg_name in (("embedded.svg", "symbols.svg"), ("supplement.htm", "inline.svg")):
+        asset = packaged / svg_name
+        require(asset.is_file() and asset.read_bytes() == symbol, f"Missing or incorrect SVG symbol {svg_name}")
+        asset.unlink()
+        expect_refusal(checked, f"{page_name}: broken required link {svg_name}#mark")
+        asset.write_bytes(symbol.replace(b'id="mark"', b'id="other"'))
+        expect_refusal(checked, f"{page_name}: missing anchor {svg_name}#mark")
+        asset.write_bytes(symbol)
     asset = packaged / "manual badge.svg"
     asset.unlink()
     expect_refusal(checked, "nested/theme.css: broken required link ../manual badge.svg")
@@ -394,6 +414,7 @@ def check_manual_links(bundles, stage, name):
     print("CSS image-set candidates and .htm transitive targets retained and their removal refused")
     print("Object data and same-package Hackage links retained and missing targets refused")
     print("Nested SVG references retained and missing assets refused")
+    print("SVG stylesheet and inline XLink targets retained and missing SVG IDs refused")
     print("Transitive stylesheet import retained and missing CSS asset refused")
     print("Transitive HTML stylesheet retained and missing HTML anchor refused")
     print("UTF-8 link accepted with its target and refused without it")
