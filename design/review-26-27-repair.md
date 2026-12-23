@@ -1,5 +1,8 @@
 # EDGAR #27 archive verification repair
 
+The [documentation locale repair receipt](review-26-27-locale.md) records
+the current local candidate identities and UTF-8 link verification.
+
 The [previous paired receipt](review-26-27.md) records the first local review
 revisions and keeps their artifact identities. This receipt is for the
 replacement candidates after acceptance review. Both records are outside
