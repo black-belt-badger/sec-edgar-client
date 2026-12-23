@@ -167,7 +167,9 @@ class Document(HTMLParser):
             self.urls.add(attributes["data"])
         if tag in {"img", "source"} and attributes.get("srcset"):
             self.urls.update(srcset_urls(attributes["srcset"]))
-        if attributes.get("style"):
+        if self.svg_depth:
+            self.urls.update(svg_attribute_urls(attributes))
+        elif attributes.get("style"):
             self.urls.update(stylesheet_urls(attributes["style"]))
         if tag == "style":
             self.in_style = True
@@ -209,6 +211,12 @@ SVG_STYLES = {
 }
 
 
+def svg_attribute_urls(attributes):
+    for key in SVG_STYLES & attributes.keys():
+        if attributes[key]:
+            yield from stylesheet_urls(attributes[key])
+
+
 class SVGTreeBuilder(ElementTree.TreeBuilder):
     def __init__(self):
         super().__init__()
@@ -248,8 +256,7 @@ def svg_links(path):
             ids.add(element_id)
         if element.tag in {"style", f"{{{SVG_NS}}}style"}:
             urls.update(stylesheet_urls("".join(element.itertext())))
-        for attribute in SVG_STYLES & element.attrib.keys():
-            urls.update(stylesheet_urls(element.attrib[attribute]))
+        urls.update(svg_attribute_urls(element.attrib))
     return Links(urls, ids)
 
 

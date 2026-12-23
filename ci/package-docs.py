@@ -322,7 +322,8 @@ def check_manual_links(bundles, stage, name):
             '<a href="manual.md#review-markdown-heading">Manual</a>'
             f'<a href="{absolute}#diagram">Diagram detail</a>'
             '<object data="embedded.svg" type="image/svg+xml"></object>'
-            '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="inline.svg#mark"/></svg>'
+            '<svg xmlns:xlink="http://www.w3.org/1999/xlink"><use xlink:href="inline.svg#mark"/>'
+            '<rect filter="url(inline-filter.svg#mark)" fill="url(#inline-paint)"/><g id="inline-paint"/></svg>'
             '<a href="embedded.svg#svgView(viewBox(0,0,10,10))">Detail view</a>'
             '<a href="embedded.svg#xywh=0,0,10,10&amp;t=1">Timed detail</a>'
             '<a href="embedded.svg#paint&amp;t=1">Timed element</a>'
@@ -348,6 +349,7 @@ def check_manual_links(bundles, stage, name):
         (origin / "manual badge.svg").write_bytes(badge)
         (origin / "embedded.svg").write_bytes(drawing)
         (origin / "inline.svg").write_bytes(symbol)
+        (origin / "inline-filter.svg").write_bytes(symbol)
         for image in images + css_images:
             (origin / image).write_bytes(badge)
         for reference, contents in svg_targets.items():
@@ -393,7 +395,8 @@ def check_manual_links(bundles, stage, name):
         asset.unlink()
         expect_refusal(checked, f"embedded.svg: broken required link {reference}")
         asset.write_bytes(contents)
-    for page_name, svg_name in (("embedded.svg", "symbols.svg"), ("supplement.htm", "inline.svg")):
+    for page_name, svg_name in (("embedded.svg", "symbols.svg"), ("supplement.htm", "inline.svg"),
+                                ("supplement.htm", "inline-filter.svg")):
         asset = packaged / svg_name
         require(asset.is_file() and asset.read_bytes() == symbol, f"Missing or incorrect SVG symbol {svg_name}")
         asset.unlink()
