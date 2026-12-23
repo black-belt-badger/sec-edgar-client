@@ -1,5 +1,8 @@
 # EDGAR #26 documentation stylesheet repair
 
+The [responsive image repair receipt](review-26-27-srcset.md) records
+the current local candidate identities and responsive-image checks.
+
 The [documentation link repair receipt](review-26-27-closure.md) records the preceding
 candidate. This stylesheet repair adds new source and documentation identities.
 
