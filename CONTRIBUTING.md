@@ -202,8 +202,8 @@ It follows relative and same-package Hackage documentation links, HTML
 `href`, `xlink:href`, and CSS references, including `xml-stylesheet` links. It repairs generated links and
 discards an unreferenced generated `Paths` page. The offline check re-extracts the pair,
 scans exported files for machine paths, and checks local and paired links
-and anchors, including Source, Contents and search assets. Hackage generates
-the package Contents page. External dependency and support links are
+and anchors, including Source, Contents and search assets. The bundle supplies its own
+the module Contents page. External dependency and support links are
 outside the offline check. The regression inserts an escaped machine path
 and separately removes a required source page to verify both refusals.
 It also checks literal and percent-encoded UTF-8 links with the target
