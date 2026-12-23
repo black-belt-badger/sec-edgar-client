@@ -66,7 +66,7 @@ def bundle_target(bundles, docs, page, url, *, defer_other_packages=False):
         require(root is not None, f"{page.name}: unknown EDGAR package in {url.geturl()}")
         if delimiter:
             return local_target(root, root / "index.html", url._replace(path=path))
-        return None  # Hackage generates the package Contents page.
+        return None  # A package overview is outside the documentation bundle.
     if url.scheme or url.netloc or url.path.startswith("/"):
         return None
     return local_target(docs, page, url)
@@ -96,6 +96,24 @@ def include_manual_targets(docs, source):
 
 
 def repair_links(docs, package, private_source, base):
+    # Hackage's permanent package route is unavailable to first-release candidates.
+    modules = MODULES[package][:-1]
+    module_list = "\n".join(
+        f'<li><a href="{module.replace(".", "-")}.html">{module}</a></li>'
+        for module in modules
+    )
+    title = f"{docs.name.removesuffix('-docs')} module contents"
+    (docs / "index.html").write_text(
+        f'<!doctype html><html lang="en"><meta charset="utf-8"><title>{title}</title>'
+        f'<h1>{title}</h1><ul>{module_list}</ul><p><a href="doc-index.html">Symbol index</a></p>'
+        "</html>\n", encoding="utf-8")
+    old_href = f'href="/package/{docs.name.removesuffix("-docs")}"'
+    for page in [docs / "doc-index.html", *(docs / (m.replace(".", "-") + ".html") for m in modules)]:
+        markup = page.read_text(encoding="utf-8")
+        markup, count = re.subn(re.escape(old_href) + r"(?=\s*>\s*Contents\s*</a)", 'href="index.html"', markup)
+        require(count == 1, f"{page.name}: expected one Haddock Contents link")
+        page.write_text(markup, encoding="utf-8")
+
     if package == "sec-edgar-client":
         internal = "SEC.Edgar.Client.Internal.html"
         shutil.copyfile(private_source, docs / "src" / internal)
@@ -160,6 +178,7 @@ def package_docs(args):
         stage = Path(work).resolve()
         source = unpack(args.source, stage, source_name)
         docs = unpack(args.generated, stage, source_name + "-docs")
+        shutil.copyfile(source / "LICENSE", docs / "LICENSE")
         repair_links(docs, package, args.private_source, f"/package/base-{args.base_version}/docs")
         include_manual_targets(docs, source)
         drop_generated_paths(docs, package)
@@ -190,15 +209,18 @@ def check_docs(bundles):
     for package, modules in MODULES.items():
         name, docs = next((key, root) for key, root in bundles.items() if key.startswith(package + "-"))
         require(not list((docs / "src").glob("Paths_*.html")), f"{name}: unexpected generated Paths page")
-        assets = ("README.md", "manual/README.md", "doc-index.html", "doc-index.json",
+        assets = ("LICENSE", "README.md", "manual/README.md", "doc-index.html", "doc-index.json",
                   "haddock-bundle.min.js", "quick-jump.min.js", "quick-jump.css",
                   "linuwial.css", "src/highlight.js", "src/style.css")
         for asset in assets:
             require((docs / asset).stat().st_size > 0, f"{name}: empty {asset}")
+        contents = document(docs / "index.html").urls
+        require("index.html" in document(docs / "doc-index.html").urls, "Symbol index lacks Contents")
         for module in modules[:-1]:
             page = docs / (module.replace(".", "-") + ".html")
             links = document(page).urls
-            for link in (f"src/{module}.html", f"/package/{name}"):
+            require(page.name in contents, f"Contents lacks {module}")
+            for link in (f"src/{module}.html", "index.html"):
                 require(link in links, f"{page.name}: missing required link {link}")
         if package == "sec-edgar-client":
             api = next(key for key in bundles if key.startswith("sec-edgar-api-"))
