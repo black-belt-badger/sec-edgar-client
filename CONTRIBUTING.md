@@ -39,7 +39,7 @@ runghc ci/Verify.hs
 runghc scripts/Tutorials.hs
 ```
 
-The verifier builds with warnings as errors, runs the seeded Hspec suite
+The verifier requires Python 3.12 or newer and builds with warnings as errors, runs the seeded Hspec suite
 in the checkout and in both source archives, builds Haddock, and runs an
 installed-package consumer and the offline tutorials from each archive.
 It prints the `.stack-work/verification` subdirectory retaining the
@@ -114,7 +114,9 @@ HASKELL
 ```
 
 The verifier checks a private copy against the recorded digest and a fresh
-Cabal reference. It uses the Stack snapshot's zlib package to validate gzip
+Cabal reference. Both direct validation and private copying read at most 33 MiB
+from the source plus one byte to distinguish an exact-limit archive from
+a larger input. It uses the Stack snapshot's zlib package to validate gzip
 framing and every member's trailer through end of input. It checks tar
 checksums, both tar end blocks and zero padding, and compares exact paths,
 types and regular file bytes. Each archive is limited to 33 MiB compressed,
@@ -128,7 +130,11 @@ checked bytes using the local umask. The installed-package consumer prints
 
 Pass `--self-test` in place of the three archive arguments to run the archive
 fixtures. The full verifier also runs these fixtures. They use GNU gzip
-to produce gzip inputs and GNU coreutils for the digest check. The API and client
+to produce gzip inputs and GNU coreutils for the digest check.
+The full verifier also runs `ci/check-archive-reads.py` against its compiled
+review command and Cabal archive. In addition to exact-limit staging, this
+test keeps a Linux FIFO open and verifies that 126 bytes of a 127-byte tail
+remain unread after each over-limit refusal. The API and client
 ship matching local copies of the archive parser, fixtures and review entry
 point so each package can be reviewed from its checkout or Cabal archive.
 Review changes to these files together and replay both package verifiers.

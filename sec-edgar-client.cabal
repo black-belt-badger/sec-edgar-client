@@ -32,6 +32,7 @@ extra-source-files:
     ci/Verify.hs
     ci/package-docs.py
     ci/doc_links.py
+    ci/check-archive-reads.py
     AGENTS.md
     CLAUDE.md
     GEMINI.md
