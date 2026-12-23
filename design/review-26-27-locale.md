@@ -1,5 +1,8 @@
 # EDGAR #26 documentation locale repair
 
+The [documentation link repair receipt](review-26-27-closure.md) records
+the current local candidate identities and the transitive-link and anchor checks.
+
 The [regular-read repair receipt](review-26-27-repair.md) records the preceding
 candidate. This locale repair adds new source and documentation identities.
 
