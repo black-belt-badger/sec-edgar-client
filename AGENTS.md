@@ -1,4 +1,9 @@
 # Working on sec-edgar-client
 
-Follow the [shared AI4SE workflow](.agents/HARNESS.md) and read the
-[contributor guide](CONTRIBUTING.md) before editing.
+Before editing, read the [Haskell working agreement v1](.agents/workflow-v1.md),
+the [local workflow](.agents/HARNESS.md) and the [contributor guide](CONTRIBUTING.md).
+Humans and assistants use the same [prerequisites](CONTRIBUTING.md#build-prerequisites),
+[verification commands and CI matrix](CONTRIBUTING.md#verify-and-reproduce-ci),
+[filing example](manual/downstream.md) and [reviewer brief](.agents/agents/haskell-reviewer.md).
+Follow the [decision history and handoff](CONTRIBUTING.md#decisions-and-handoff)
+for the exact revision under review.

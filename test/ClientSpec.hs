@@ -5,7 +5,7 @@ module ClientSpec (spec) where
 import Control.Concurrent (newEmptyMVar, putMVar, takeMVar)
 import Control.Concurrent.Async (AsyncCancelled(..), cancel, wait, waitCatch, withAsync)
 import Control.Exception (Exception, SomeException, fromException, throwIO)
-import Control.Monad (forM_)
+import Control.Monad (forM_, when)
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as BS8
 import qualified Data.ByteString.Lazy as Lazy
@@ -92,11 +92,11 @@ spec = do
       release <- newEmptyMVar
       closed <- newIORef False
       let readRest = putMVar reading () >> takeMVar release
-      client <- clientWithHttpResponse partialSuccess readRest (writeIORef closed True)
-      withAsync (execute client prepareTickerTable) $ \inFlight -> do
-        takeMVar reading
-        cancel inFlight
-        expectCancelled =<< waitCatch inFlight
+      withHttpResponse partialSuccess readRest (writeIORef closed True) $ \client ->
+        withAsync (execute client prepareTickerTable) $ \inFlight -> do
+          takeMVar reading
+          cancel inFlight
+          expectCancelled =<< waitCatch inFlight
       readIORef closed `shouldReturn` True
 
     it "distinguishes malformed JSON from a decoded response for another issuer" $ do
@@ -144,9 +144,9 @@ spec = do
       sent <- requests . reverse <$> readIORef writes
       map fst sent `shouldBe` [0, 0, 1]
       case map snd sent of
-        [warm, failed, resent] -> do
-          failed `shouldBe` warm
-          resent `shouldBe` failed
+        [warm, failed, resent] ->
+          -- Keep the request headers out of assertion failures.
+          (failed == warm && resent == failed) `shouldBe` True
         _ -> expectationFailure "Expected one request per execute call"
       readIORef connections `shouldReturn` 2
 
@@ -231,23 +231,29 @@ wireBodySpec request checkBody = do
         it ("rejects " ++ name) $ within $
           checkWireReply split headers body (\client -> request client >>= expectTransportFailure)
 
-  it "uses the final status and body after informational responses" $ within $ do
-    let interim = "HTTP/1.1 103 Early Hints\r\n\r\nHTTP/1.1 102 Processing\r\nX-Progress: yes\r\n\r\n"
-    success <- clientWithHttpResponse (interim <> wireHeaders "" "{}" <> "{}") (pure "") (pure ())
-    request success >>= expectRight >>= checkBody
-    denied <- clientWithHttpResponse (interim <> "HTTP/1.1 429 Later\r\nContent-Length: 0\r\n\r\n") (pure "") (pure ())
-    request denied >>= expectFailure (\err -> case err of
-      ResponseError (UnsuccessfulStatus status) -> statusCode status `shouldBe` 429
-      other -> expectationFailure (show other))
+  forM_ [("102", ""), ("103 then 102", "HTTP/1.1 103 Early Hints\r\n\r\n")] $ \(label, hints) ->
+    describe ("after " ++ label) $ do
+      let interim = hints <> "HTTP/1.1 102 Processing\r\nX-Progress: yes\r\n\r\n"
+      it "reads the final 200 body with one GET" $ within $
+        withHttpResponse (interim <> wireHeaders "" "{}" <> "{}") (pure "") (pure ()) $ \client ->
+          request client >>= expectRight >>= checkBody
+      it "returns the final 429 with one GET and no replay" $ within $ do
+        let limited = "HTTP/1.1 429 Later\r\nRetry-After: 1\r\nContent-Length: 6\r\n\r\n"
+        closed <- newIORef False
+        withHttpResponse (interim <> limited) (fail "Read rate-limit body") (writeIORef closed True) $ \client ->
+          request client >>= expectFailure (\err -> case err of
+            ResponseError (UnsuccessfulStatus status) -> statusCode status `shouldBe` 429
+            other -> expectationFailure (show other))
+        readIORef closed `shouldReturn` True
 
   it "validates gzip in a chunked HTTP body through the terminating chunk" $ within $ do
     let headers = gzipHeader <> "Transfer-Encoding: chunked\r\n\r\n"
         chunk = "e\r\n" <> BS.take 14 gzipObject <> "\r\n8\r\n" <> BS.drop 14 gzipObject <> "\r\n"
         reply = "HTTP/1.1 200 OK\r\n" <> headers <> chunk
-    complete <- clientWithHttpResponse (reply <> "0\r\n\r\n") (pure "") (pure ())
-    request complete >>= expectRight >>= checkBody
-    incomplete <- clientWithHttpResponse reply (pure "") (pure ())
-    request incomplete >>= expectTransportFailure
+    withHttpResponse (reply <> "0\r\n\r\n") (pure "") (pure ()) $ \client ->
+      request client >>= expectRight >>= checkBody
+    withHttpResponse reply (pure "") (pure ()) $ \client ->
+      request client >>= expectTransportFailure
 
   it "preserves the wire 429 status and reason phrase without reading the error body" $ within $ do
     let limited = "HTTP/1.1 429 Rate limit from fixture\r\n"
@@ -260,12 +266,12 @@ wireBodySpec request checkBody = do
         unexpectedRead = fail "Read the unsuccessful response body"
     forM_ replies $ \reply -> do
       closed <- newIORef False
-      client <- clientWithHttpResponse (limited <> reply) unexpectedRead (writeIORef closed True)
-      request client >>= expectFailure (\err -> case err of
-        ResponseError (UnsuccessfulStatus status) -> do
-          statusCode status `shouldBe` 429
-          statusMessage status `shouldBe` "Rate limit from fixture"
-        other -> expectationFailure (show other))
+      withHttpResponse (limited <> reply) unexpectedRead (writeIORef closed True) $ \client ->
+        request client >>= expectFailure (\err -> case err of
+          ResponseError (UnsuccessfulStatus status) -> do
+            statusCode status `shouldBe` 429
+            statusMessage status `shouldBe` "Rate limit from fixture"
+          other -> expectationFailure (show other))
       readIORef closed `shouldReturn` True
 
   it "propagates cancellation while waiting for the gzip trailer and closes the response" $ within $ do
@@ -274,11 +280,11 @@ wireBodySpec request checkBody = do
     closed <- newIORef False
     let initial = wireHeaders gzipHeader gzipObject <> BS.take 14 gzipObject
         readRest = putMVar reading () >> takeMVar release
-    client <- clientWithHttpResponse initial readRest (writeIORef closed True)
-    withAsync (request client) $ \inFlight -> do
-      takeMVar reading
-      cancel inFlight
-      expectCancelled =<< waitCatch inFlight
+    withHttpResponse initial readRest (writeIORef closed True) $ \client ->
+      withAsync (request client) $ \inFlight -> do
+        takeMVar reading
+        cancel inFlight
+        expectCancelled =<< waitCatch inFlight
     readIORef closed `shouldReturn` True
   where
     -- Two separate members encoding "{" and "}" ensure both outputs are used.
@@ -329,8 +335,7 @@ checkWireReply split headers body check = do
   unread <- newIORef remaining
   closed <- newIORef False
   let readRest = atomicModifyIORef' unread (\bytes -> (BS.drop 1 bytes, BS.take 1 bytes))
-  client <- clientWithHttpResponse initial readRest (writeIORef closed True)
-  check client
+  withHttpResponse initial readRest (writeIORef closed True) check
   readIORef closed `shouldReturn` True
 
 readFixtureDocument :: Client -> IO (Either ClientError (Maybe Lazy.ByteString))
@@ -347,25 +352,30 @@ expectTransportFailure = expectFailure $ \err -> case err of
   other -> expectationFailure (show other)
 
 -- Supply raw HTTP bytes to the production adapter without using the network.
-clientWithHttpResponse :: BS.ByteString -> IO BS.ByteString -> IO () -> IO Client
-clientWithHttpResponse initial readRest close = do
+withHttpResponse :: BS.ByteString -> IO BS.ByteString -> IO () -> (Client -> Expectation) -> Expectation
+withHttpResponse initial readRest close check = do
   clock <- virtualClock
-  let open _ _ _ = do
+  gets <- newIORef (0 :: Int)
+  -- Count request lines across all connections, without recording headers.
+  let write bytes = when ("GET " `BS.isPrefixOf` bytes) (modifyIORef' gets (+ 1))
+      open _ _ _ = do
         firstRead <- newIORef (Just initial)
         let readChunk = atomicModifyIORef' firstRead (\chunk -> (Nothing, chunk)) >>= maybe readRest pure
-        makeConnection readChunk (const (pure ())) close
+        makeConnection readChunk write close
       settings = managerSetProxy noProxy clientManagerSettings {managerTlsConnection = pure open}
   manager <- newClientManager settings
-  expectRight =<< clientWithTransport exampleIdentity clock (sendHttp manager)
+  client <- expectRight =<< clientWithTransport exampleIdentity clock (sendHttp manager)
+  check client
+  readIORef gets `shouldReturn` 1
 
 expectBodyException :: (Exception e, Eq e) => e -> Expectation
 expectBodyException expected = within $ do
-  client <- clientWithHttpResponse partialSuccess (throwIO expected) (pure ())
-  execute client prepareTickerTable >>= expectFailure (\err -> case err of
-    TransportError (HttpExceptionRequest request (InternalException cause)) -> do
-      host request `shouldBe` "www.sec.gov"
-      fromException cause `shouldBe` Just expected
-    other -> expectationFailure (show other))
+  withHttpResponse partialSuccess (throwIO expected) (pure ()) $ \client ->
+    execute client prepareTickerTable >>= expectFailure (\err -> case err of
+      TransportError (HttpExceptionRequest request (InternalException cause)) -> do
+        host request `shouldBe` "www.sec.gov"
+        fromException cause `shouldBe` Just expected
+      other -> expectationFailure (show other))
 
 expectFailure :: (ClientError -> Expectation) -> Either ClientError a -> Expectation
 expectFailure check = either check (const (expectationFailure "Expected ClientError"))

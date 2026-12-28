@@ -33,11 +33,14 @@ extra-source-files:
   - ci/package-docs.py
   - ci/doc_links.py
   - ci/check-archive-reads.py
+  - ci/check-filing-plan.py
   - ci/archive-io-count.c
   - AGENTS.md
   - CLAUDE.md
   - GEMINI.md
   - .agents/HARNESS.md
+  - .agents/workflow-v1.md
+  - .agents/agents/haskell-reviewer.md
   - .github/copilot-instructions.md
   - examples/downstream/Main.hs
   - examples/downstream/filing-replay.cabal

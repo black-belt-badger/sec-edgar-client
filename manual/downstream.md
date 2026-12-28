@@ -1,83 +1,168 @@
 # Build a downstream Cabal application
 
-This standalone application uses the public `SEC.Edgar`,
-`SEC.Edgar.Operations` and `SEC.Edgar.Client` modules. Use GHC and Cabal
-from the [build prerequisites](../CONTRIBUTING.md#build-prerequisites).
-The complete source is [Main.hs](../examples/downstream/Main.hs) and its
-[package manifest](../examples/downstream/filing-replay.cabal).
+## Run the signed Hackage releases
 
-## Use the public Git pair
+Use [sec-edgar-api 0.1.0.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.0.0)
+and [sec-edgar-client 0.1.0.0](https://hackage.haskell.org/package/sec-edgar-client-0.1.0.0)
+from the signed index. The [release record](https://github.com/black-belt-badger/sec-edgar-client/issues/5#issuecomment-8006982014)
+identifies the Client source at [v0.1.0.0](https://github.com/black-belt-badger/sec-edgar-client/tree/v0.1.0.0).
+The [application](../examples/downstream/Main.hs) imports only the public
+`SEC.Edgar`, `SEC.Edgar.Operations` and `SEC.Edgar.Client` modules.
 
-Run this from the root of a Client checkout or unpacked source archive. It
-creates a separate Cabal project and supplies three bundled files as inputs.
-On the first run, `cabal update` downloads the Hackage package index so
-Cabal can resolve dependencies of the pinned packages.
+With GHC 9.10.3, cabal-install 3.16.1.0 and the
+[system prerequisites](../CONTRIBUTING.md#build-prerequisites), run the
+following in a shell. Only setup and building need network access. The
+published Client supplies the example and recordings. The new project
+contains just the application, with the [manifest](../examples/downstream/filing-replay.cabal)
+pinning both library versions. Copy only the dependency constraints from
+the shipped Git project so neither source override is active.
 
 ```sh
-source_dir="$PWD"
-app_dir="$(mktemp -d)"
-cp "$source_dir/examples/downstream/Main.hs" \
-   "$source_dir/examples/downstream/filing-replay.cabal" "$app_dir"
-cp "$source_dir/examples/downstream/cabal.project.git" "$app_dir/cabal.project"
+release_dir="$(mktemp -d)"
 (
-  cd "$app_dir" &&
-  cabal update &&
-  cabal run filing-replay -- \
-    "$source_dir/examples/responses/recent-eight-k.json" \
-    "$source_dir/examples/responses/primary-eight-k.htm" \
-    "$source_dir/examples/responses/submissions.json"
+  set -eu
+  cd "$release_dir"
+  cabal update
+  cabal get sec-edgar-client-0.1.0.0
 )
+client="$release_dir/sec-edgar-client-0.1.0.0"
+
+new_filing_project() (
+  set -eu
+  cd "$1"
+  cp "$client/examples/downstream/Main.hs" "$client/examples/downstream/filing-replay.cabal" .
+  {
+    echo 'packages: .'
+    echo 'active-repositories: hackage.haskell.org'
+    sed -n '/^constraints:/,$p' "$client/examples/downstream/cabal.project.git"
+  } > cabal.project
+)
+
+run_filing_project() (
+  set -eu
+  cd "$1"
+  fixtures="$client/examples/responses"
+  cabal build filing-replay
+  cabal run --offline filing-replay -- \
+    "$fixtures/recent-eight-k.json" "$fixtures/primary-eight-k.htm" "$fixtures/submissions.json"
+  cabal exec --offline -- runghc -i "$client/ci/Consumer.hs" "$fixtures/company_tickers.json"
+)
+
+indexed="$(mktemp -d)"
+new_filing_project "$indexed" && run_filing_project "$indexed"
 ```
 
-The [project file](../examples/downstream/cabal.project.git) builds the
-public Client baseline `58b354eee58c0c5c11260df798d261ce42b13418` with
-API `175c0dcaff648eaeb360ad418c8468b15ef1ae82`. Cabal first downloads
-sources and dependencies. These immutable commits provide the public Git
-walkthrough, including gzip validation and final HTTP status handling. Use the actual candidate archives
-for release verification. The executable makes no SEC requests.
+Look for these results after the build.
 
 ```text
 Read 137 fixture bytes
 No readable 8-K
 Recorded HTTP 503
 Missing primary document: no archive request
+Installed EDGAR libraries resolved SBUX and rejected a missing User-Agent offline
 ```
 
-The application supplies the submissions status and bytes directly to
-`interpretResponse`. It matches the selected URL to the local HTML body,
-and exercises an unsuccessful submissions response with a recorded
-status and a synthetic HTML error body. It also calls the public
-`Client.readPrimaryDocument` on a filing with an empty primary document.
-The [packaged walkthrough](read-filing.md) exercises the actual Client
-send path through the injected test transport, including an archive-side
-403. Applications can use the [live constructor](live-setup.md) to run
-the same workflow over HTTPS.
+The example interprets recorded submissions with `interpretResponse`, matches
+the selected URL to the local HTML and checks an unsuccessful submissions
+response. It calls `Client.readPrimaryDocument` for a filing without a URL.
+The [consumer](../ci/Consumer.hs) checks both libraries again. Neither program
+contacts the SEC. The [packaged walkthrough](read-filing.md) separately
+exercises the Client send path with an injected transport and an archive
+403. See [live setup](live-setup.md) for opt-in HTTPS use.
 
-## Use candidate archives or indexed packages
+## Verify the selected libraries
 
-For [candidate review](../CONTRIBUTING.md#track-candidate-and-publication),
-set up the application directory as above, including the project file.
-Copy the API and Client source archives into that directory.
-In `cabal.project`, remove both `source-repository-package` blocks and
-replace the `packages` line with this one. Keep the project's dependency
-constraints. They record the dependency floors used for this paired replay. See
+Keep the shell variables above. From the root of **this revision** of the
+Client checkout or its unpacked source distribution, run the
+[plan checker](../ci/check-filing-plan.py) with Python 3.12 or newer.
+The published 0.1.0.0 archive predates this checker.
+
+```sh
+checker="$PWD/ci/check-filing-plan.py"
+(cd "$indexed" && python3 "$checker")
+```
+
+The checker reads `dist-newstyle/cache/plan.json` in the project just run.
+It follows the public library IDs used by `filing-replay`, checks that the
+Client uses the same API and verifies both Client components. For the
+release, expect these sources and SHA-256 values.
+
+| Package | Source | SHA-256 |
+| --- | --- | --- |
+| sec-edgar-api 0.1.0.0 | Hackage `secure-repo`, `repo-tar` | `7a48265db0a9e1fa432a58925b8cb22d69418c79848a031af5cd3854f4d9904f` |
+| sec-edgar-client 0.1.0.0 | Hackage `secure-repo`, `repo-tar` | `5afaf652d9fdf69831f6c9ba45e579044671cf1d38e7723d6c74c7b685ab3976` |
+
+Record the index state printed by `cabal update`, compiler, checker output
+and replay results together. A plan alone only shows the selection. A
+matching version or successful replay alone cannot establish the source.
+Keep full plans, local paths and identifying headers out of public evidence.
+
+## Check candidate archives
+
+Start a fresh project per combination. Set `client` to the absolute path of
+the [reviewed Client extract](../CONTRIBUTING.md#review-a-source-archive)
+for the example and fixtures. Set `api_tar` and `client_tar` to the approved
+source archive paths and `api_sha` and `client_sha` to the **independently
+recorded** SHA-256 values. Use the same functions and checker as above.
+
+```sh
+(
+  set -eu
+  pair="$(mktemp -d)"
+  new_filing_project "$pair"
+  cp "$api_tar" "$pair/api.tar.gz"
+  cp "$client_tar" "$pair/client.tar.gz"
+  cd "$pair"
+  printf '%s  api.tar.gz\n%s  client.tar.gz\n' "$api_sha" "$client_sha" | sha256sum --check
+  echo 'packages: api.tar.gz client.tar.gz' >> cabal.project
+  run_filing_project "$pair"
+  python3 "$checker" --api-archive api.tar.gz "$api_sha" --client-archive client.tar.gz "$client_sha"
+)
+```
+
+To test just the Client replacement against the signed API, repeat in a
+fresh directory. Copy and hash just `client.tar.gz`, list only that archive
+on the added `packages` line and pass only
+`--client-archive client.tar.gz "$client_sha"`. For an API replacement
+alone, use the published Client extract and just the API archive and flag.
+Each requested `local-tar` must match the specified path and digest in the
+plan and the bytes on disk. An omitted flag requires the indexed release.
+
+Try the following counterexample against the original indexed project.
+It must exit nonzero even if the API archive has the same version and bytes.
+Discard the evidence if a replacement check falls back to the index.
+
+```sh
+(cd "$indexed" && python3 "$checker" --api-archive "$api_tar" "$api_sha")
+```
+
+## Use the public Git pair for development
+
+The checkout's [Stack plan](../stack.yaml) builds the working Client with
+the API Git pin below. The [Cabal Git example](../examples/downstream/cabal.project.git)
+pins both repositories, including an older Client baseline. Neither proves
+use of the indexed pair. Use the published fixtures for this baseline.
+
+```sh
+client="$release_dir/sec-edgar-client-0.1.0.0"
+(
+  set -eu
+  git_app="$(mktemp -d)"
+  new_filing_project "$git_app"
+  cp "$client/examples/downstream/cabal.project.git" "$git_app/cabal.project"
+  run_filing_project "$git_app"
+  cd "$git_app"
+  python3 "$checker" \
+    --api-git 175c0dcaff648eaeb360ad418c8468b15ef1ae82 \
+    --client-git 58b354eee58c0c5c11260df798d261ce42b13418
+)
+```
+
+Check a different Git candidate by updating the corresponding project
+`tag` and supplying the intended full commit independently to the checker.
+Keep the dependency constraints for every route. The floors follow
 [HSEC-2026-0007](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0007.html),
 [HSEC-2026-0008](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0008.html),
 [HSEC-2026-0016](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0016.html),
 [HSEC-2026-0018](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0018.html)
 and [HSEC-2026-0019](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0019.html).
-
-```cabal
-packages: . sec-edgar-api-0.1.0.0.tar.gz sec-edgar-client-0.1.0.0.tar.gz
-```
-
-Run `cabal update` in the application directory before the first
-`cabal run filing-replay` there. The archives supply the two EDGAR packages
-and Cabal still needs the index for their dependencies. Repeat the
-`cabal run` invocation above with the same fixture paths.
-
-After the API is indexed, remove its archive from the `packages` line
-and retest with the same Client archive. After both packages are indexed,
-use `packages: .` and repeat `cabal update` and `cabal run`.
-The application's `build-depends` selects `0.1.0.0` of both libraries.
-Use the fixtures from the matching Client source archive.
