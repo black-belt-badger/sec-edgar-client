@@ -1,6 +1,6 @@
 # Development changelog
 
-## 0.1.0.0 (unpublished)
+## [0.1.0.0](https://hackage.haskell.org/package/sec-edgar-client-0.1.0.0) (2026-12-23)
 
 - Execute the five prepared EDGAR operations through a shared HTTPS
   client with request identification, paced starts and typed errors.

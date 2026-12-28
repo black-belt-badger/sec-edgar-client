@@ -1,13 +1,15 @@
 # AI-assisted software engineering
 
-Humans and assistants use the same [contributor workflow](../CONTRIBUTING.md).
+Humans and assistants follow the [working agreement](workflow-v1.md) and
+the same [contributor workflow](../CONTRIBUTING.md).
 Start from the owning issue, the [package boundaries](../design/architecture.md)
 and the [user manual](../manual/README.md). Agree on an observable outcome
 and how to verify it. Use the repository's Hpack manifest and run the same
-offline verifier as CI. Check changed links, commands and snippets as well
-as code. Keep detailed acceptance criteria and unfinished work in the issue
-or review. Record the exact tested revision, results and remaining checks
-so another contributor can reproduce the handoff.
+[verification commands as CI](../CONTRIBUTING.md#verify-and-reproduce-ci).
+Use the [reviewer brief](agents/haskell-reviewer.md) to check caller behavior,
+counterexamples, changed links, commands and snippets. Follow the
+[decision history and handoff](../CONTRIBUTING.md#decisions-and-handoff)
+and keep unfinished acceptance on the issue or review.
 
 ## Assistant discovery
 

@@ -12,8 +12,33 @@ respect to the SEC. Preserve [fixture provenance](examples/responses/README.md)
 and keep credentials and personal contact information out of fixtures and
 logs. Use the [security policy](SECURITY.md) for private reporting.
 
-Use the [shared AI4SE workflow](.agents/HARNESS.md) for assistant setup
-and for previewing project state during review.
+Humans and assistants follow the [working agreement](.agents/workflow-v1.md)
+and [Client reviewer brief](.agents/agents/haskell-reviewer.md). See the
+[local workflow](.agents/HARNESS.md) for assistant setup and project previews.
+
+## Decisions and handoff
+
+Record the caller, expected outcome, counterexample, scope and stopping point
+in the owning issue. Look for existing work and verify the numbered GitHub
+Development branch before editing. Keep the checkout path local. Record
+accepted decisions and their reasons on the issue and in the reviewed change.
+Update current guidance when behavior changes. For example, [#21](https://github.com/black-belt-badger/sec-edgar-client/issues/21)
+explains the lost final response and [#23](https://github.com/black-belt-badger/sec-edgar-client/pull/23)
+records the fix. [#28](https://github.com/black-belt-badger/sec-edgar-client/pull/28)
+records the bounded pacing and cancellation checks.
+
+Review the diff and closing references. Date the handoff and identify the
+issue, base, tested head, proposed merge SHA, commands, results, unresolved
+acceptance and next owner. For CI, include the workflow, event, SHA and run
+attempt. Record package origins and archive digests for downstream claims.
+Keep local paths, headers and raw logs private. After an uncertain response,
+read back the refs, review and run attempts before retrying.
+
+Stop at the agreed point. If integration is authorized, review the combined
+tree for the current base and head. Verify the resulting commit, tree,
+parents, reachability and push CI on `main` separately. Keep missing evidence
+open even if the issue closed. See the [project preview](.agents/HARNESS.md#preview-project-state)
+and [release checks](#track-candidate-and-publication).
 
 ## Build prerequisites
 
@@ -23,7 +48,9 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 
 The [Stack plan](stack.yaml) and its [lock](stack.yaml.lock) pin
 `sec-edgar-api-0.1.0.0` to [public revision `175c0dca`](https://github.com/black-belt-badger/sec-edgar-api/tree/175c0dcaff648eaeb360ad418c8468b15ef1ae82).
-Stack resolves it over anonymous HTTPS. A fresh checkout builds without
+This is the development pin. Use the [standalone Cabal example](manual/downstream.md)
+to verify the released pair from the signed Hackage index.
+Stack resolves the pin over anonymous HTTPS. A fresh checkout builds without
 a sibling checkout, a GitHub account or Git credentials. The first run
 needs network access to download the locked dependencies. Tests,
 tutorials and consumer checks replay local responses.
@@ -39,11 +66,15 @@ runghc ci/Verify.hs
 runghc scripts/Tutorials.hs
 ```
 
-The verifier requires Python 3.12 or newer and a Linux C compiler (`cc`). It builds with warnings as errors, runs the seeded Hspec suite
+The verifier requires Python 3.12 or newer and a Linux C compiler (`cc`).
+It builds with warnings as errors, runs the seeded Hspec suite
 in the checkout and in both source archives, builds Haddock, and runs an
-installed-package consumer and the offline tutorials from each archive.
-It prints the `.stack-work/verification` subdirectory retaining the
-archives, Haddocks and consumer binaries.
+installed-package [consumer](ci/Consumer.hs) and the offline tutorials from
+each archive. It prints the `.stack-work/verification` subdirectory retaining
+the archives, Haddocks and consumer binaries. It also runs
+`python3 ci/check-filing-plan.py --self-test` against offline plan fixtures.
+Verify the [actual external project](manual/downstream.md) separately when
+claiming an indexed or replacement dependency.
 The command `runghc scripts/Verify.hs` remains available for existing
 automation and accepts the same optional compiler version.
 
@@ -96,24 +127,14 @@ with room for the archive. From the same checkout, run this rehearsal.
     --no-haddock-hyperlink-source
   # The consumer below uses the archive build and its locked dependencies.
   mkdir -p .stack-work/consumer
-  cat > .stack-work/consumer/Main.hs <<'HASKELL'
-{-# LANGUAGE OverloadedStrings #-}
-import qualified SEC.Edgar.Client as Client
-
-main :: IO ()
-main = do
-  result <- Client.newClient "Example Reviewer review@example.invalid"
-  case result of
-    Left err -> fail (show err)
-    Right _ -> putStrLn "EDGAR client constructed"
-HASKELL
   installed_db="$(stack --system-ghc --no-install-ghc --lock-file error-on-write path --local-pkg-db)"
   client_unit="$(ghc-pkg --no-user-package-db --package-db="$installed_db" field sec-edgar-client id --simple-output)"
   stack --system-ghc --no-install-ghc --lock-file error-on-write exec -- \
     ghc --make -i -hide-all-packages -Wall -Werror -package base \
-    -package-id "$client_unit" -outputdir .stack-work/consumer \
-    -o .stack-work/consumer/check-client .stack-work/consumer/Main.hs
-  .stack-work/consumer/check-client
+    -package-id "$client_unit" -package sec-edgar-api -package bytestring \
+    -package http-types -package text -outputdir .stack-work/consumer \
+    -o .stack-work/consumer/check-client ci/Consumer.hs
+  .stack-work/consumer/check-client examples/responses/company_tickers.json
   runghc scripts/Tutorials.hs
 )
 ```
@@ -130,8 +151,8 @@ directories combined, and 16 MiB per file. Use ordinary octal modes with
 owner read permission on files and owner read and search permissions on
 directories. Files must have no execute bits, and both kinds must have no
 special permission bits. Validation precedes staging, which writes the
-checked bytes using the local umask. The installed-package consumer prints
-`EDGAR client constructed`. The tutorials replay the bundled responses.
+checked bytes using the local umask. The installed-package consumer resolves
+SBUX and rejects a missing identity. The tutorials replay the bundled responses.
 
 Pass `--self-test` in place of the three archive arguments to run the archive
 fixtures. The full verifier also runs these fixtures. They use GNU gzip
@@ -225,17 +246,15 @@ directory and compare the tarballs byte for byte before recording hashes.
 
 ## Track candidate and publication
 
-[Candidate preparation (#4)](https://github.com/black-belt-badger/sec-edgar-client/issues/4)
-records the tested revisions, archive digest, offline tutorials and
-downstream consumer built with the intended API release. Use the
-[downstream Cabal walkthrough](manual/downstream.md#use-candidate-archives-or-indexed-packages)
-for the candidate pair. Once the API is indexed on Hackage, repeat it
-with that published API and the same Client archive.
+The [0.1.0.0 publication record (#5)](https://github.com/black-belt-badger/sec-edgar-client/issues/5)
+includes the [signed-index walkthrough](https://github.com/black-belt-badger/sec-edgar-client/issues/5#issuecomment-8006982014)
+and the release tag. Repeat the [public replay](manual/downstream.md) with
+the published fixtures to check both indexed libraries.
 
-[Publication (#5)](https://github.com/black-belt-badger/sec-edgar-client/issues/5)
-follows candidate review and separate maintainer approval. Verify the
-published digest, package documentation and offline filing tutorial in a
-fresh consumer with both packages resolved from Hackage. Use the fixtures
-from the published Client archive and check all three filing outcomes.
-Record the public versions and release tag. Uploads and tags require
-maintainer approval.
+For [candidate preparation (#4)](https://github.com/black-belt-badger/sec-edgar-client/issues/4),
+record the tested revisions, archive digests, offline tutorials and
+[candidate replay](manual/downstream.md#check-candidate-archives). Check the
+intended pair and the same Client archive with the indexed API. After a
+separately approved publication, verify the downloadable digest, documentation,
+tag and all filing outcomes with both packages from the index. Uploads,
+publication and tags require explicit maintainer approval.
