@@ -5,7 +5,7 @@ module ClientSpec (spec) where
 import Control.Concurrent (newEmptyMVar, putMVar, takeMVar)
 import Control.Concurrent.Async (AsyncCancelled(..), cancel, wait, waitCatch, withAsync)
 import Control.Exception (Exception, SomeException, fromException, throwIO)
-import Control.Monad (forM_, when)
+import Control.Monad (forM_)
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as BS8
 import qualified Data.ByteString.Lazy as Lazy
@@ -185,8 +185,14 @@ spec = do
       times <- newIORef []
       let controlledClock = clock {delay = \duration -> do
             count <- atomicModifyIORef' waits (\n -> (n + 1, n))
-            when (count == 0) (putMVar waiting duration >> takeMVar holdWait)
-            delay clock duration}
+            -- Make cancellation time distinct from both the previous start
+            -- and the next eligible start.
+            if count == 0
+              then do
+                delay clock (duration `div` 2)
+                putMVar waiting duration
+                takeMVar holdWait
+              else delay clock duration}
           send :: Transport
           send _ started = do
             now <- monotonicTime clock
@@ -201,6 +207,7 @@ spec = do
       _ <- expectRight =<< request
       withAsync request $ \blocked -> do
         takeMVar waiting `shouldReturn` 125000000
+        monotonicTime clock `shouldReturn` 62500000
         cancel blocked
         expectCancelled =<< waitCatch blocked
       withAsync request $ \inFlight -> do
