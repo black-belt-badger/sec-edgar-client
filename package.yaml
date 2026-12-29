@@ -36,6 +36,8 @@ extra-source-files:
   - ci/haddock/stack.yaml.lock
   - ci/archive-read/stack.yaml
   - ci/archive-read/stack.yaml.lock
+  - ci/python-guard/stack.yaml
+  - ci/python-guard/stack.yaml.lock
   - ci/check-filing-plan.py
   - AGENTS.md
   - CLAUDE.md

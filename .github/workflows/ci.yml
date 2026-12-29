@@ -53,6 +53,8 @@ jobs:
         with:
           ref: ${{ matrix.revision == 'head' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+          # The guard compares against the PR base or the previous main tip.
+          fetch-depth: ${{ matrix.ghc == '9.10.3' && '0' || '1' }}
       - name: Locate runner compiler cache
         id: ghc-cache
         shell: bash
@@ -105,13 +107,18 @@ jobs:
             ~/.stack/pantry
             ~/.stack/stack.sqlite3
             ~/.stack/setup-exe-cache
-          key: stack-deps-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-stack-3.11.1-${{ hashFiles('package.yaml', 'stack.yaml', 'stack.yaml.lock', 'ci/stack/*.yaml', 'ci/stack/*.yaml.lock', 'ci/archive-read/stack.yaml', 'ci/archive-read/stack.yaml.lock') }}
+          key: stack-deps-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-stack-3.11.1-${{ hashFiles('package.yaml', 'stack.yaml', 'stack.yaml.lock', 'ci/stack/*.yaml', 'ci/stack/*.yaml.lock', 'ci/archive-read/stack.yaml', 'ci/archive-read/stack.yaml.lock', 'ci/python-guard/stack.yaml', 'ci/python-guard/stack.yaml.lock') }}
       - name: Verify source package and archive consumers
         env:
           GIT_TERMINAL_PROMPT: '0'
           SEC_EDGAR_VERIFY_TOOLS_GHC_BIN: ${{ steps.ghc-cache.outputs.path }}/bin
           EXPECTED_SHA: ${{ matrix.revision == 'head' && github.event.pull_request.head.sha || github.sha }}
-        run: runghc ci/Verify.hs ${{ matrix.ghc }}
+          PYTHON_GUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "${{ matrix.ghc }}" == 9.10.3 ]]; then
+            PYTHON_GUARD_BASE=$(git rev-parse --verify refs/remotes/origin/main)
+          fi
+          runghc ci/Verify.hs ${{ matrix.ghc }}
       - name: Save GHC installation from main
         if: >-
           success() && matrix.ghc == '9.10.3' &&
