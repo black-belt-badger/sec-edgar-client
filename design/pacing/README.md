@@ -1,20 +1,24 @@
 # Shared pacing and cancellation
 
-Run the [CI check](../../ci/check-pacing.py) from a Git checkout on Linux
-x86-64 with Python 3.12+, Java 21, curl and tar.
+Run the [CI check](../../ci/check-pacing) from a Git checkout on Linux
+x86-64 with Stack 3.11.1, GHC 9.10.3, Java 21, curl and tar.
 
 ```sh
-python3 ci/check-pacing.py
+./ci/check-pacing
 ```
 
 The first run downloads [Quint 0.35.1](https://github.com/quint-co/quint/releases/tag/v0.35.1)
 and [Apalache 0.62.4](https://github.com/apalache-mc/apalache/releases/tag/v0.62.4)
-into `.stack-work/pacing-tools`. For offline use, set `QUINT_TOOLS_DIR` to a
+into the XDG cache (normally `~/.cache/quint-tlc`). For offline use, set `QUINT_TOOLS_DIR` to a
 directory containing both release assets, `quint-linux-amd64` and `apalache.tgz`.
 The runner checks both SHA-256 digests on every run. Quint translates
 [Pacing.qnt](Pacing.qnt) to temporary TLA+ through Apalache on a local port.
 The same bundle pins TLC, the explicit-state checker. These tools are only
 used by the separate [pacing job](../../.github/workflows/ci.yml).
+
+The [tools-only Stack project](../../ci/pacing/stack.yaml) pins the public
+`quint-tlc` runner by full Git commit. The model and witness assertions live
+in this repository.
 
 ## Bounds and interpretation
 
@@ -43,8 +47,7 @@ callers allow terminal states, so TLC's deadlock check is disabled.
 
 ## What to check in a run
 
-The runner prints the Git revision, versions, state counts, traces and elapsed
-time. The full `step` search must exhaust 154,464 distinct states with an empty
+The verifier prints the Git revision, state counts and traces. The full `step` search must exhaust 154,464 distinct states with an empty
 queue. Review any change in coverage before updating that count.
 The [Hspec examples](../../test/ClientSpec.hs) under `shared pacing` exercise
 the same boundary with an [injected clock](../../examples/RecordedSession.hs).

@@ -14,7 +14,7 @@ from the review and run the [CI checks](../../CONTRIBUTING.md#verify-and-reprodu
 
 ```sh
 EXPECTED_SHA="$head" runghc ci/Verify.hs
-python3 ci/check-pacing.py
+./ci/check-pacing
 ```
 
 Inspect [ClientSpec](../../test/ClientSpec.hs) and the [filing tests](../../test/ReadFilingSpec.hs).
