@@ -97,6 +97,17 @@ and replay results together. A plan alone only shows the selection. A
 matching version or successful replay alone cannot establish the source.
 Keep full plans, local paths and identifying headers out of public evidence.
 
+## Replay history from the development archive
+
+From the [reviewed Client extract](../CONTRIBUTING.md#review-a-source-archive)
+for [#30](https://github.com/black-belt-badger/sec-edgar-client/issues/30),
+run `runghc scripts/Tutorials.hs` at its root. The [history lesson](filing-history.md)
+shows the expected GETs, rows and two failed reads. Use the bundled Stack
+plan and lock. This Client needs API
+[`8add567aad7d500335524f9a0f35ea761e9e9bc7`](https://github.com/black-belt-badger/sec-edgar-api/tree/8add567aad7d500335524f9a0f35ea761e9e9bc7).
+Both source versions still say 0.1.0.0. The indexed pair above supports
+the earlier 8-K example and lacks the history operations.
+
 ## Check candidate archives
 
 Start a fresh project per combination. Set `client` to the absolute path of
@@ -120,8 +131,9 @@ recorded** SHA-256 values. Use the same functions and checker as above.
 )
 ```
 
-To test just the Client replacement against the signed API, repeat in a
-fresh directory. Copy and hash just `client.tar.gz`, list only that archive
+For a Client compatible with the signed API, test just the Client
+replacement in a fresh directory. The history candidate needs the paired
+API above and will fail to compile against the signed API. Copy and hash just `client.tar.gz`, list only that archive
 on the added `packages` line and pass only
 `--client-archive client.tar.gz "$client_sha"`. For an API replacement
 alone, use the published Client extract and just the API archive and flag.
@@ -141,7 +153,9 @@ Discard the evidence if a replacement check falls back to the index.
 The checkout's [Stack plan](../stack.yaml) builds the working Client with
 the API Git pin below. The [Cabal Git example](../examples/downstream/cabal.project.git)
 pins both repositories, including an older Client baseline. Neither proves
-use of the indexed pair. Use the published fixtures for this baseline.
+use of the indexed pair. This checks the earlier 8-K caller. Use the
+published fixtures for this baseline and the Git plan from **this revision**
+of the Client checkout or unpacked development archive.
 
 ```sh
 client="$release_dir/sec-edgar-client-0.1.0.0"
@@ -149,11 +163,11 @@ client="$release_dir/sec-edgar-client-0.1.0.0"
   set -eu
   git_app="$(mktemp -d)"
   new_filing_project "$git_app"
-  cp "$client/examples/downstream/cabal.project.git" "$git_app/cabal.project"
+  cp "$PWD/examples/downstream/cabal.project.git" "$git_app/cabal.project"
   run_filing_project "$git_app"
   cd "$git_app"
   python3 "$checker" \
-    --api-git 175c0dcaff648eaeb360ad418c8468b15ef1ae82 \
+    --api-git 8add567aad7d500335524f9a0f35ea761e9e9bc7 \
     --client-git 58b354eee58c0c5c11260df798d261ce42b13418
 )
 ```

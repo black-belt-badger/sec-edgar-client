@@ -2,10 +2,11 @@
 
 Start with [Read the first available 8-K](read-filing.md). It shows the
 three filing outcomes using recorded responses. The tutorial suite begins
-with that walkthrough and continues with these eight lessons.
+with that walkthrough and continues with these lessons.
 
 | If you want to… | Read |
 | --- | --- |
+| Find an older accession across advertised files | [Filing history](filing-history.md) |
 | Start with a ticker and find an annual report | [Latest annual filing](latest-annual-filing.md) |
 | Resolve several tickers with a single download | [Ticker lookup](ticker-lookup.md) |
 | Trace one reported balance through several filings | [Company Concept](company-concept.md) |
@@ -22,8 +23,8 @@ session. Live setup is an opt-in application step.
 
 Import `SEC.Edgar.Client` from the main `sec-edgar-client` library. Import
 `Cik`, `Filing` and their accessors from `SEC.Edgar`. The [public API
-guide at the pinned revision](https://github.com/black-belt-badger/sec-edgar-api/blob/175c0dcaff648eaeb360ad418c8468b15ef1ae82/manual/README.md#choose-an-operation)
-describes the five prepared operations in `SEC.Edgar.Operations`.
+guide at the pinned revision](https://github.com/black-belt-badger/sec-edgar-api/blob/8add567aad7d500335524f9a0f35ea761e9e9bc7/manual/README.md#choose-an-operation)
+describes the prepared operations in `SEC.Edgar.Operations`.
 Preparation, response interpretation and filing URL construction are pure.
 
 | Client export | What it does |
@@ -31,12 +32,14 @@ Preparation, response interpretation and filing URL construction are pure.
 | `Client`, `newClient` | Construct and reuse a managed HTTPS client with a configured User-Agent and shared pacing state. |
 | `execute` | Send the GET from an `Operation a` and interpret the response as `Either ClientError a` inside `IO`. |
 | `recentFilings` | Execute `prepareSubmissions` for one CIK and return the recent filings in SEC source order. |
+| `filingHistory` | Read recent rows and every advertised historical file for one CIK in source order, preserving overlaps. |
+| `HistoryError` | Identify a failed index or historical filename and preserve the underlying `ClientError`. |
 | `readPrimaryDocument` | Fetch the validated document URL and return the document bytes. If the filing has no URL, return `Right Nothing` without sending a request. |
 | `ClientError` | Distinguish invalid identity, transport errors and response errors. See [Handling failures](failures.md). |
 
-All three sending functions attach the configured identity and use the same
-125 ms minimum interval between transport starts on one client. Each sending
-call makes one attempt with redirects disabled. See [Live setup](live-setup.md)
+All sending functions attach the configured identity and use the same
+125 ms minimum interval between transport starts on one client. Each GET
+makes one attempt with redirects disabled. See [Live setup](live-setup.md)
 for identification and application-wide traffic coordination.
 
 The exported names above are library functions and types. `firstEightK`

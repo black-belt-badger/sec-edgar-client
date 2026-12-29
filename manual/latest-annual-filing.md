@@ -58,4 +58,6 @@ Call `latestAnnual client "SBUX"`. For an `AnnualReport filing`, print the three
 
 “Latest” here means the greatest filing date among exact `10-K` forms in the recent submissions returned. The operation reads `filings.recent` and does not fetch older submission files. Selection skips amendments such as `10-K/A` and keeps the first SEC row in a same-day tie. A company can have no matching recent filing. An unknown or ambiguous ticker ends the session after the first request.
 
+To look for an older accession, use [`filingHistory`](filing-history.md) with the issuer CIK. It also reads the files listed under `filings.files`.
+
 Try selecting from the two recorded filings in reverse order. You should still get the 2025 accession. Change the ticker to an unknown value and you should get `UnknownTicker` without sending a submissions request. [Ticker capture](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/company_tickers.json) · [Submissions capture](https://github.com/black-belt-badger/sec-edgar-api/blob/cb32c33ccfde080b1c144e40c0ddd6d6418a5d0b/examples/responses/submissions.json) · [Create a live client](live-setup.md)

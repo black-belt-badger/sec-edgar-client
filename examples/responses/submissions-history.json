@@ -1,0 +1,15 @@
+{
+  "cik": "0000829224",
+  "filings": {
+    "recent": {
+      "accessionNumber": ["0000829224-25-000114", "0000829224-24-000057"],
+      "form": ["10-K", "10-K"],
+      "filingDate": ["2025-11-14", "2024-11-20"],
+      "primaryDocument": ["sbux-20250928.htm", "sbux-20240929.htm"]
+    },
+    "files": [
+      {"name": "CIK0000829224-submissions-001.json"},
+      {"name": "CIK0000829224-submissions-002.json"}
+    ]
+  }
+}

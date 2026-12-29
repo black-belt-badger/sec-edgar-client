@@ -32,6 +32,12 @@ responses. Start with the [first readable 8-K](https://github.com/black-belt-bad
 which shows document bytes, a missing document and an HTTP failure, or
 browse the [tutorials and public interface](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/manual/README.md).
 
+The development archive for [Client #30](https://github.com/black-belt-badger/sec-edgar-client/issues/30)
+also runs `filingHistory` against two advertised files and checks a missing
+file and malformed rows. This needs the bundled Stack pin to
+[API 8add567a](https://github.com/black-belt-badger/sec-edgar-api/tree/8add567aad7d500335524f9a0f35ea761e9e9bc7).
+The released 0.1.0.0 pair has only the recent submissions caller.
+
 ## Contribute
 
 Contributors use AI-assisted software engineering (AI4SE) to develop and

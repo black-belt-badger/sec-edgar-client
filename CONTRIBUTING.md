@@ -47,8 +47,11 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 (`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
 
 The [Stack plan](stack.yaml) and its [lock](stack.yaml.lock) pin
-`sec-edgar-api-0.1.0.0` to [public revision `175c0dca`](https://github.com/black-belt-badger/sec-edgar-api/tree/175c0dcaff648eaeb360ad418c8468b15ef1ae82).
-This is the development pin. Use the [standalone Cabal example](manual/downstream.md)
+`sec-edgar-api-0.1.0.0` to [landed revision `8add567a`](https://github.com/black-belt-badger/sec-edgar-api/tree/8add567aad7d500335524f9a0f35ea761e9e9bc7).
+This development pin supplies the history operations from
+[API #39](https://github.com/black-belt-badger/sec-edgar-api/pull/39).
+The indexed API with the same version lacks them. Build this Client with
+the pin or its matching source archive. Use the [standalone Cabal example](manual/downstream.md)
 to verify the released pair from the signed Hackage index.
 Stack resolves the pin over anonymous HTTPS. A fresh checkout builds without
 a sibling checkout, a GitHub account or Git credentials. The first run
@@ -254,7 +257,8 @@ the published fixtures to check both indexed libraries.
 For [candidate preparation (#4)](https://github.com/black-belt-badger/sec-edgar-client/issues/4),
 record the tested revisions, archive digests, offline tutorials and
 [candidate replay](manual/downstream.md#check-candidate-archives). Check the
-intended pair and the same Client archive with the indexed API. After a
+intended pair. For this development revision, record the missing history
+operations when checking compatibility with the indexed API. After a
 separately approved publication, verify the downloadable digest, documentation,
 tag and all filing outcomes with both packages from the index. Uploads,
 publication and tags require explicit maintainer approval.

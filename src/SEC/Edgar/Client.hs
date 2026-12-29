@@ -2,11 +2,11 @@
 --
 -- Import @SEC.Edgar@ for filing types and @SEC.Edgar.Operations@ for the
 -- prepared GETs and their decoders.
--- <https://github.com/black-belt-badger/sec-edgar-api/blob/175c0dcaff648eaeb360ad418c8468b15ef1ae82/manual/README.md#choose-an-operation Public API request guide>.
+-- <https://github.com/black-belt-badger/sec-edgar-api/blob/8add567aad7d500335524f9a0f35ea761e9e9bc7/manual/README.md#choose-an-operation Public API request guide>.
 --
 -- Create a 'Client' with 'newClient' before making live calls. Supply an
 -- organization and monitored contact email in the User-Agent. 'execute',
--- 'recentFilings' and 'readPrimaryDocument' attach that identity and share
+-- 'recentFilings', 'filingHistory' and 'readPrimaryDocument' attach that identity and share
 -- a minimum interval of 125 ms between request starts on the same client.
 -- Each send makes one attempt with redirects disabled.
 --
@@ -14,7 +14,9 @@
 --
 -- 'execute' interprets the response using the decoder bundled with the
 -- prepared operation. 'recentFilings' returns the issuer's recent submissions
--- rows in SEC source order. 'readPrimaryDocument' returns @Right (Just bytes)@
+-- rows in SEC source order. 'filingHistory' also reads every advertised
+-- historical file, returning 'HistoryError' on an incomplete traversal.
+-- 'readPrimaryDocument' returns @Right (Just bytes)@
 -- on success, or @Right Nothing@ without an archive request when the filing
 -- has no document URL.
 --
@@ -34,8 +36,12 @@ module SEC.Edgar.Client
   , newClient
   , execute
   , recentFilings
+  , filingHistory
+  , HistoryError(..)
   , readPrimaryDocument
   ) where
 
 import SEC.Edgar.Client.Internal
-  (Client, ClientError(..), execute, newClient, readPrimaryDocument, recentFilings)
+  ( Client, ClientError(..), HistoryError(..), execute, filingHistory, newClient
+  , readPrimaryDocument, recentFilings
+  )

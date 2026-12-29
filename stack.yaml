@@ -5,7 +5,7 @@ packages:
   - .
 extra-deps:
   - git: https://github.com/black-belt-badger/sec-edgar-api.git
-    commit: 175c0dcaff648eaeb360ad418c8468b15ef1ae82
+    commit: 8add567aad7d500335524f9a0f35ea761e9e9bc7
   - crypton-2.3.2
   - crypton-asn1-encoding-0.11.0
   - crypton-asn1-parse-0.10.0
