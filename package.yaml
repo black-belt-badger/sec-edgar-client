@@ -32,9 +32,9 @@ extra-source-files:
   - ci/*.hs
   - ci/package-docs.py
   - ci/doc_links.py
-  - ci/check-archive-reads.py
+  - ci/archive-read/stack.yaml
+  - ci/archive-read/stack.yaml.lock
   - ci/check-filing-plan.py
-  - ci/archive-io-count.c
   - AGENTS.md
   - CLAUDE.md
   - GEMINI.md
