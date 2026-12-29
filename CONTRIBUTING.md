@@ -12,8 +12,9 @@ respect to the SEC. Preserve [fixture provenance](examples/responses/README.md)
 and keep credentials and personal contact information out of fixtures and
 logs. Use the [security policy](SECURITY.md) for private reporting.
 
-Humans and assistants follow the [working agreement](.agents/workflow-v1.md)
-and [Client reviewer brief](.agents/agents/haskell-reviewer.md). See the
+Humans and assistants follow the [working agreement](.agents/workflow-v1.md),
+the [ownership guidance](.agents/HARNESS.md#human-decisions-and-agent-reviews)
+and the [Client reviewer brief](.agents/agents/haskell-reviewer.md). See the
 [local workflow](.agents/HARNESS.md) for assistant setup and project previews.
 
 ## Decisions and handoff

@@ -11,6 +11,32 @@ counterexamples, changed links, commands and snippets. Follow the
 [decision history and handoff](../CONTRIBUTING.md#decisions-and-handoff)
 and keep unfinished acceptance on the issue or review.
 
+## Human decisions and agent reviews
+
+The Client follows the [SEC/EDGAR API ownership guidance](https://github.com/black-belt-badger/sec-edgar-api/blob/11552b5039c11173ec15cb0d4bfe1de8b547ff5d/.agents/HARNESS.md#human-decisions-and-agent-reviews).
+Marek is the sole human maintainer and holds approval authority. Record his
+decision, scope and stopping point on the owning issue. Agents may investigate,
+implement and test within that scope. Return to Marek if the requirement,
+risk, scope or decision owner changes. Starting or resuming parked work,
+running hosted checks, merging and publishing to Hackage each require his
+authorization. When he requests a green draft PR, hand back the draft once
+CI passes.
+
+Independent reviews supply technical evidence for Marek's decision. Follow
+the [Client reviewer brief](agents/haskell-reviewer.md). When contract and
+failure reviews are required, use distinct reviewers on the same candidate
+and dependency pins. Link the owning decision from the PR and record the
+base, tested head, resolved API revision, each reviewer's identity and role,
+verdict, commands or evidence, and open findings. Recheck affected evidence
+when inputs change. For transport changes, identify the offline example and
+observed behavior. For archive consumer checks, record the archive digest
+and which Client and API the consumer actually used.
+
+Marek has delegated no approvals. When a contributor joins, record their
+name and role here. Link Marek's dated delegation on the owning issue and
+specify the person, projects, permitted decisions, limits and decisions
+reserved to Marek. Update both records when a delegation changes or ends.
+
 ## Assistant discovery
 
 | Assistant | Repository entry point |
