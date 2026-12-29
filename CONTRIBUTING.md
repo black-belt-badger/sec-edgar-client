@@ -97,8 +97,8 @@ locks for the same API revision. Update all six plans and regenerate the
 locks with Stack when changing the API pin. Record the head and merge
 SHAs, compilers, archive digests and verification results in the pull request.
 
-In a Git checkout, the separate pacing job runs `python3 ci/check-pacing.py`
-on Linux x86-64 with Java 21, Python 3.12+, curl and tar. See
+In a Git checkout, the separate pacing job runs `./ci/check-pacing`
+on Linux x86-64 with Stack 3.11.1, GHC 9.10.3, Java 21, curl and tar. See
 `design/pacing/README.md` for the model bounds, pinned downloads and Hspec
 examples. Building and testing the Haskell package needs no model checker.
 

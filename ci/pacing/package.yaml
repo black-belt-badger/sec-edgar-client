@@ -1,0 +1,8 @@
+name: sec-edgar-pacing-check
+version: 0.1.0.0
+executables:
+  check-pacing:
+    main: Main.hs
+    source-dirs: app
+    ghc-options: -threaded -Wall -Wcompat -Werror
+    dependencies: [base, aeson, bytestring, quint-tlc]
