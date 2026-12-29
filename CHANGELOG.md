@@ -1,10 +1,10 @@
 # Development changelog
 
-## Unreleased
+## 0.1.1.0
 
 - Add `filingHistory` and `HistoryError` for one issuer's recent rows and
-  advertised historical files. The [offline example](manual/filing-history.md)
-  uses the API Git pin and exercises incomplete retrieval.
+  advertised historical files. The [offline example](https://github.com/black-belt-badger/sec-edgar-client/blob/8649735503e59d9aa92ce5229080821f459e0be6/manual/filing-history.md)
+  exercises incomplete retrieval. The Client requires sec-edgar-api >= 0.1.1.0 and < 0.2.
 
 ## [0.1.0.0](https://hackage.haskell.org/package/sec-edgar-client-0.1.0.0) (2026-12-23)
 

@@ -2,8 +2,7 @@ snapshot: lts-24.67
 compiler: ghc-9.6.7
 require-stack-version: "== 3.11.1"
 extra-deps:
-  - git: https://github.com/black-belt-badger/sec-edgar-api.git
-    commit: 8add567aad7d500335524f9a0f35ea761e9e9bc7
+  - sec-edgar-api-0.1.1.0
   - crypton-2.3.2
   - crypton-asn1-encoding-0.11.0
   - crypton-asn1-parse-0.10.0

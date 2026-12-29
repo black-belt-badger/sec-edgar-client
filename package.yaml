@@ -1,5 +1,5 @@
 name: sec-edgar-client
-version: 0.1.0.0
+version: 0.1.1.0
 synopsis: Execute prepared SEC EDGAR operations
 description: |
   Execute prepared sec-edgar-api operations with a shared HTTPS
@@ -76,7 +76,7 @@ internal-libraries:
       - crypton-x509 >= 1.11.1 && < 1.12
       - crypton-x509-validation >= 1.10.2 && < 1.12
       - http-types >= 0.12 && < 0.13
-      - sec-edgar-api ^>= 0.1.0.0
+      - sec-edgar-api ^>= 0.1.1.0
       - text >= 2.1 && < 2.2
       - zlib >= 0.7.1.1 && < 0.8
 
@@ -93,7 +93,7 @@ executables:
       - containers >= 0.6.4.1 && < 0.8
       - http-client >= 0.7.19 && < 0.8
       - http-types >= 0.12 && < 0.13
-      - sec-edgar-api ^>= 0.1.0.0
+      - sec-edgar-api ^>= 0.1.1.0
       - sec-edgar-client
       - sec-edgar-client:client-internal
       - text >= 2.1 && < 2.2
@@ -116,7 +116,7 @@ tests:
       - http-client >= 0.7.19 && < 0.8
       - http-types >= 0.12 && < 0.13
       - QuickCheck ^>= 2.15.0.1
-      - sec-edgar-api ^>= 0.1.0.0
+      - sec-edgar-api ^>= 0.1.1.0
       - sec-edgar-client
       - sec-edgar-client:client-internal
       - text >= 2.1 && < 2.2
