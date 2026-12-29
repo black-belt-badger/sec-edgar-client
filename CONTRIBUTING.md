@@ -70,7 +70,11 @@ runghc ci/Verify.hs
 runghc scripts/Tutorials.hs
 ```
 
-The verifier requires Python 3.12 or newer and a Linux C compiler (`cc`).
+The verifier requires Python 3.12 or newer for the filing plan self-test and
+a Linux C compiler (`cc`) for the archive read probe. The archive read tool
+uses GHC 9.10.3 independently of the matrix compiler. When another GHC leads
+`PATH`, set `SEC_EDGAR_VERIFY_TOOLS_GHC_BIN` to the directory containing
+the GHC 9.10.3 executable.
 It builds with warnings as errors, runs the seeded Hspec suite
 in the checkout and in both source archives, builds Haddock, and runs an
 installed-package [consumer](ci/Consumer.hs) and the offline tutorials from
@@ -161,8 +165,11 @@ SBUX and rejects a missing identity. The tutorials replay the bundled responses.
 Pass `--self-test` in place of the three archive arguments to run the archive
 fixtures. The full verifier also runs these fixtures. They use GNU gzip
 to produce gzip inputs and GNU coreutils for the digest check.
-The full verifier also runs `ci/check-archive-reads.py` against its compiled
-review command and Cabal archive. For both entry points, the test counts
+The full verifier also runs the shared Haskell `check-archive-reads` tool
+against its compiled review command and Cabal archive. The tools-only
+`ci/archive-read/stack.yaml` and lock pin the executable and C probe. Both
+files ship in the source archive, and Stack resolves the tool from its
+public Git revision. For both entry points, the test counts
 regular-file reads and checks the source descriptor offset at close.
 It checks exact-limit staging and refuses a 127-byte tail after reading
 at most one extra byte. It also exercises chunked input through a Linux

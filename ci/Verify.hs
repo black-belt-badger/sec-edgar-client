@@ -6,7 +6,7 @@ import Control.Monad (forM_, unless)
 import qualified Data.ByteString as Bytes
 import Data.List (isInfixOf, isPrefixOf, isSuffixOf)
 import System.Directory
-import System.Environment (getArgs, lookupEnv, setEnv, unsetEnv)
+import System.Environment (getArgs, getEnv, lookupEnv, setEnv, unsetEnv)
 import System.Exit (ExitCode(..), die)
 import System.FilePath
 import System.Posix.Temp (mkdtemp)
@@ -66,8 +66,7 @@ main = do
          "-package=zlib", "-ici", "-outputdir", work </> "archive-checker-objects",
          "-o", archiveChecker, "ci/ReviewArchive.hs"]
   callProcess archiveChecker ["--self-test"]
-  callProcess "python3" ["-B", "ci/check-archive-reads.py", archiveChecker, root,
-                        dropExtension (dropExtension (takeFileName cabalArchive)), inventory, cabalArchive]
+  verifyArchiveReads root archiveChecker inventory cabalArchive
   stack testArgs
   config <- lines <$> readFile project
   let packagePath = if version == "9.10.3" then "." else "../.."
@@ -98,6 +97,19 @@ main = do
     installRoot <- askStack ["path", "--local-install-root"]
     verifyConsumer dir src snapshotDB installedDB installRoot
   putStrLn ("Verified both archive consumers at Git revision " ++ revision)
+
+-- Build the shared harness with its own compiler, independently of the
+-- matrix compiler used to review the candidate package and its archives.
+verifyArchiveReads :: FilePath -> FilePath -> FilePath -> FilePath -> IO ()
+verifyArchiveReads root reviewer inventory archive = do
+  path <- getEnv "PATH"
+  compilerBin <- lookupEnv "SEC_EDGAR_VERIFY_TOOLS_GHC_BIN"
+  let toolsPath = maybe path (\bin -> bin ++ [searchPathSeparator] ++ path) compilerBin
+      project = root </> "ci/archive-read/stack.yaml"
+      tools = callProcess "env" . (["PATH=" ++ toolsPath, "stack"] ++) . (stackArgs project ++)
+      top = dropExtension (dropExtension (takeFileName archive))
+  tools ["build", "archive-read-check"]
+  tools ["exec", "check-archive-reads", "--", reviewer, root, top, inventory, archive]
 
 supported :: [String]
 supported = ["9.2.8", "9.4.8", "9.6.7", "9.8.4", "9.10.3", "9.12.4"]

@@ -53,13 +53,50 @@ jobs:
         with:
           ref: ${{ matrix.revision == 'head' && github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+      - name: Locate runner compiler cache
+        id: ghc-cache
+        shell: bash
+        env:
+          GHC_VERSION: '9.10.3'
+        run: |
+          printf 'path=%s/.ghcup/ghc/%s\n' "${GHCUP_INSTALL_BASE_PREFIX:-$HOME}" "$GHC_VERSION" >> "$GITHUB_OUTPUT"
+          printf 'image=%s-%s\n' "${ImageOS:?}" "${ImageVersion:?}" >> "$GITHUB_OUTPUT"
+      - name: Restore GHC installation
+        id: restore-ghc
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ steps.ghc-cache.outputs.path }}
+          key: sec-edgar-client-ghcup-ghc-v1-${{ steps.ghc-cache.outputs.image }}-${{ runner.arch }}-9.10.3
       - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
+        with:
+          ghc-version: '9.10.3'
+          cabal-version: '3.16.1.0'
+          stack-version: '3.11.1'
+          enable-stack: true
+          cabal-update: false
+      - name: Install the matrix compiler
+        if: matrix.ghc != '9.10.3'
+        uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d
         with:
           ghc-version: ${{ matrix.ghc }}
           cabal-version: '3.16.1.0'
           stack-version: '3.11.1'
           enable-stack: true
           cabal-update: false
+      - name: Expose versioned GHC launcher
+        if: matrix.ghc == '9.10.3'
+        shell: bash
+        env:
+          GHC_VERSION: ${{ matrix.ghc }}
+          GHC_INSTALL: ${{ steps.ghc-cache.outputs.path }}
+        run: |
+          # A restored GHCup installation may lack the versioned launcher on PATH.
+          export PATH="$GHC_INSTALL/bin:$PATH"
+          for launcher in ghc "ghc-$GHC_VERSION"; do
+            test "$(command -v "$launcher")" = "$GHC_INSTALL/bin/$launcher"
+            test "$("$launcher" --numeric-version)" = "$GHC_VERSION"
+          done
+          printf '%s\n' "$GHC_INSTALL/bin" >> "$GITHUB_PATH"
       - name: Cache compiled Stack dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
@@ -68,9 +105,19 @@ jobs:
             ~/.stack/pantry
             ~/.stack/stack.sqlite3
             ~/.stack/setup-exe-cache
-          key: stack-deps-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-stack-3.11.1-${{ hashFiles('package.yaml', 'stack.yaml', 'stack.yaml.lock', 'ci/stack/*.yaml', 'ci/stack/*.yaml.lock') }}
+          key: stack-deps-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-stack-3.11.1-${{ hashFiles('package.yaml', 'stack.yaml', 'stack.yaml.lock', 'ci/stack/*.yaml', 'ci/stack/*.yaml.lock', 'ci/archive-read/stack.yaml', 'ci/archive-read/stack.yaml.lock') }}
       - name: Verify source package and archive consumers
         env:
           GIT_TERMINAL_PROMPT: '0'
+          SEC_EDGAR_VERIFY_TOOLS_GHC_BIN: ${{ steps.ghc-cache.outputs.path }}/bin
           EXPECTED_SHA: ${{ matrix.revision == 'head' && github.event.pull_request.head.sha || github.sha }}
         run: runghc ci/Verify.hs ${{ matrix.ghc }}
+      - name: Save GHC installation from main
+        if: >-
+          success() && matrix.ghc == '9.10.3' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          steps.restore-ghc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ${{ steps.ghc-cache.outputs.path }}
+          key: ${{ steps.restore-ghc.outputs.cache-primary-key }}
