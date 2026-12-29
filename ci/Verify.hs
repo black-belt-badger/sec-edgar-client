@@ -2,6 +2,7 @@
 
 module Main (main) where
 
+import Control.Exception (bracket, finally)
 import Control.Monad (forM_, unless, when)
 import qualified Data.ByteString as Bytes
 import Data.List (isInfixOf, isPrefixOf, isSuffixOf)
@@ -9,8 +10,12 @@ import System.Directory
 import System.Environment (getArgs, getEnv, lookupEnv, setEnv, unsetEnv)
 import System.Exit (ExitCode(..), die, exitSuccess)
 import System.FilePath
+import System.IO (BufferMode(NoBuffering), IOMode(WriteMode), hClose, hSetBuffering, readFile', withBinaryFile)
 import System.Posix.Temp (mkdtemp)
-import System.Process (callProcess, readProcess, readProcessWithExitCode)
+import System.Process
+  ( CreateProcess(std_err, std_out), StdStream(UseHandle), callProcess, createPipe, proc
+  , readProcess, readProcessWithExitCode, waitForProcess, withCreateProcess
+  )
 
 main :: IO ()
 main = do
@@ -164,7 +169,7 @@ verifyConsumer dir source snapshotDB installedDB installRoot = do
       -- Name-based lookup can select the private sublibrary on older GHCs.
       enabled = ["-package-id", publicUnit] ++ concatMap (\name -> ["-package", name])
         ["base", "sec-edgar-api", "bytestring", "http-types", "text"]
-  callProcess (installRoot </> "bin/edgar-tutorials") []
+  verifyTutorial dir (installRoot </> "bin/edgar-tutorials")
   createDirectory consumer
   copyFile (source </> "ci/Consumer.hs") (consumer </> "Main.hs")
   withCurrentDirectory consumer $ do
@@ -174,3 +179,30 @@ verifyConsumer dir source snapshotDB installedDB installRoot = do
     writeFile "Hidden.hs" "module Hidden where\nimport SEC.Edgar.Client.Internal ()\n"
     (code, out, err) <- readProcessWithExitCode "ghc" (ghcArgs ++ enabled ++ ["-fno-code", "Hidden.hs"]) ""
     require (code /= ExitSuccess && all (`isInfixOf` err) ["hidden", "SEC.Edgar.Client.Internal"]) (out ++ err)
+
+verifyTutorial :: FilePath -> FilePath -> IO ()
+verifyTutorial dir tutorial = do
+  callProcess tutorial []
+  let diagnostic = dir </> "tutorial-stderr.txt"
+      run sink command = withBinaryFile diagnostic WriteMode $ \errors ->
+        withCreateProcess command {std_out = UseHandle sink, std_err = UseHandle errors} $
+          \_ _ _ child -> waitForProcess child
+      refused sink = do
+        code <- run sink (proc tutorial [])
+        message <- readFile' diagnostic
+        require (code == ExitFailure 1 && "stdout" `isInfixOf` message)
+          ("Expected edgar-tutorials to report refused stdout, got " ++ show code ++ " and " ++ show message)
+      withPipe = bracket createPipe (\(reader, writer) -> hClose reader `finally` hClose writer)
+  withBinaryFile "/dev/full" WriteMode refused
+  withPipe $ \(reader, writer) -> hClose reader >> refused writer
+  -- Keep the reader open but idle. A retry of a buffered write at shutdown
+  -- would require the watchdog's SIGKILL instead of exiting on SIGINT.
+  withPipe $ \(_, writer) -> do
+    hSetBuffering writer NoBuffering
+    let chunk = Bytes.replicate 65536 0
+        fill = do
+          remaining <- Bytes.hPutNonBlocking writer chunk
+          unless (Bytes.length remaining == Bytes.length chunk) fill
+    fill
+    code <- run writer (proc "timeout" ["--preserve-status", "--signal=INT", "--kill-after=3s", "1s", tutorial])
+    require (code == ExitFailure 130) ("Expected Ctrl-C to stop the blocked tutorial, got " ++ show code)
