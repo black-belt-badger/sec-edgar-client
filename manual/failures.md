@@ -4,7 +4,8 @@ Suppose you ask for the ticker catalogue and the SEC returns HTTP 429 with an HT
 
 An interim HTTP 102 keeps the original GET open. A subsequent 200 supplies the response body. A subsequent 429 returns `UnsuccessfulStatus` with that final status.
 
-The client has one error type for callers. Configuration and transport failures originate in the client. A received HTTP response goes through the pinned operation interpreter, whose errors retain the distinction between status, JSON syntax and payload shape or identity.
+Each request reports failures through `ClientError`.
+[Full history](filing-history.md) wraps that cause in `HistoryError` to identify the failed request. Configuration and transport failures originate in the client. A received HTTP response goes through the pinned operation interpreter, whose errors retain the distinction between status, JSON syntax and payload shape or identity.
 
 ```haskell
 import Network.HTTP.Types.Status (statusCode)
@@ -32,7 +33,7 @@ callerMessage err = case err of
 
 The sample messages deliberately omit raw HTTP requests. A transport exception may carry headers including the operator’s contact information. Keep the underlying cause available to the application, and use a short message for the user. The live client closes an unsuccessful response after reading its headers and preserves the status code and reason phrase. Asynchronous cancellation propagates to the caller and releases the response.
 
-For `execute`, `recentFilings` and `readPrimaryDocument`, a successful
+For `execute`, `recentFilings`, `filingHistory` and `readPrimaryDocument`, a successful
 response may omit `Content-Encoding` or use a single field with the coding
 `identity` or `gzip`. The coding is case-insensitive and may be surrounded by
 spaces or tabs. An empty field, repeated fields, coding lists and other
@@ -47,5 +48,5 @@ successful response body.
 
 The offline runner prints the recorded 429 through [`callerMessage`](../examples/Failures.hs).
 The [filing walkthrough](read-filing.md) shows a 403 from the archive and
-a successful result with no document. The [pinned API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/175c0dcaff648eaeb360ad418c8468b15ef1ae82/manual/README.md#choose-an-operation)
+a successful result with no document. The [pinned API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/df116d969cb99e3043c69b95b97ebd27339b88e0/manual/README.md#choose-an-operation)
 describes the pure interpreter that supplies the wrapped operation errors.

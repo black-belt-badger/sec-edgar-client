@@ -67,6 +67,7 @@ extra-doc-files:
     manual/company-facts.md
     manual/downstream.md
     manual/failures.md
+    manual/filing-history.md
     manual/frames.md
     manual/latest-annual-filing.md
     manual/live-setup.md
@@ -77,11 +78,16 @@ extra-doc-files:
     design/architecture.md
     examples/responses/README.md
 data-files:
+    examples/responses/CIK0000829224-submissions-001.json
+    examples/responses/CIK0000829224-submissions-002.json
     examples/responses/company_tickers.json
     examples/responses/companyconcept.json
     examples/responses/companyfacts.json
     examples/responses/frames.json
     examples/responses/recent-eight-k.json
+    examples/responses/submissions-history-short.json
+    examples/responses/submissions-history.json
+    examples/responses/submissions-no-history.json
     examples/responses/submissions.json
     examples/responses/primary-eight-k.htm
 
@@ -134,6 +140,7 @@ executable edgar-tutorials
       CompanyConcept
       CompanyFacts
       Failures
+      FilingHistory
       Frames
       LatestAnnual
       LiveSetup
@@ -165,11 +172,13 @@ test-suite spec
   main-is: Spec.hs
   other-modules:
       ClientSpec
+      FilingHistorySpec
       ReadFilingSpec
       TutorialSpec
       CompanyConcept
       CompanyFacts
       Failures
+      FilingHistory
       Frames
       LatestAnnual
       LiveSetup

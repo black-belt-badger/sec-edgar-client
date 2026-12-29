@@ -1,10 +1,13 @@
 # Package boundaries
 
-The [public API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/175c0dcaff648eaeb360ad418c8468b15ef1ae82/manual/README.md#choose-an-operation)
+The [public API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/df116d969cb99e3043c69b95b97ebd27339b88e0/manual/README.md#choose-an-operation)
 describes pure request preparation, response interpretation and filing
 URL construction in `sec-edgar-api`. The Client façade keeps HTTP
 execution separate and presents the prepared operation's result type
-in `IO (Either ClientError a)`.
+in `IO (Either ClientError a)`. For [full history](../manual/filing-history.md),
+the Client sequences the API's index and historical operations through
+`execute` and wraps failures in `HistoryError` with the source that failed.
+The API validates issuer-bound filenames and filing columns.
 
 One client shares its manager, User-Agent and monotonic scheduler across
 the data and archive hosts. The scheduler hands off at the transport

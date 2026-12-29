@@ -1,5 +1,11 @@
 # Development changelog
 
+## Unreleased
+
+- Add `filingHistory` and `HistoryError` for one issuer's recent rows and
+  advertised historical files. The [offline example](manual/filing-history.md)
+  uses the API Git pin and exercises incomplete retrieval.
+
 ## [0.1.0.0](https://hackage.haskell.org/package/sec-edgar-client-0.1.0.0) (2026-12-23)
 
 - Execute the five prepared EDGAR operations through a shared HTTPS

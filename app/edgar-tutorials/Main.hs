@@ -16,6 +16,7 @@ import SEC.Edgar.Operations (Frame(frameRows), Issuer(issuerCik), OperationError
 import CompanyConcept (assetsAtYearEnd)
 import CompanyFacts (catalogue, companyMeasures, income2024, shares2024)
 import Failures (callerMessage)
+import FilingHistory (recordedHistory)
 import Frames (assetsFrame, comparison, sourceFiling)
 import LatestAnnual (FilingLookup(..), latestAnnual, reportLines)
 import ReadFiling (firstEightK)
@@ -25,6 +26,7 @@ import TickerLookup (watchlist)
 main :: IO ()
 main = do
   readRecordedFiling
+  recordedHistory
   putStrLn "\nLatest annual filing"
   replies <- forM [tickerRoute, submissionsRoute, tickerRoute, conceptRoute, factsRoute, frameRoute, submissionsRoute] $
     \route -> do

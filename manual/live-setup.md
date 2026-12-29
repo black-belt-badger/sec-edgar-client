@@ -33,7 +33,7 @@ openConfiguredClient = do
         Right client -> Right client
 ```
 
-The constructor rejects blank values and bytes outside printable ASCII before any SEC request. The operator supplies accurate contact information. Store the resulting client in the application environment and reuse it across calls and threads. Use the same client for `Client.execute`, `Client.recentFilings`, and `Client.readPrimaryDocument`.
+The constructor rejects blank values and bytes outside printable ASCII before any SEC request. The operator supplies accurate contact information. Store the resulting client in the application environment and reuse it across calls and threads. Use the same client for `Client.execute`, `Client.recentFilings`, `Client.filingHistory`, and `Client.readPrimaryDocument`.
 
 ### Make the first live run explicit
 

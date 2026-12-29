@@ -6,6 +6,8 @@ module SEC.Edgar.Client.Internal
   , newClient
   , execute
   , recentFilings
+  , filingHistory
+  , HistoryError(..)
   , readPrimaryDocument
   , Clock(..)
   , Transport
@@ -37,7 +39,10 @@ import Network.HTTP.Types.Header (hContentEncoding, hUserAgent)
 import Network.HTTP.Types.Status (Status, statusIsSuccessful)
 import SEC.Edgar (Cik, Filing, documentUrl)
 import SEC.Edgar.Operations
-  (Operation, OperationError(UnsuccessfulStatus), interpretResponse, operationRequest, prepareSubmissions)
+  ( Operation, OperationError(UnsuccessfulStatus), interpretResponse, operationRequest
+  , historicalFileName, indexFiles, indexRecent, prepareHistoricalFile
+  , prepareSubmissions, prepareSubmissionsIndex
+  )
 
 -- | An HTTPS client with a shared manager, User-Agent and request scheduler.
 -- Reuse it across requests and threads.
@@ -203,6 +208,31 @@ execute client operation =
 -- in the order of the SEC's recent submissions rows.
 recentFilings :: Client -> Cik -> IO (Either ClientError [Filing])
 recentFilings client = execute client . prepareSubmissions
+
+-- | The first failed request in 'filingHistory', with its original cause.
+data HistoryError
+  = SubmissionsIndexError ClientError        -- ^ The issuer's root request failed.
+  | HistoricalFileError Text.Text ClientError -- ^ The named historical file failed.
+  deriving (Show)
+
+-- | Fetch the recent rows followed by every file advertised by the issuer,
+-- in descriptor order. Preserve source order and all overlapping accessions.
+-- An empty file list costs one request. Each request uses 'execute' on the
+-- same client. Stop at the first failure without returning partial rows.
+-- Asynchronous cancellation propagates to the caller.
+filingHistory :: Client -> Cik -> IO (Either HistoryError [Filing])
+filingHistory client cik = do
+  result <- execute client (prepareSubmissionsIndex cik)
+  case result of
+    Left err -> pure (Left (SubmissionsIndexError err))
+    Right index -> fetch [indexRecent index] (indexFiles index)
+  where
+    fetch batches [] = pure (Right (concat (reverse batches)))
+    fetch batches (file : rest) = do
+      result <- execute client (prepareHistoricalFile file)
+      case result of
+        Left err -> pure (Left (HistoricalFileError (historicalFileName file) err))
+        Right rows -> fetch (rows : batches) rest
 
 -- | Fetch the document at the validated archive URL. A successful response
 -- returns @Right (Just bytes)@ after the same body validation and content
