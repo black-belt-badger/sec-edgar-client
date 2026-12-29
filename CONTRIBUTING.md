@@ -76,6 +76,9 @@ installed-package [consumer](ci/Consumer.hs) and the offline tutorials from
 each archive. It prints the `.stack-work/verification` subdirectory retaining
 the archives, Haddocks and consumer binaries. It also runs
 `python3 ci/check-filing-plan.py --self-test` against offline plan fixtures.
+Both source distributions ship the filing plan checker for the
+[downstream replay](manual/downstream.md). The paired Haddock commands
+below use the separate Haskell tools plan.
 Verify the [actual external project](manual/downstream.md) separately when
 claiming an indexed or replacement dependency.
 The command `runghc scripts/Verify.hs` remains available for existing
@@ -180,7 +183,12 @@ same arguments when invoked through Stack with zlib available.
 
 ## Package and check Hackage documentation
 
-Use Linux, Python 3.12 or newer, `cmark-gfm`, cabal-install 3.16.1.0,
+This rehearsal uses the paired 0.1.0.0 sources. The
+[pinned fixture recipe](https://github.com/black-belt-badger/haskell-verification-tools/blob/3343d41ea514df9a37af570ab24595cf23b74a38/checks/haddock/replay.sh)
+records the public API and Client revisions and generates their Cabal
+source and Haddock archives.
+
+Use Linux, Stack 3.11.1, `cmark-gfm`, cabal-install 3.16.1.0,
 and GHC 9.10.3 with Haddock. Use the same candidate source tarballs
 for the documentation build and the packaging step. In a fresh scratch
 directory, unpack both Cabal source archives and set `packages:` in
@@ -204,26 +212,29 @@ ln -s sec-edgar-client-0.1.0.0-docs/client-internal "$client_internal_html/sec-e
 cabal haddock --offline -j2 --haddock-for-hackage --haddock-option=--pretty-html all
 ```
 
-Both source archives ship identical packaging and checking commands.
-Set `tool` to the path to `ci/package-docs.py` in either checkout or source
-extract, `source_dir` to the directory containing the Cabal source tarballs,
-and `output` to a separate, existing output directory.
+The Client ships `ci/package-docs` in both its Cabal and Stack source
+distributions. Set `tool` to its absolute path in the Client checkout or a
+Client source extract, `source_dir` to the directory containing the Cabal
+source tarballs, and `output` to a separate, existing output directory.
+The launcher uses the tools-only lock under `ci/haddock` and the SEC/EDGAR
+policy alongside it. First use can download and build the pinned tool.
+After setup, packing and link checking use local files.
 
 ```sh
-for package in sec-edgar-api sec-edgar-client; do
-  name="$package-0.1.0.0"
-  set --
-  if [ "$package" = sec-edgar-client ]; then
-    set -- --private-source "$client_internal_html/$name-docs/client-internal/src/SEC.Edgar.Client.Internal.html"
-  fi
-  python3 -B "$tool" pack "$source_dir/$name.tar.gz" \
-    "dist-newstyle/$name-docs.tar.gz" "$output/$name-docs.tar.gz" "$@"
-done
-
 for locale in C C.utf8; do
-  LC_ALL="$locale" PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 python3 -B "$tool" check \
-    "$output/sec-edgar-api-0.1.0.0-docs.tar.gz" \
-    "$output/sec-edgar-client-0.1.0.0-docs.tar.gz" --regression
+  mkdir -p "$output/$locale"
+  for package in sec-edgar-api sec-edgar-client; do
+    name="$package-0.1.0.0"
+    set -- --base-version 4.20.2.0
+    if [ "$package" = sec-edgar-client ]; then
+      set -- "$@" --private-source "$client_internal_html/$name-docs/client-internal/src/SEC.Edgar.Client.Internal.html"
+    fi
+    LC_ALL="$locale" bash "$tool" pack "$source_dir/$name.tar.gz" \
+      "dist-newstyle/$name-docs.tar.gz" "$output/$locale/$name-docs.tar.gz" "$@"
+  done
+  LC_ALL="$locale" bash "$tool" check \
+    "$output/$locale/sec-edgar-api-0.1.0.0-docs.tar.gz" \
+    "$output/$locale/sec-edgar-client-0.1.0.0-docs.tar.gz" --regression
 done
 ```
 

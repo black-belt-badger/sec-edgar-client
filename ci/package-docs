@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+tool_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/haddock" && pwd)
+plan=(--stack-yaml "$tool_dir/stack.yaml" --system-ghc --no-install-ghc --lock-file error-on-write)
+snapshot=$(stack "${plan[@]}" path --snapshot-install-root)
+tool="$snapshot/bin/haddock-bundles"
+
+if [[ ! -x "$tool" ]]; then
+  stack "${plan[@]}" build --no-copy-bins haddock-bundles
+fi
+
+exec "$tool" --policy "$tool_dir/policy.json" "$@"

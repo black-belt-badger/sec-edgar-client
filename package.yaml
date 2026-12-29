@@ -30,8 +30,10 @@ extra-doc-files:
 extra-source-files:
   - scripts/*.hs
   - ci/*.hs
-  - ci/package-docs.py
-  - ci/doc_links.py
+  - ci/package-docs
+  - ci/haddock/policy.json
+  - ci/haddock/stack.yaml
+  - ci/haddock/stack.yaml.lock
   - ci/archive-read/stack.yaml
   - ci/archive-read/stack.yaml.lock
   - ci/check-filing-plan.py
