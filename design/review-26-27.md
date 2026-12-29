@@ -98,8 +98,9 @@ file was also compared with its Git blob, and the manifest inventories
 record explicit directory counts by producer. The consumed snapshots
 retain the checked-in Client Stack API pin.
 
-Use the documented `ci/package-docs.py pack` and `check --regression`
-commands from the unpacked archives. The run's `stack-replay.sh`,
+This run used the packaging and regression commands from the
+[contributor guide at the recorded revision](https://github.com/black-belt-badger/sec-edgar-client/blob/061e63193e21484027085b337c7b46586a2c84af/CONTRIBUTING.md#package-and-check-hackage-documentation).
+The run's `stack-replay.sh`,
 `probe-final.sh` and `cabal-replay.sh` record the exact local setup.
 The full logs, plans, compiled consumers and replays are under the shared
 run directory. `final/paired-origins.json` records the successful Cabal

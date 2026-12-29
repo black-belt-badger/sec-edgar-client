@@ -1,0 +1,46 @@
+{
+  "pairedPrefix": "sec-edgar-",
+  "packages": [
+    {
+      "name": "sec-edgar-api",
+      "publicModules": ["SEC.Edgar", "SEC.Edgar.Operations"],
+      "pathsPage": "src/Paths_sec_edgar_api.html",
+      "privateLink": {
+        "file": "src/SEC.Edgar.Internal.html",
+        "page": "SEC-Edgar.html",
+        "requiredLink": "src/SEC.Edgar.Internal.html",
+        "oldTarget": "SEC-Edgar-Internal.html"
+      },
+      "crossLinks": []
+    },
+    {
+      "name": "sec-edgar-client",
+      "publicModules": ["SEC.Edgar.Client"],
+      "pathsPage": "src/Paths_sec_edgar_client.html",
+      "privateLink": {
+        "file": "src/SEC.Edgar.Client.Internal.html",
+        "page": "src/SEC.Edgar.Client.html",
+        "requiredLink": "SEC.Edgar.Client.Internal.html",
+        "oldTarget": "/package/$package/docs/SEC-Edgar-Client-Internal.html",
+        "identifier": "SEC.Edgar.Client.Internal"
+      },
+      "crossLinks": [
+        {
+          "page": "SEC-Edgar-Client.html",
+          "package": "sec-edgar-api",
+          "target": "SEC-Edgar-Operations.html#t:Operation"
+        }
+      ]
+    }
+  ],
+  "requiredAssets": [
+    "LICENSE", "README.md", "manual/README.md", "doc-index.html", "doc-index.json",
+    "haddock-bundle.min.js", "quick-jump.min.js", "quick-jump.css", "linuwial.css",
+    "src/highlight.js", "src/style.css"
+  ],
+  "baseMethods": {
+    "Data-Eq": ["-47--61-", "-61--61-"],
+    "Data-Ord": ["-60-", "-60--61-", "-62-", "-62--61-", "compare", "max", "min"],
+    "Prelude": ["show", "showList", "showsPrec"]
+  }
+}
