@@ -107,6 +107,31 @@ on Linux x86-64 with Stack 3.11.1, GHC 9.10.3, Java 21, curl and tar. See
 `design/pacing/README.md` for the model bounds, pinned downloads and Hspec
 examples. Building and testing the Haskell package needs no model checker.
 
+### Check the Python inventory
+
+The GHC 9.10.3 verification job scans the Git index and the exact Cabal
+and Stack archives admitted by the source checker. Stage intended changes
+before running the inventory, including hidden files. Unstaged edits can
+affect the archives but are outside the Git scan.
+
+```sh
+runghc ci/Verify.hs --python-guard
+```
+
+The tools-only [Stack plan](ci/python-guard/stack.yaml) pins the
+[shared Haskell guard](https://github.com/black-belt-badger/haskell-verification-tools/tree/c1c7c9ee3c836aaab9975f8d2d08b8297e173105/python-guard).
+The verifier writes `python-guard.jsonl` in the printed evidence directory.
+The [reviewed baseline](.python-guard.jsonl) records the filing-plan checker,
+its self-test, and the downstream replay examples. Reduce the baseline in
+the same change that retires a file or invocation. [Client #41](https://github.com/black-belt-badger/sec-edgar-client/issues/41)
+owns the filing-plan migration.
+
+Local checks use HEAD unless `PYTHON_GUARD_BASE` names a fetched full commit
+ID. The PR head and proposed merge both compare with the PR base. Main
+pushes compare with the previous tip and manual runs with fetched main.
+The initial adoption recognizes only the reviewed pre-guard commit and
+requires the matching baseline blob.
+
 ## Review a source archive
 
 Use the reviewed checkout on Linux with GHC 9.10.3, Stack 3.11.1,

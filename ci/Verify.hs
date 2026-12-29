@@ -3,12 +3,12 @@
 module Main (main) where
 
 import Control.Exception (bracket, finally)
-import Control.Monad (forM_, unless)
+import Control.Monad (forM_, unless, when)
 import qualified Data.ByteString as Bytes
 import Data.List (isInfixOf, isPrefixOf, isSuffixOf)
 import System.Directory
 import System.Environment (getArgs, getEnv, lookupEnv, setEnv, unsetEnv)
-import System.Exit (ExitCode(..), die)
+import System.Exit (ExitCode(..), die, exitSuccess)
 import System.FilePath
 import System.IO (BufferMode(NoBuffering), IOMode(WriteMode), hClose, hSetBuffering, readFile', withBinaryFile)
 import System.Posix.Temp (mkdtemp)
@@ -24,10 +24,12 @@ main = do
   setEnv "GHC_ENVIRONMENT" "-"
   mapM_ unsetEnv ["GHC_PACKAGE_PATH", "STACK_YAML", "TAR_OPTIONS", "GZIP"]
   args <- getArgs
+  let guardOnly = args == ["--python-guard"]
   version <- case args of
     [] -> pure "9.10.3"
+    ["--python-guard"] -> pure "9.10.3"
     [v] | v `elem` supported -> pure v
-    _ -> die ("Usage: runghc ci/Verify.hs [" ++ unwords supported ++ "]")
+    _ -> die ("Usage: runghc ci/Verify.hs [--python-guard | " ++ unwords supported ++ "]")
   forM_ [("ghc", version), ("stack", "3.11.1"), ("cabal", "3.16.1.0")] $ \(tool, wanted) -> do
     actual <- output tool ["--numeric-version"]
     require (actual == wanted) ("Expected " ++ tool ++ " " ++ wanted ++ ", found " ++ actual)
@@ -57,19 +59,29 @@ main = do
   generated <- Bytes.readFile cabalFile
   require (generated == manifest) ("Regenerate " ++ cabalFile ++ " with Hpack 0.39.6")
   callProcess "cabal" ["check"]
-  callProcess "python3" ["-B", "ci/check-filing-plan.py", "--self-test"]
+  unless guardOnly $
+    callProcess "python3" ["-B", "ci/check-filing-plan.py", "--self-test"]
   callProcess "cabal" ["sdist", "--output-directory=" ++ cabalDir]
   expectedFiles <- map (dropDotSlash . normalise) . lines <$> output "cabal" ["sdist", "--list-only"]
   let inventory = work </> "expected-files.txt"
   writeFile inventory (unlines expectedFiles)
-  cabalArchives <- filter (".tar.gz" `isSuffixOf`) <$> listDirectory cabalDir
-  cabalArchive <- case cabalArchives of
-    [name] -> pure (cabalDir </> name)
-    _ -> die "Expected one Cabal archive for the input budget fixtures"
+  cabalArchive <- oneArchive cabalDir
+  stackArchive <- oneArchive stackDir
   let archiveChecker = work </> "review-archive"
   stack ["exec", "--package", "zlib", "--", "ghc", "--make", "-Wall", "-Wcompat", "-Werror",
          "-package=zlib", "-ici", "-outputdir", work </> "archive-checker-objects",
          "-o", archiveChecker, "ci/ReviewArchive.hs"]
+  let archives = [stackArchive, cabalArchive]
+      top = dropExtension . dropExtension . takeFileName
+  forM_ archives $ \archive -> do
+    let name = top archive
+        staged = takeDirectory archive </> "staged"
+    require ((package ++ "-") `isPrefixOf` name) ("Unexpected archive name " ++ archive)
+    callProcess "sha256sum" [archive]
+    callProcess archiveChecker ["--check-source", root, name, inventory, archive, staged]
+  when (version == "9.10.3") $
+    callProcess "runghc" ["ci/PythonGuard.hs", work, cabalArchive, stackArchive]
+  when guardOnly exitSuccess
   callProcess archiveChecker ["--self-test"]
   verifyArchiveReads root archiveChecker inventory cabalArchive
   stack testArgs
@@ -77,20 +89,14 @@ main = do
   let packagePath = if version == "9.10.3" then "." else "../.."
       packageEntry = "  - " ++ packagePath
   require (length (filter (== packageEntry) config) == 1) "Unexpected Stack project package path"
-  forM_ [stackDir, cabalDir] $ \dir -> do
-    archives <- filter (".tar.gz" `isSuffixOf`) <$> listDirectory dir
-    archive <- case archives of
-      [name] -> pure (dir </> name)
-      _ -> die ("Expected one source archive in " ++ dir)
-    let name = dropExtension (dropExtension (takeFileName archive))
+  forM_ archives $ \archive -> do
+    let dir = takeDirectory archive
+        name = top archive
         staged = dir </> "staged"
         src = staged </> name
         archiveProject = dir </> "stack.yaml"
         unpackedStack = callProcess "stack" . (stackArgs archiveProject ++)
         askStack = output "stack" . (stackArgs archiveProject ++)
-    require ((package ++ "-") `isPrefixOf` name) ("Unexpected archive name " ++ archive)
-    callProcess "sha256sum" [archive]
-    callProcess archiveChecker ["--check-source", root, name, inventory, archive, staged]
     writeFile archiveProject (unlines [if line == packageEntry then "  - staged/" ++ name else line | line <- config])
     copyFile (project ++ ".lock") (archiveProject ++ ".lock")
     withCurrentDirectory dir $ unpackedStack testArgs
@@ -102,6 +108,13 @@ main = do
     installRoot <- askStack ["path", "--local-install-root"]
     verifyConsumer dir src snapshotDB installedDB installRoot
   putStrLn ("Verified both archive consumers at Git revision " ++ revision)
+
+oneArchive :: FilePath -> IO FilePath
+oneArchive dir = do
+  archives <- filter (".tar.gz" `isSuffixOf`) <$> listDirectory dir
+  case archives of
+    [name] -> pure (dir </> name)
+    _ -> die ("Expected one source archive in " ++ dir)
 
 -- Build the shared harness with its own compiler, independently of the
 -- matrix compiler used to review the candidate package and its archives.
