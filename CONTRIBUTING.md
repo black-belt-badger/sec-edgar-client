@@ -73,7 +73,10 @@ the GHC 9.10.3 executable.
 It builds with warnings as errors, runs the seeded Hspec suite
 in the checkout and in both source archives, builds Haddock, and runs an
 installed-package [consumer](ci/Consumer.hs) and the offline tutorials from
-each archive. It prints the `.stack-work/verification` subdirectory retaining
+each archive. The installed tutorial must report failed output on `/dev/full`
+and a closed pipe. GNU `timeout` also sends Ctrl-C while a full pipe has no
+active reader. The tutorial must stop without waiting for a drain.
+The verifier prints the `.stack-work/verification` subdirectory retaining
 the archives, Haddocks and consumer binaries. It also runs
 `python3 ci/check-filing-plan.py --self-test` against offline plan fixtures.
 Both source distributions ship the filing plan checker for the

@@ -2,6 +2,7 @@
 
 module Main (main) where
 
+import Control.Exception (bracket, finally)
 import Control.Monad (forM_, unless)
 import qualified Data.ByteString as Bytes
 import Data.List (isInfixOf, isPrefixOf, isSuffixOf)
@@ -9,10 +10,10 @@ import System.Directory
 import System.Environment (getArgs, getEnv, lookupEnv, setEnv, unsetEnv)
 import System.Exit (ExitCode(..), die)
 import System.FilePath
-import System.IO (IOMode(WriteMode), readFile', withBinaryFile)
+import System.IO (BufferMode(NoBuffering), IOMode(WriteMode), hClose, hSetBuffering, readFile', withBinaryFile)
 import System.Posix.Temp (mkdtemp)
 import System.Process
-  ( CreateProcess(std_err, std_out), StdStream(UseHandle), callProcess, proc
+  ( CreateProcess(std_err, std_out), StdStream(UseHandle), callProcess, createPipe, proc
   , readProcess, readProcessWithExitCode, waitForProcess, withCreateProcess
   )
 
@@ -169,12 +170,26 @@ verifyConsumer dir source snapshotDB installedDB installRoot = do
 verifyTutorial :: FilePath -> FilePath -> IO ()
 verifyTutorial dir tutorial = do
   callProcess tutorial []
-  -- A short redirected transcript can stay buffered until the RTS exits.
   let diagnostic = dir </> "tutorial-stderr.txt"
-  code <- withBinaryFile "/dev/full" WriteMode $ \sink ->
-    withBinaryFile diagnostic WriteMode $ \errors ->
-      withCreateProcess (proc tutorial []) {std_out = UseHandle sink, std_err = UseHandle errors} $
-        \_ _ _ child -> waitForProcess child
-  message <- readFile' diagnostic
-  require (code == ExitFailure 1 && "stdout" `isInfixOf` message)
-    ("Expected edgar-tutorials to report refused stdout, got " ++ show code ++ " and " ++ show message)
+      run sink command = withBinaryFile diagnostic WriteMode $ \errors ->
+        withCreateProcess command {std_out = UseHandle sink, std_err = UseHandle errors} $
+          \_ _ _ child -> waitForProcess child
+      refused sink = do
+        code <- run sink (proc tutorial [])
+        message <- readFile' diagnostic
+        require (code == ExitFailure 1 && "stdout" `isInfixOf` message)
+          ("Expected edgar-tutorials to report refused stdout, got " ++ show code ++ " and " ++ show message)
+      withPipe = bracket createPipe (\(reader, writer) -> hClose reader `finally` hClose writer)
+  withBinaryFile "/dev/full" WriteMode refused
+  withPipe $ \(reader, writer) -> hClose reader >> refused writer
+  -- Keep the reader open but idle. A retry of a buffered write at shutdown
+  -- would require the watchdog's SIGKILL instead of exiting on SIGINT.
+  withPipe $ \(_, writer) -> do
+    hSetBuffering writer NoBuffering
+    let chunk = Bytes.replicate 65536 0
+        fill = do
+          remaining <- Bytes.hPutNonBlocking writer chunk
+          unless (Bytes.length remaining == Bytes.length chunk) fill
+    fill
+    code <- run writer (proc "timeout" ["--preserve-status", "--signal=INT", "--kill-after=3s", "1s", tutorial])
+    require (code == ExitFailure 130) ("Expected Ctrl-C to stop the blocked tutorial, got " ++ show code)

@@ -2,13 +2,14 @@
 
 module Main (main) where
 
-import Control.Monad (forM)
+import Control.Monad (forM, unless)
 import qualified Data.ByteString.Lazy as Bytes
 import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Text.IO as Text
 import Network.HTTP.Types.Status (status200, status403, status429)
 import System.Exit (die)
-import System.IO (hFlush, stdout)
+import System.IO (BufferMode(NoBuffering), hFlush, hIsTerminalDevice, hSetBuffering, stdout)
+import System.IO.Error (catchIOError, ioeGetHandle)
 import SEC.Edgar (parseCik)
 import SEC.Edgar.Client (ClientError(ResponseError), execute)
 import SEC.Edgar.Client.Internal (clientWithTransport)
@@ -25,7 +26,18 @@ import RecordedSession
 import TickerLookup (watchlist)
 
 main :: IO ()
-main = do
+main = tutorial `catchIOError` reportFailure
+  where
+    -- The runtime treats an uncaught broken pipe as a successful exit.
+    reportFailure err
+      | ioeGetHandle err == Just stdout = die (show err)
+      | otherwise = ioError err
+
+tutorial :: IO ()
+tutorial = do
+  -- Avoid retrying a blocked pipe flush during shutdown after Ctrl-C.
+  terminal <- hIsTerminalDevice stdout
+  unless terminal (hSetBuffering stdout NoBuffering)
   readRecordedFiling
   recordedHistory
   putStrLn "\nLatest annual filing"
