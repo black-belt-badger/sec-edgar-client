@@ -3,7 +3,7 @@ packages: .
 source-repository-package
   type: git
   location: https://github.com/black-belt-badger/sec-edgar-api.git
-  tag: df116d969cb99e3043c69b95b97ebd27339b88e0
+  tag: 8add567aad7d500335524f9a0f35ea761e9e9bc7
 
 source-repository-package
   type: git

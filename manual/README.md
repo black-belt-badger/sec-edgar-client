@@ -23,7 +23,7 @@ session. Live setup is an opt-in application step.
 
 Import `SEC.Edgar.Client` from the main `sec-edgar-client` library. Import
 `Cik`, `Filing` and their accessors from `SEC.Edgar`. The [public API
-guide at the pinned revision](https://github.com/black-belt-badger/sec-edgar-api/blob/df116d969cb99e3043c69b95b97ebd27339b88e0/manual/README.md#choose-an-operation)
+guide at the pinned revision](https://github.com/black-belt-badger/sec-edgar-api/blob/8add567aad7d500335524f9a0f35ea761e9e9bc7/manual/README.md#choose-an-operation)
 describes the prepared operations in `SEC.Edgar.Operations`.
 Preparation, response interpretation and filing URL construction are pure.
 

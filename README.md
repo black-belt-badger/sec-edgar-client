@@ -35,7 +35,7 @@ browse the [tutorials and public interface](https://github.com/black-belt-badger
 The development archive for [Client #30](https://github.com/black-belt-badger/sec-edgar-client/issues/30)
 also runs `filingHistory` against two advertised files and checks a missing
 file and malformed rows. This needs the bundled Stack pin to
-[API df116d96](https://github.com/black-belt-badger/sec-edgar-api/tree/df116d969cb99e3043c69b95b97ebd27339b88e0).
+[API 8add567a](https://github.com/black-belt-badger/sec-edgar-api/tree/8add567aad7d500335524f9a0f35ea761e9e9bc7).
 The released 0.1.0.0 pair has only the recent submissions caller.
 
 ## Contribute

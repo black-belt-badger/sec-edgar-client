@@ -58,7 +58,7 @@ overlapping accessions so callers can compare conflicting metadata. It
 does no date sorting. An explicit empty list costs one GET, as shown for
 CIK 123. A missing list fails index validation.
 
-The [pinned API](https://github.com/black-belt-badger/sec-edgar-api/blob/df116d969cb99e3043c69b95b97ebd27339b88e0/manual/README.md#read-advertised-submissions-files)
+The [pinned API](https://github.com/black-belt-badger/sec-edgar-api/blob/8add567aad7d500335524f9a0f35ea761e9e9bc7/manual/README.md#read-advertised-submissions-files)
 validates each name against the issuer and prepares its submissions URL.
 The amendment in file 002 uses issuer `829224` in its document URL despite
 the different accession prefix. No primary documents are downloaded.

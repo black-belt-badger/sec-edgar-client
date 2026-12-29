@@ -2,7 +2,7 @@
 --
 -- Import @SEC.Edgar@ for filing types and @SEC.Edgar.Operations@ for the
 -- prepared GETs and their decoders.
--- <https://github.com/black-belt-badger/sec-edgar-api/blob/df116d969cb99e3043c69b95b97ebd27339b88e0/manual/README.md#choose-an-operation Public API request guide>.
+-- <https://github.com/black-belt-badger/sec-edgar-api/blob/8add567aad7d500335524f9a0f35ea761e9e9bc7/manual/README.md#choose-an-operation Public API request guide>.
 --
 -- Create a 'Client' with 'newClient' before making live calls. Supply an
 -- organization and monitored contact email in the User-Agent. 'execute',

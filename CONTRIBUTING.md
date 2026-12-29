@@ -47,7 +47,7 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 (`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
 
 The [Stack plan](stack.yaml) and its [lock](stack.yaml.lock) pin
-`sec-edgar-api-0.1.0.0` to [reviewed draft revision `df116d96`](https://github.com/black-belt-badger/sec-edgar-api/tree/df116d969cb99e3043c69b95b97ebd27339b88e0).
+`sec-edgar-api-0.1.0.0` to [landed revision `8add567a`](https://github.com/black-belt-badger/sec-edgar-api/tree/8add567aad7d500335524f9a0f35ea761e9e9bc7).
 This development pin supplies the history operations from
 [API #39](https://github.com/black-belt-badger/sec-edgar-api/pull/39).
 The indexed API with the same version lacks them. Build this Client with

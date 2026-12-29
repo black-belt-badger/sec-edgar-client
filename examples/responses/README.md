@@ -8,7 +8,7 @@ Run the [offline tutorials](../../README.md#read-a-filing-offline) to read these
 
 ## Filing history
 
-Four files match the [API fixtures at df116d96](https://github.com/black-belt-badger/sec-edgar-api/tree/df116d969cb99e3043c69b95b97ebd27339b88e0/examples/responses)
+Four files match the [API fixtures at 8add567a](https://github.com/black-belt-badger/sec-edgar-api/tree/8add567aad7d500335524f9a0f35ea761e9e9bc7/examples/responses)
 byte for byte. `submissions-history.json` retains four columns from the
 two recorded recent rows. Its advertised list and the responses
 `CIK0000829224-submissions-001.json` and `CIK0000829224-submissions-002.json`

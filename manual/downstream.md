@@ -104,7 +104,7 @@ for [#30](https://github.com/black-belt-badger/sec-edgar-client/issues/30),
 run `runghc scripts/Tutorials.hs` at its root. The [history lesson](filing-history.md)
 shows the expected GETs, rows and two failed reads. Use the bundled Stack
 plan and lock. This Client needs API
-[`df116d969cb99e3043c69b95b97ebd27339b88e0`](https://github.com/black-belt-badger/sec-edgar-api/tree/df116d969cb99e3043c69b95b97ebd27339b88e0).
+[`8add567aad7d500335524f9a0f35ea761e9e9bc7`](https://github.com/black-belt-badger/sec-edgar-api/tree/8add567aad7d500335524f9a0f35ea761e9e9bc7).
 Both source versions still say 0.1.0.0. The indexed pair above supports
 the earlier 8-K example and lacks the history operations.
 
@@ -167,7 +167,7 @@ client="$release_dir/sec-edgar-client-0.1.0.0"
   run_filing_project "$git_app"
   cd "$git_app"
   python3 "$checker" \
-    --api-git df116d969cb99e3043c69b95b97ebd27339b88e0 \
+    --api-git 8add567aad7d500335524f9a0f35ea761e9e9bc7 \
     --client-git 58b354eee58c0c5c11260df798d261ce42b13418
 )
 ```
