@@ -9,8 +9,12 @@ import System.Directory
 import System.Environment (getArgs, getEnv, lookupEnv, setEnv, unsetEnv)
 import System.Exit (ExitCode(..), die)
 import System.FilePath
+import System.IO (IOMode(WriteMode), readFile', withBinaryFile)
 import System.Posix.Temp (mkdtemp)
-import System.Process (callProcess, readProcess, readProcessWithExitCode)
+import System.Process
+  ( CreateProcess(std_err, std_out), StdStream(UseHandle), callProcess, proc
+  , readProcess, readProcessWithExitCode, waitForProcess, withCreateProcess
+  )
 
 main :: IO ()
 main = do
@@ -151,7 +155,7 @@ verifyConsumer dir source snapshotDB installedDB installRoot = do
       -- Name-based lookup can select the private sublibrary on older GHCs.
       enabled = ["-package-id", publicUnit] ++ concatMap (\name -> ["-package", name])
         ["base", "sec-edgar-api", "bytestring", "http-types", "text"]
-  callProcess (installRoot </> "bin/edgar-tutorials") []
+  verifyTutorial dir (installRoot </> "bin/edgar-tutorials")
   createDirectory consumer
   copyFile (source </> "ci/Consumer.hs") (consumer </> "Main.hs")
   withCurrentDirectory consumer $ do
@@ -161,3 +165,16 @@ verifyConsumer dir source snapshotDB installedDB installRoot = do
     writeFile "Hidden.hs" "module Hidden where\nimport SEC.Edgar.Client.Internal ()\n"
     (code, out, err) <- readProcessWithExitCode "ghc" (ghcArgs ++ enabled ++ ["-fno-code", "Hidden.hs"]) ""
     require (code /= ExitSuccess && all (`isInfixOf` err) ["hidden", "SEC.Edgar.Client.Internal"]) (out ++ err)
+
+verifyTutorial :: FilePath -> FilePath -> IO ()
+verifyTutorial dir tutorial = do
+  callProcess tutorial []
+  -- A short redirected transcript can stay buffered until the RTS exits.
+  let diagnostic = dir </> "tutorial-stderr.txt"
+  code <- withBinaryFile "/dev/full" WriteMode $ \sink ->
+    withBinaryFile diagnostic WriteMode $ \errors ->
+      withCreateProcess (proc tutorial []) {std_out = UseHandle sink, std_err = UseHandle errors} $
+        \_ _ _ child -> waitForProcess child
+  message <- readFile' diagnostic
+  require (code == ExitFailure 1 && "stdout" `isInfixOf` message)
+    ("Expected edgar-tutorials to report refused stdout, got " ++ show code ++ " and " ++ show message)

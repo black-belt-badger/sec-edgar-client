@@ -8,6 +8,7 @@ import qualified Data.List.NonEmpty as NonEmpty
 import qualified Data.Text.IO as Text
 import Network.HTTP.Types.Status (status200, status403, status429)
 import System.Exit (die)
+import System.IO (hFlush, stdout)
 import SEC.Edgar (parseCik)
 import SEC.Edgar.Client (ClientError(ResponseError), execute)
 import SEC.Edgar.Client.Internal (clientWithTransport)
@@ -74,6 +75,7 @@ main = do
   either (putStrLn . callerMessage) (const (die "Expected a failed request")) result
   putStrLn "\nVirtual transport starts in milliseconds"
   print . map (`div` 1000000) =<< finish
+  hFlush stdout
 
 readRecordedFiling :: IO ()
 readRecordedFiling = do
