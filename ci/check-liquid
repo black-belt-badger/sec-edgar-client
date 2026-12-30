@@ -155,6 +155,13 @@ cat "$work/control/"{one,zero}.log > "$work/control/conflict.log"
 if verdict "$work/control/conflict.log"; then fail 'accepted conflicting verdicts'; fi
 echo 'Controls: GHC accepted zero, Liquid Haskell rejected zero and accepted one'
 
+# Validate both historical plans with the repository's existing origin checker.
+ghc --make "${db[@]}" -i -package base -package aeson -package bytestring \
+  -package containers -package directory -package filepath -package unix \
+  -package-id "$(unit cabal-origin)" -outputdir "$work/origins-objects" \
+  ci/CheckFilingPlan.hs -o "$work/check-filing-origins" > "$work/origins-build.log" 2>&1 ||
+  { cat "$work/origins-build.log" >&2; fail 'could not build filing origin checker'; }
+
 # Use Cabal's actual component dependency sets, or the direct invocation's units.
 run_context() {
   local context=$1 packages=$2 out=$work/$1
@@ -172,9 +179,7 @@ run_context() {
       origin=(--api-git 8add567aad7d500335524f9a0f35ea761e9e9bc7
               --client-git 58b354eee58c0c5c11260df798d261ce42b13418)
     fi
-    (cd "$historical" && runghc "${db[@]}" -package base -package aeson -package bytestring \
-      -package containers -package directory -package filepath -package unix \
-      -package-id "$(unit cabal-origin)" "$root/ci/CheckFilingPlan.hs" "${origin[@]}") > "$out/origins.log"
+    (cd "$historical" && "$work/check-filing-origins" "${origin[@]}") > "$out/origins.log"
     jq -er '.["install-plan"][] | select(.["component-name"]=="exe:filing-replay") | .depends[]' \
       "$historical_plan" > "$out/units"
   elif [[ -z $packages ]]; then
