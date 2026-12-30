@@ -48,8 +48,7 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 (`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
 
 The [Stack plan](stack.yaml) and compiler matrix lock
-[sec-edgar-api 0.1.2.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.2.0)
-from Hackage. This version supplies the corrected legacy primary-document URLs. The first run
+[published sec-edgar-api 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0). It supplies the complete-submission operations used by this development version. The first run
 needs network access to download the locked dependencies. Tests,
 tutorials and consumer checks replay local responses.
 
@@ -141,7 +140,7 @@ development headers (`zlib1g-dev` on Debian and Ubuntu).
 ```sh
 review_dir="$(mktemp -d)"
 cabal sdist --output-directory="$review_dir"
-sha256sum "$review_dir/sec-edgar-client-0.1.2.0.tar.gz"
+sha256sum "$review_dir/sec-edgar-client-0.1.3.0.tar.gz"
 ```
 
 Set `archive` to the artifact under review and `expected_sha256` to its
@@ -154,7 +153,7 @@ with room for the archive. From the same checkout, run this rehearsal.
   stack --system-ghc --no-install-ghc --lock-file error-on-write \
     exec --package zlib -- runghc -package=zlib -ici ci/ReviewArchive.hs \
     "$archive" "$expected_sha256" "$review_dir/source"
-  cd "$review_dir/source/sec-edgar-client-0.1.2.0"
+  cd "$review_dir/source/sec-edgar-client-0.1.3.0"
   stack --system-ghc --no-install-ghc --lock-file error-on-write \
     test --run-tests --rerun-tests --ghc-options="-Wall -Wcompat -Werror" \
     --test-arguments=--seed=9124 --haddock --no-haddock-deps \

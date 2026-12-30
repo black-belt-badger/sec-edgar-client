@@ -8,7 +8,8 @@ module SEC.Edgar.Client.Internal
   , recentFilings
   , filingHistory
   , HistoryError(..)
-  , readPrimaryDocument
+  , readPrimaryDocument, readCompleteSubmission
+  , CompleteSubmission, completeFiling, completeUrl, completeBytes
   , Clock(..)
   , Transport
   , clientWithTransport
@@ -41,6 +42,7 @@ import SEC.Edgar (Cik, Filing, documentUrl)
 import SEC.Edgar.Operations
   ( Operation, OperationError(UnsuccessfulStatus), interpretResponse, operationRequest
   , historicalFileName, indexFiles, indexRecent, prepareHistoricalFile
+  , prepareCompleteSubmissionIndex, completeSubmissionUrl, prepareCompleteSubmission
   , prepareSubmissions, prepareSubmissionsIndex
   )
 
@@ -246,6 +248,35 @@ readPrimaryDocument client filing = case documentUrl filing of
     if statusIsSuccessful status
       then Right (Just body)
       else Left (UnsuccessfulStatus status)
+
+-- | The requested filing, index-advertised source URL and all decoded bytes.
+data CompleteSubmission = CompleteSubmission Filing Text.Text Lazy.ByteString
+  deriving (Eq, Show)
+
+-- | Filing whose accession was checked against the returned submission.
+completeFiling :: CompleteSubmission -> Filing
+completeFiling (CompleteSubmission filing _ _) = filing
+
+-- | Verified complete-text URL from the filing index.
+completeUrl :: CompleteSubmission -> Text.Text
+completeUrl (CompleteSubmission _ url _) = url
+
+-- | Content-decoded bytes, with original wrappers, exhibits and line endings.
+completeBytes :: CompleteSubmission -> Lazy.ByteString
+completeBytes (CompleteSubmission _ _ bytes) = bytes
+
+-- | Retrieve the filing index, then the advertised complete submission. A
+-- successful call makes two paced GETs even when the primary name is blank.
+-- Stop at the first failure. Both requests use this client's normal identity,
+-- decoding, cancellation and one-attempt policy.
+readCompleteSubmission :: Client -> Filing -> IO (Either ClientError CompleteSubmission)
+readCompleteSubmission client filing = do
+  indexed <- execute client (prepareCompleteSubmissionIndex filing)
+  case indexed of
+    Left err -> pure (Left err)
+    Right link -> do
+      body <- execute client (prepareCompleteSubmission link)
+      pure (CompleteSubmission filing (completeSubmissionUrl link) <$> body)
 
 executeRequest
   :: Client

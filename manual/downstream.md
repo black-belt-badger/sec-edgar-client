@@ -137,7 +137,7 @@ recorded** SHA-256 values. Use the same functions and checker as above.
 For a Client compatible with the signed API, test just the Client
 replacement in a fresh directory. The original 0.1.0.0 history rehearsal needed the paired development API.
 The published Client 0.1.1.0 supports indexed API 0.1.1.0. The current
-checkout requires API 0.1.2.0 or later within the 0.1 series for legacy filing links.
+checkout requires API 0.1.3.0 or later within the 0.1 series for complete submissions.
 The commands and checker in this section target the 0.1.0.0 archives. Copy and hash just `client.tar.gz`, list only that archive
 on the added `packages` line and pass only
 `--client-archive client.tar.gz "$client_sha"`. For an API replacement
@@ -155,7 +155,7 @@ Discard the evidence if a replacement check falls back to the index.
 
 ## Use the public Git pair for development
 
-The current [Stack plan](../stack.yaml) uses API 0.1.2.0 from Hackage. The [Cabal Git example](../examples/downstream/cabal.project.git)
+The current [Stack plan](../stack.yaml) pins the API 0.1.3.0 development commit. The [Cabal Git example](../examples/downstream/cabal.project.git)
 pins both repositories, including an older Client baseline. Neither proves
 use of the indexed pair. This checks the earlier 8-K caller. Use the
 published fixtures for this baseline and the Git plan from **this revision**

@@ -63,3 +63,33 @@ packaged runner supplies the recordings through internal test support. Try
 the [standalone Cabal application](downstream.md) to replay the same
 selection with public imports, or see [live setup](live-setup.md) to
 configure an identifying User-Agent for a live caller.
+
+## Read a complete submission
+
+Given a validated filing and a configured Client, retrieve the index and its
+advertised complete submission in two GETs. An empty primary filename does
+not affect this operation. The result retains the filing and source URL.
+The API can then select a document without issuing any further requests.
+
+```haskell
+import SEC.Edgar (accession)
+import SEC.Edgar.Client
+import SEC.Edgar.Submission
+
+-- client and filing come from the normal Client setup and filing history.
+firstDocument client filing = do
+  result <- readCompleteSubmission client filing
+  pure $ do
+    entire <- either (Left . show) Right result
+    parsed <- parseSubmission (accession (completeFiling entire)) (completeBytes entire)
+    pure (completeUrl entire, documentBlock <$> selectDocument 1 parsed)
+```
+
+Run `stack test --ta "--match complete"` for the offline request
+and extraction examples. The Starbucks fixture preserves the original
+accession, nine sequence numbers, types and request paths. It uses short
+replacement payloads and an adjusted complete-text size. For the original
+152,901 bytes, set `EDGAR_REPLAY_DIR` to a directory containing the recorded
+`0000887557-96-000023-index.htm` and `0000887557-96-000023.txt` from the
+[filing study](https://github.com/black-belt-badger/black-belt-badger/issues/67#issuecomment-8202151499).
+Both runs use a scripted transport and a virtual clock.
