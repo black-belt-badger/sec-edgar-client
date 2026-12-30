@@ -133,19 +133,22 @@ archiveFixturesWith entryPoints = do
           mode <- fileMode <$> getFileStatus path
           unless (mode .&. 0o7777 == wanted .&. 0o7777) (fail "Staging did not use fresh file permissions")
 
-    let extraPaths = ["file-" ++ show n | n <- [(1 :: Int)..127]]
-        first127 = entry <> extraEntries (take 126 extraPaths)
-        all128 = entry <> extraEntries extraPaths
+    -- Keep the expected boundary independent of the parser's limit.
+    let extraPaths = ["file-" ++ show n | n <- [(1 :: Int)..255]]
+        withDirectory = directory <> entry <> extraEntries (take 254 extraPaths)
+        filesOnly = entry <> extraEntries extraPaths
         extraEntries = Bytes.concat . map (\path -> regular ("package/" ++ path) Bytes.empty)
     forM_ extraPaths $ \path -> Bytes.writeFile (work </> path) Bytes.empty
-    writeTar ref (directory <> first127 <> end)
-    writeTar candidate (directory <> first127 <> end)
-    verifyAll ("README.md" : take 126 extraPaths) "128-including-directory"
-    writeTar ref (all128 <> end)
-    writeTar candidate (all128 <> end)
-    verifyAll ("README.md" : extraPaths) "128-files"
-    writeTar candidate (directory <> all128 <> end)
-    rejectFor ("README.md" : extraPaths) "129-including-directory" "Too many TAR archive members"
+    writeTar ref (withDirectory <> end)
+    writeTar candidate (withDirectory <> end)
+    verifyAll ("README.md" : take 254 extraPaths) "256-including-directory"
+    writeTar ref (filesOnly <> end)
+    writeTar candidate (filesOnly <> end)
+    verifyAll ("README.md" : extraPaths) "256-files"
+    writeTar candidate (directory <> filesOnly <> end)
+    rejectFor ("README.md" : extraPaths) "257-including-directory" "Too many TAR archive members"
+    writeTar candidate (filesOnly <> regular "package/overflow" Bytes.empty <> end)
+    rejectFor ("README.md" : extraPaths) "257-files" "Too many TAR archive members"
 
     let edgeMember = Bytes.replicate (16 * 1024 * 1024) 0
         exactMember = directory <> regular "package/README.md" edgeMember <> end
