@@ -191,17 +191,20 @@ run_context() {
   else
     for name in $packages; do unit "$name"; done > "$out/units"
   fi
-  # RecordedSession imports Cabal's generated data-file lookup. Copy the
-  # ordinary interface and retain its digest without counting it as owned code.
+  args=("${common[@]}" "${lh[@]}" -i"$out" -outputdir "$out" -ddump-types)
+  # Match Cabal's home unit so RecordedSession can load the generated Paths
+  # interface. The generated module is a dependency outside the owned inventory.
   if [[ $context == exe:edgar-tutorials || $context == test:spec ]]; then
-    local build generated
+    local build generated home_unit
     build=$(awk -v c="$context" '$1==c {print $2}' "$work/components")
     generated=$(find "$build/build" -name Paths_sec_edgar_client.hi)
     [[ -f $generated ]] || fail "missing or ambiguous generated interface for $context"
+    home_unit=$(jq -er --arg c "$context" '.["install-plan"][] |
+      select(.style=="local" and .["pkg-name"]=="sec-edgar-client" and .["component-name"]==$c) | .id' "$plan")
+    args+=(-this-unit-id "$home_unit")
     cp "$generated" "$out/"
     sha256sum "$out/Paths_sec_edgar_client.hi" >> "$out/generated.sha256"
   fi
-  args=("${common[@]}" "${lh[@]}" -i"$out" -outputdir "$out" -ddump-types)
   while read -r id; do args+=(-package-id "$id"); done < "$out/units"
   while read -r key mod file; do
     [[ $key == "$context" ]] || continue
