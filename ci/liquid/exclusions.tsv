@@ -11,3 +11,6 @@ verify	Main	verifyTutorial	Nonblocking pipe fill termination unproved
 filing-plan	Main	pin	Fixture assertion uses error on an invalid digest
 exe:edgar-tutorials	Main	tutorial	Word64 timing display division has unsupported numeric sort
 test:spec	ClientSpec	spec	Word64 cancellation-delay division has unsupported numeric sort
+test:spec	ClientSpec	wireBodySpec	Word8 fixture members have unsupported numeric sort
+test:spec	ClientSpec	gzipObject	Word8 fixture literal has unsupported numeric sort
+test:spec	TutorialSpec	spec	Scientific fixture comparisons have unsupported numeric sort

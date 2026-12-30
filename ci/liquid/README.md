@@ -69,9 +69,17 @@ Retain the directory locally. Commands and plans contain local paths.
 
 ## Activation limits
 
+Expect 29 owned sources, 28 in the source distribution, and 43 receipts
+across 17 contexts. The historical filing program and consumer each have
+two receipts for distinct installed dependency plans.
+
 The profile uses `--fast`, which disables polymorphic type application
-inference, and `--no-annotations`, which avoids generated HTML. Any positivity
-exceptions and [excluded bindings](exclusions.tsv) narrow the evidence.
+inference, and `--no-annotations`, which avoids generated HTML.
+The private Client module and ClientSpec disable positivity checking due to
+http-client's Request callbacks. The [excluded bindings](exclusions.tsv)
+include streaming/retry functions, test and tutorial expressions with
+unsupported numeric sorts, archive code and two verification helpers.
+Keep the ordinary checks for those behaviors.
 Exclusion comments are applied only to the staged copy. Both original and
 checked digests are retained. The receipt is for plugin activation in its
 recorded context. A zero count gives no constraint evidence, and a positive
