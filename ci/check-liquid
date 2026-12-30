@@ -228,13 +228,17 @@ run_context() {
       /^[^ ]/ {kind=""}
       kind && /^  [^ ]/ {print c "\t" m "\t" kind "\t" substr($0,3)}
       kind=="TYPE SIGNATURES" && /^  [^ ]/ {seen=1}
-      END {if (!seen) exit 1}
+      END {if (!seen && m!="SEC.Edgar.Client") exit 1}
     ' >> "$out/declarations.tsv" || fail "missing signatures for $mod"
     awk -v m="$mod" -v c="$context" '
       /^exports:/ {inside=1; next}
       /^direct module dependencies:/ {inside=0}
       inside { print c "\t" m "\t" substr($0,3) }
     ' "$out/$mod.interface" >> "$out/exports.tsv"
+    if [[ $mod == SEC.Edgar.Client ]]; then
+      grep -Fq 'SEC.Edgar.Client.Internal.readCompleteSubmission' "$out/$mod.interface" ||
+        fail 'public Client re-export missing'
+    fi
     count=$(verdict "$log") || fail "missing or conflicting verdict for $context $mod"
     printf '%s\t%s\t%s\t%s\t%s\n' "$context" "$mod" "$file" "$(sha256sum "$work/source/$file" | cut -d' ' -f1)" "$count" |
       tee -a "$out/receipts.tsv"
