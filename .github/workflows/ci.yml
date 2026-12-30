@@ -107,7 +107,7 @@ jobs:
             ~/.stack/pantry
             ~/.stack/stack.sqlite3
             ~/.stack/setup-exe-cache
-          key: stack-deps-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-stack-3.11.1-${{ hashFiles('package.yaml', 'stack.yaml', 'stack.yaml.lock', 'ci/stack/*.yaml', 'ci/stack/*.yaml.lock', 'ci/archive-read/stack.yaml', 'ci/archive-read/stack.yaml.lock', 'ci/python-guard/stack.yaml', 'ci/python-guard/stack.yaml.lock') }}
+          key: stack-deps-ubuntu-24.04-${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-stack-3.11.1-${{ hashFiles('package.yaml', 'stack.yaml', 'stack.yaml.lock', 'ci/stack/*.yaml', 'ci/stack/*.yaml.lock', 'ci/archive-read/stack.yaml', 'ci/archive-read/stack.yaml.lock', 'ci/python-guard/stack.yaml', 'ci/python-guard/stack.yaml.lock', 'ci/filing-plan/stack.yaml', 'ci/filing-plan/stack.yaml.lock') }}
       - name: Verify source package and archive consumers
         env:
           GIT_TERMINAL_PROMPT: '0'

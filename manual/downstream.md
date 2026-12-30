@@ -26,6 +26,7 @@ release_dir="$(mktemp -d)"
   cabal get sec-edgar-client-0.1.0.0
 )
 client="$release_dir/sec-edgar-client-0.1.0.0"
+filing_index="2026-12-23T20:56:35Z"
 
 new_filing_project() (
   set -eu
@@ -34,6 +35,7 @@ new_filing_project() (
   {
     echo 'packages: .'
     echo 'active-repositories: hackage.haskell.org'
+    printf 'index-state: %s\n' "$filing_index"
     sed -n '/^constraints:/,$p' "$client/examples/downstream/cabal.project.git"
   } > cabal.project
 )
@@ -74,25 +76,27 @@ exercises the Client send path with an injected transport and an archive
 
 Keep the shell variables above. From the root of **this revision** of the
 Client checkout or its unpacked source distribution, run the
-[plan checker](../ci/check-filing-plan.py) with Python 3.12 or newer.
-The published 0.1.0.0 archive predates this checker.
+[plan checker](../ci/check-filing-plan) with GHC 9.10.3 and Stack 3.11.1.
+Its [tools plan](../ci/filing-plan/stack.yaml) supplies the pinned Cabal plan reader.
+The first invocation can download and build it. The published 0.1.0.0 archive predates this checker.
 
 ```sh
-checker="$PWD/ci/check-filing-plan.py"
-(cd "$indexed" && python3 "$checker")
+checker="$PWD/ci/check-filing-plan"
+(cd "$indexed" && bash "$checker")
 ```
 
 The checker reads `dist-newstyle/cache/plan.json` in the project just run.
 It follows the public library IDs used by `filing-replay`, checks that the
 Client uses the same API and verifies both Client components. For the
-release, expect these sources and SHA-256 values.
+release, the checker verifies the pinned archive and Cabal descriptor
+digests selected by the signed index snapshot. Expect these archive digests.
 
 | Package | Source | SHA-256 |
 | --- | --- | --- |
 | sec-edgar-api 0.1.0.0 | Hackage `secure-repo`, `repo-tar` | `7a48265db0a9e1fa432a58925b8cb22d69418c79848a031af5cd3854f4d9904f` |
 | sec-edgar-client 0.1.0.0 | Hackage `secure-repo`, `repo-tar` | `5afaf652d9fdf69831f6c9ba45e579044671cf1d38e7723d6c74c7b685ab3976` |
 
-Record the index state printed by `cabal update`, compiler, checker output
+Record the project index state, compiler, checker output
 and replay results together. A plan alone only shows the selection. A
 matching version or successful replay alone cannot establish the source.
 Keep full plans, local paths and identifying headers out of public evidence.
@@ -127,7 +131,7 @@ recorded** SHA-256 values. Use the same functions and checker as above.
   printf '%s  api.tar.gz\n%s  client.tar.gz\n' "$api_sha" "$client_sha" | sha256sum --check
   echo 'packages: api.tar.gz client.tar.gz' >> cabal.project
   run_filing_project "$pair"
-  python3 "$checker" --api-archive api.tar.gz "$api_sha" --client-archive client.tar.gz "$client_sha"
+  bash "$checker" --api-archive api.tar.gz "$api_sha" --client-archive client.tar.gz "$client_sha"
 )
 ```
 
@@ -146,7 +150,7 @@ It must exit nonzero even if the API archive has the same version and bytes.
 Discard the evidence if a replacement check falls back to the index.
 
 ```sh
-(cd "$indexed" && python3 "$checker" --api-archive "$api_tar" "$api_sha")
+(cd "$indexed" && bash "$checker" --api-archive "$api_tar" "$api_sha")
 ```
 
 ## Use the public Git pair for development
@@ -164,9 +168,10 @@ client="$release_dir/sec-edgar-client-0.1.0.0"
   git_app="$(mktemp -d)"
   new_filing_project "$git_app"
   cp "$PWD/examples/downstream/cabal.project.git" "$git_app/cabal.project"
+  printf 'index-state: %s\n' "$filing_index" >> "$git_app/cabal.project"
   run_filing_project "$git_app"
   cd "$git_app"
-  python3 "$checker" \
+  bash "$checker" \
     --api-git 8add567aad7d500335524f9a0f35ea761e9e9bc7 \
     --client-git 58b354eee58c0c5c11260df798d261ce42b13418
 )
