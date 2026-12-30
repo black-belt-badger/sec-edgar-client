@@ -48,7 +48,7 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 (`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
 
 The [Stack plan](stack.yaml) and compiler matrix lock
-[the candidate API commit](https://github.com/black-belt-badger/sec-edgar-api/commit/5cad139667ba7f6bb697f79a9dc9cece187cfb7a). It supplies the complete-submission operations used by this development version. The first run
+[published sec-edgar-api 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0). It supplies the complete-submission operations used by this development version. The first run
 needs network access to download the locked dependencies. Tests,
 tutorials and consumer checks replay local responses.
 
