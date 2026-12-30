@@ -85,7 +85,7 @@ firstDocument client filing = do
     pure (completeUrl entire, documentBlock <$> selectDocument 1 parsed)
 ```
 
-Run `stack test --ta "--match complete submissions"` for the offline request
+Run `stack test --ta "--match complete"` for the offline request
 and extraction examples. The Starbucks fixture preserves the original
 accession, nine sequence numbers, types and request paths. It uses short
 replacement payloads and an adjusted complete-text size. For the original
