@@ -69,7 +69,7 @@ Retain the directory locally. Commands and plans contain local paths.
 
 ## Activation limits
 
-Expect 29 owned sources, 28 in the source distribution, and 43 receipts
+Expect 30 owned sources, 29 in the source distribution, and 43 receipts
 across 17 contexts. The historical filing program and consumer each have
 two receipts for distinct installed dependency plans.
 
