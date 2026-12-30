@@ -5,12 +5,12 @@
 
 packages:
 - completed:
-    hackage: sec-edgar-api-0.1.1.0@sha256:765d6455b3b61a9e9d8a1f1218def80db7f4f63099b4b39e7cc72ecd11b9eaa8,3910
+    hackage: sec-edgar-api-0.1.2.0@sha256:45d693d5ef0a608aae698c133d34fd8622638be558113c63c1f9ca44c9f84e46,4507
     pantry-tree:
-      sha256: e51a7756c2b33ee7efd26a616f1bbeba9fd5c9ba36a49dea5cc4f416464233e2
-      size: 3902
+      sha256: 6bfc026ba72d5bebddaa4e3e6f3462890214b75323d69591b7dd02b8c6aff211
+      size: 4956
   original:
-    hackage: sec-edgar-api-0.1.1.0
+    hackage: sec-edgar-api-0.1.2.0
 - completed:
     hackage: crypton-2.3.2@sha256:cfc39e0a18510e5c730308888e10d25b61528fb974629856be3650c352c26255,43837
     pantry-tree:

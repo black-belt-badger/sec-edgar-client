@@ -4,4 +4,4 @@ require-stack-version: "== 3.11.1"
 packages:
   - ../..
 extra-deps:
-  - sec-edgar-api-0.1.1.0@rev:0
+  - sec-edgar-api-0.1.2.0@rev:0

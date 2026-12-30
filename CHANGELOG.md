@@ -1,5 +1,11 @@
 # Development changelog
 
+## Unreleased
+
+- Require sec-edgar-api 0.1.2.0 or later within the 0.1 series for the five
+  verified legacy primary-document links. Direct reads still send one document
+  GET. Callers can explicitly resolve other legacy links through the filing index.
+
 ## 0.1.1.0
 
 - Add `filingHistory` and `HistoryError` for one issuer's recent rows and

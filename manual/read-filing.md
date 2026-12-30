@@ -31,6 +31,32 @@ function also returns `Right Nothing` when a filing has no document URL.
 See [other errors](failures.md) for invalid identity, transport failure
 and invalid submissions.
 
+### Legacy links displaying `0001.txt`
+
+With API 0.1.2.0, a direct `readPrimaryDocument` call uses the corrected
+document URL for the five verified rows in [API #65](https://github.com/black-belt-badger/sec-edgar-api/issues/65).
+It sends one document GET, including when a filing party and subject differ.
+For an unlisted row, the direct call uses the URL supplied by the filing
+and returns the archive's status if the GET fails.
+
+To verify a legacy link against its filing index first, import
+`preparePrimaryDocumentIndex` from `SEC.Edgar.Operations` and use the same
+Client for both requests:
+
+```haskell
+case preparePrimaryDocumentIndex filing of
+  Nothing -> Client.readPrimaryDocument client filing
+  Just operation -> do
+    result <- Client.execute client operation
+    case result of
+      Left err -> pure (Left err)
+      Right verified -> Client.readPrimaryDocument client verified
+```
+
+This costs one index GET for a row displaying `0001.txt`, then one document
+GET if the index identifies the primary document. An ambiguous or missing
+match returns `ResponseError (InvalidPayload …)` before any document GET.
+
 Copy or adapt `firstEightK` in your own application. It imports the public
 API and Client façades and leaves client construction to the caller. The
 packaged runner supplies the recordings through internal test support. Try

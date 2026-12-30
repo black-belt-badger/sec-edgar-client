@@ -48,9 +48,8 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 (`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
 
 The [Stack plan](stack.yaml) and compiler matrix lock
-[sec-edgar-api 0.1.1.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.1.0)
-from Hackage. This is the first indexed API with the history operations
-used by the Client. The first run
+[sec-edgar-api 0.1.2.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.2.0)
+from Hackage. This version supplies the corrected legacy primary-document URLs. The first run
 needs network access to download the locked dependencies. Tests,
 tutorials and consumer checks replay local responses.
 

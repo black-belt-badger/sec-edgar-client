@@ -2,22 +2,78 @@
 
 module ReadFilingSpec (spec) where
 
+import Control.Monad (forM_)
+import Data.Aeson (encode, object, (.=))
+import qualified Data.ByteString.Char8 as ASCII
+import Data.Text (Text)
+import qualified Data.Text as Text
 import Control.Exception (throwIO)
 import qualified Data.ByteString.Lazy as Bytes
 import Data.List (find)
 import Data.Word (Word64)
 import Network.HTTP.Client (HttpException(..), HttpExceptionContent(..), host, path)
-import Network.HTTP.Types.Status (Status, status200, status403, status503)
+import Network.HTTP.Types.Status (Status, status200, status403, status404, status503)
 import ReadFiling (firstEightK)
 import RecordedSession
-import SEC.Edgar (accession, parseCik)
+import SEC.Edgar (Filing, accession, parseCik)
 import SEC.Edgar.Client
 import SEC.Edgar.Client.Internal (clientWithTransport)
-import SEC.Edgar.Operations (OperationError(..), prepareTickerTable)
+import SEC.Edgar.Operations (OperationError(..), interpretResponse, prepareSubmissions, preparePrimaryDocumentIndex, prepareTickerTable)
 import Test.Hspec
 
 spec :: Spec
 spec = describe "reading primary documents" $ do
+  -- Expected paths come from the five sequence-1 index links in API issue 65.
+  forM_ legacyCases $ \(issuer, acc, typ, date, archivePath) ->
+    it ("reads the recorded primary document in one GET for " ++ archivePath) $ do
+      filing <- filingRow issuer acc typ date "0001.txt"
+      let route = Route "www.sec.gov" ("/Archives/edgar/data/" <> ASCII.pack archivePath) ""
+      (client, finish) <- scripted [(route, (status200, "document bytes"))]
+      result <- expectRight =<< readPrimaryDocument client filing
+      result `shouldBe` Just "document bytes"
+      finish `shouldReturn` [0]
+
+  it "returns the legacy document's 404 without a fallback GET" $ do
+    filing <- filingRow "829224" "0000017283-01-000271" "SC 13G/A" "2001-02-12" "0001.txt"
+    let route = Route "www.sec.gov" "/Archives/edgar/data/17283/000001728301000271/0000017283-01-000271-0001.txt" ""
+    (client, finish) <- scripted [(route, (status404, "missing"))]
+    expectResponseError (`shouldBe` UnsuccessfulStatus status404) =<< readPrimaryDocument client filing
+    finish `shouldReturn` [0]
+
+  forM_ ["0001032210-99-001374-d1.html", "nested/file.htm"] $ \name ->
+    it ("preserves the primary document path " ++ name) $ do
+      filing <- filingRow "789019" "0001032210-99-001374" "DEF 14A" "1999-09-28" (Text.pack name)
+      let route = Route "www.sec.gov" ("/Archives/edgar/data/789019/000103221099001374/" <> ASCII.pack name) ""
+      (client, finish) <- scripted [(route, (status200, "proxy"))]
+      result <- expectRight =<< readPrimaryDocument client filing
+      result `shouldBe` Just "proxy"
+      finish `shouldReturn` [0]
+
+  it "sends no GET for the December 1996 Starbucks 10-K" $ do
+    filing <- filingRow "829224" "0000887557-96-000023" "10-K" "1996-12-26" ""
+    (client, finish) <- scripted []
+    result <- expectRight =<< readPrimaryDocument client filing
+    result `shouldBe` Nothing
+    finish `shouldReturn` []
+
+  it "reads an unlisted legacy document after explicit index verification" $ do
+    filing <- filingRow "21344" "0000021344-00-000025" "10-Q" "2000-07-27" "0001.txt"
+    op <- expectJust (preparePrimaryDocumentIndex filing)
+    let directory = "/Archives/edgar/data/21344/000002134400000025/"
+        index = Route "www.sec.gov" (directory <> "0000021344-00-000025-index.htm") "legacy-index.htm"
+        document = Route "www.sec.gov" (directory <> "0000021344-00-000025-0001.txt") ""
+    html <- fixture index
+    (client, finish) <- scripted [(index, (status200, html)), (document, (status200, "verified"))]
+    verified <- expectRight =<< execute client op
+    result <- expectRight =<< readPrimaryDocument client verified
+    result `shouldBe` Just "verified"
+    finish `shouldReturn` [0, 125000000]
+    (invalidClient, invalidFinish) <- scripted [(index, (status200, "<html></html>"))]
+    expectResponseError (\err -> case err of
+      InvalidPayload _ -> pure ()
+      other -> expectationFailure (show other)) =<< execute invalidClient op
+    invalidFinish `shouldReturn` [0]
+
   it "takes the first readable 8-K in source order and shares request policy with a prepared GET" $ do
     cik <- expectJust (parseCik "829224")
     recent <- fixture recentEightKRoute
@@ -94,6 +150,24 @@ spec = describe "reading primary documents" $ do
         path request `shouldBe` "/Archives/edgar/data/829224/000000000126000001/sample.htm"
       _ -> expectationFailure (show result)
     finish `shouldReturn` [0, 125000000]
+
+legacyCases :: [(Text, Text, Text, Text, String)]
+legacyCases =
+  [ ("21344", "0000021344-00-000024", "10-Q", "2000-07-27", "21344/000002134400000024/0000021344-00-000024-0001.txt")
+  , ("51143", "0001005477-00-005771", "10-Q", "2000-08-14", "51143/000100547700005771/0001005477-00-005771-0001.txt")
+  , ("789019", "0001032210-00-500038", "10-Q", "2000-11-14", "789019/000103221000500038/0001032210-00-500038-0001.txt")
+  , ("320193", "0000950144-01-000951", "SC 13G/A", "2001-01-10", "320193/000095014401000951/0000950144-01-000951-0001.txt")
+  , ("829224", "0000017283-01-000271", "SC 13G/A", "2001-02-12", "17283/000001728301000271/0000017283-01-000271-0001.txt")
+  ]
+
+filingRow :: Text -> Text -> Text -> Text -> Text -> IO Filing
+filingRow issuer acc typ date name = do
+  cik <- expectJust (parseCik issuer)
+  let cols = object ["accessionNumber" .= [acc], "form" .= [typ],
+                     "filingDate" .= [date], "primaryDocument" .= [name]]
+      payload = encode (object ["cik" .= issuer, "filings" .= object ["recent" .= cols]])
+  [filing] <- expectRight (interpretResponse (prepareSubmissions cik) status200 payload)
+  pure filing
 
 singleFiling :: Bytes.ByteString -> Bytes.ByteString
 singleFiling documents =

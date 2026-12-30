@@ -16,3 +16,12 @@ are synthetic. `submissions-history-short.json` removes the second document
 cell from file 002. The Client adds a synthetic `submissions-no-history.json`
 for CIK 123 with an explicit empty file list. The [tutorial](../../manual/filing-history.md)
 also simulates a 404 for file 002.
+
+## Legacy primary document
+
+`legacy-index.htm` is a synthetic variant of the [API 0.1.2.0 Coca-Cola index excerpt](https://github.com/black-belt-badger/sec-edgar-api/blob/c8e0f2f647a2a75d035275c7458469e5dcf67111/test/fixtures/filing-index/0000021344-00-000024.htm).
+The accession ending in 000024 is changed to 000025 throughout so that only
+the index response supplies the tested document link. The direct-read tests
+use the five issuer, accession, form and target combinations from
+[API #65](https://github.com/black-belt-badger/sec-edgar-api/issues/65)
+with synthetic response bodies.
