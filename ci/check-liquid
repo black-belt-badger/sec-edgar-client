@@ -166,7 +166,7 @@ ghc --make "${db[@]}" -i -package base -package aeson -package bytestring \
 
 # Use Cabal's actual component dependency sets, or the direct invocation's units.
 run_context() {
-  local context=$1 packages=$2 out=$work/$1
+  local context=$1 packages=$2 out=$work/$1 failed_modules=0
   mkdir "$out"
   cp -R "$work/source" "$out/source"
   cd "$out/source"
@@ -230,10 +230,12 @@ run_context() {
       SEC.Edgar.Client.Internal|ClientSpec) flags+=(-fplugin-opt=LiquidHaskell:--no-positivity-check) ;;
     esac
     printf '%q ' ghc "${flags[@]}" "$file" > "$out/$mod.command"
-    timeout -k 5 150 ghc "${flags[@]}" "$file" > "$log" 2>&1 || {
-      tail -40 "$log" >&2
-      fail "$context $mod failed"
-    }
+    if ! timeout -k 5 150 ghc "${flags[@]}" "$file" > "$log" 2>&1; then
+      tail -20 "$log" >&2
+      echo "check-liquid: $context $mod failed; see $log" >&2
+      failed_modules=1
+      continue
+    fi
     # One fresh compiler process per source, one fresh interface and verdict.
     iface=$out/${mod//.//}.hi
     ghc --show-iface "$iface" > "$out/$mod.interface"
@@ -260,6 +262,7 @@ run_context() {
     printf '%s\t%s\t%s\t%s\t%s\n' "$context" "$mod" "$file" "$(sha256sum "$work/source/$file" | cut -d' ' -f1)" "$count" |
       tee -a "$out/receipts.tsv"
   done < "$profile/modules.tsv"
+  ((failed_modules == 0))
 }
 
 # Each background process has a private working directory and interface tree.
