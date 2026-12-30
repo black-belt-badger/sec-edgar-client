@@ -104,7 +104,7 @@ compressedLimit, expandedLimit, memberLimit, memberCountLimit :: Int
 compressedLimit = 33 * 1024 * 1024
 expandedLimit = 32 * 1024 * 1024
 memberLimit = 16 * 1024 * 1024
-memberCountLimit = 128
+memberCountLimit = 256
 
 -- Transfer ownership before reading through the descriptor. Keeping the
 -- initial binary open preserves the handle opener's interruption semantics.

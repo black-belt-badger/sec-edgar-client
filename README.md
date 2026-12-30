@@ -20,7 +20,7 @@ separate [live setup](https://github.com/black-belt-badger/sec-edgar-client/blob
 ## Read a filing offline
 
 From a checkout or an unpacked source distribution, install the
-[build prerequisites](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/CONTRIBUTING.md#build-prerequisites) and run this at
+[build prerequisites](https://github.com/black-belt-badger/sec-edgar-client/blob/main/CONTRIBUTING.md#build-prerequisites) and run this at
 the package root.
 
 ```sh
@@ -31,7 +31,7 @@ The LTS 24.67 Stack plan pins [published sec-edgar-api 0.1.3.0](https://hackage.
 first run downloads build dependencies. The tutorials use [bundled fixtures](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/examples/responses/README.md) for all SEC
 responses. Start with the [first readable 8-K](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/manual/read-filing.md),
 which shows document bytes, a missing document and an HTTP failure, or
-browse the [tutorials and public interface](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/manual/README.md).
+browse the [tutorials and public interface](https://github.com/black-belt-badger/sec-edgar-client/blob/main/manual/README.md).
 
 The filing-history example for [Client #30](https://github.com/black-belt-badger/sec-edgar-client/issues/30)
 also runs `filingHistory` against two advertised files and checks a missing
@@ -42,7 +42,7 @@ The released 0.1.0.0 pair has only the recent submissions caller.
 
 Contributors use AI-assisted software engineering (AI4SE) to develop and
 review changes. Humans and assistants follow the same issue, build and
-verification steps in the [contributor workflow](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/CONTRIBUTING.md).
+verification steps in the [contributor workflow](https://github.com/black-belt-badger/sec-edgar-client/blob/main/CONTRIBUTING.md).
 
-[Package boundaries](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/design/architecture.md) · [Development changelog](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/CHANGELOG.md) ·
+[Package boundaries](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/design/architecture.md) · [Development changelog](https://github.com/black-belt-badger/sec-edgar-client/blob/main/CHANGELOG.md) ·
 [Security reporting](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/SECURITY.md) · [MIT licence](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/LICENSE)

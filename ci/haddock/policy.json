@@ -3,7 +3,7 @@
   "packages": [
     {
       "name": "sec-edgar-api",
-      "publicModules": ["SEC.Edgar", "SEC.Edgar.Operations"],
+      "publicModules": ["SEC.Edgar", "SEC.Edgar.Operations", "SEC.Edgar.Submission"],
       "pathsPage": "src/Paths_sec_edgar_api.html",
       "privateLink": {
         "file": "src/SEC.Edgar.Internal.html",
