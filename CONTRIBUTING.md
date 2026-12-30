@@ -87,7 +87,7 @@ The command `runghc scripts/Verify.hs` remains available for existing
 automation and accepts the same optional compiler version.
 
 CI uses Ubuntu 24.04 and verifies the exact PR head and proposed merge on
-GHC 9.2.8, 9.4.8, 9.6.7, 9.8.4, 9.10.3 and 9.12.4. Push and manual jobs
+GHC 9.2.8, 9.4.8, 9.6.7, 9.8.4, 9.10.3, 9.12.4 and 9.12.5. Push and manual jobs
 check the triggering revision. To reproduce a job, check out its SHA,
 put the matching GHC and Haddock on `PATH`, and run, for example:
 
@@ -97,8 +97,11 @@ EXPECTED_SHA="$(git rev-parse HEAD)" runghc ci/Verify.hs 9.4.8
 
 With no compiler argument the verifier uses GHC 9.10.3 and `stack.yaml`.
 The other compilers use the [matrix plans](ci/stack/9.2.8.yaml) with checked-in
-locks for the same API revision. Update all six plans and regenerate the
-locks with Stack when changing the API pin. Record the head and merge
+locks for the same API revision. Update the plans and regenerate the locks
+with Stack when changing the API pin. GHC 9.12.5 uses the locked
+[LTS 25.3 plan](ci/stack/9.12.5.yaml), including the snapshot’s QuickCheck
+2.17.1.0. To check LTS 25.3, put GHC 9.12.5 on `PATH` and run
+`runghc ci/Verify.hs 9.12.5`. The default plan uses LTS 24.67. Record the head and merge
 SHAs, compilers, archive digests and verification results in the pull request.
 
 In a Git checkout, the separate pacing job runs `./ci/check-pacing`

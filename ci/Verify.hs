@@ -130,7 +130,7 @@ verifyArchiveReads root reviewer inventory archive = do
   tools ["exec", "check-archive-reads", "--", reviewer, root, top, inventory, archive]
 
 supported :: [String]
-supported = ["9.2.8", "9.4.8", "9.6.7", "9.8.4", "9.10.3", "9.12.4"]
+supported = ["9.2.8", "9.4.8", "9.6.7", "9.8.4", "9.10.3", "9.12.4", "9.12.5"]
 
 package :: String
 package = "sec-edgar-client"
