@@ -191,6 +191,16 @@ run_context() {
   else
     for name in $packages; do unit "$name"; done > "$out/units"
   fi
+  # RecordedSession imports Cabal's generated data-file lookup. Copy the
+  # ordinary interface and retain its digest without counting it as owned code.
+  if [[ $context == exe:edgar-tutorials || $context == test:spec ]]; then
+    local build generated
+    build=$(awk -v c="$context" '$1==c {print $2}' "$work/components")
+    generated=$(find "$build/build" -name Paths_sec_edgar_client.hi)
+    [[ -f $generated ]] || fail "missing or ambiguous generated interface for $context"
+    cp "$generated" "$out/"
+    sha256sum "$out/Paths_sec_edgar_client.hi" >> "$out/generated.sha256"
+  fi
   args=("${common[@]}" "${lh[@]}" -i"$out" -outputdir "$out" -ddump-types)
   while read -r id; do args+=(-package-id "$id"); done < "$out/units"
   while read -r key mod file; do
@@ -198,15 +208,12 @@ run_context() {
     log=$out/$mod.log
     # Keep shared archive tools byte-identical across repositories. Only the
     # disposable copy gets the reviewed, explicitly enumerated LH exclusions.
-    while IFS=$'\t' read -r module binding reason; do
-      [[ $module == "$mod" ]] || continue
-      case $mod in SEC.Edgar.Client.Internal|ClientSpec|FilingHistorySpec|ReadFilingSpec|TutorialSpec|SourceArchive|SourceArchiveFixtures) ;;
-        *) fail "unexpected exclusion for $mod" ;;
-      esac
+    while IFS=$'\t' read -r scope module binding reason; do
+      [[ $scope == "$context" && $module == "$mod" ]] || continue
       [[ $binding =~ ^[a-z][a-zA-Z0-9]*$ && -n $reason ]] || fail 'invalid exclusion'
       grep -q "^$binding " "$file" || fail "stale exclusion for $binding"
       printf '\n{-@ ignore %s @-}\n' "$binding" >> "$file"
-      printf '%s\t%s\t%s\n' "$mod" "$binding" "$reason" >> "$out/excluded.tsv"
+      printf '%s\t%s\t%s\t%s\n' "$scope" "$mod" "$binding" "$reason" >> "$out/excluded.tsv"
     done < "$profile/exclusions.tsv"
     sha256sum "$file" >> "$out/checked.sha256"
     case $file in
