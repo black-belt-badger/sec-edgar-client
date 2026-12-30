@@ -69,7 +69,7 @@ inputs | diff -u "$dist/prepared" - || fail 'profile changed, repeat --prepare'
 
 work=$(mktemp -d "$dist/pass.XXXXXXXX")
 echo "Evidence: $work"
-git rev-parse HEAD > "$work/revision"
+printf '%s\n' "$revision" > "$work/revision"
 cp "$plan" "$dist/prepared" "$work/"
 sha256sum ci/check-liquid ci/liquid/{modules.tsv,contexts,behaviors.tsv,exclusions.tsv} "$(command -v z3)" > "$work/driver.sha256"
 git ls-files -co --exclude-standard -- '*.hs' '*.lhs' '*.hs-boot' '*.hsc' | sort -u > "$work/tracked"
@@ -292,4 +292,6 @@ if audit "$work/omitted.tsv" > "$work/omission.diff"; then fail 'omitted executa
 grep -q '^-exe:edgar-tutorials[[:space:]]Main' "$work/omission.diff" || fail 'wrong missing invocation'
 cd "$root"
 inputs | diff -u "$work/prepared" - || fail 'inputs changed during the check'
+[[ $(git rev-parse HEAD) == "$revision" && -z $(git status --porcelain) ]] ||
+  fail 'checkout changed during activation'
 echo 'Activation complete. Omitted standalone edgar-tutorials detected. No domain proof claimed.'

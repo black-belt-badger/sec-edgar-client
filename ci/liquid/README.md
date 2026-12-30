@@ -22,8 +22,8 @@ export PATH="$tools/usr/bin:$PATH"
 ```
 
 From the repository root, populate Cabal's signed index and provision the
-profile once. This can access Hackage and the same pinned Quint tooling
-revision as the Submissions checker. Then run the offline check.
+profile once. This can access Hackage and the pinned Quint tooling
+revision used for Client pacing (identical quint-tlc tree). Then run the offline check.
 
 ```sh
 cabal update
