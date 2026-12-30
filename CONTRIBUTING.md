@@ -122,7 +122,7 @@ runghc ci/Verify.hs --python-guard
 The tools-only [Stack plan](ci/python-guard/stack.yaml) pins the
 [shared Haskell guard](https://github.com/black-belt-badger/haskell-verification-tools/tree/c1c7c9ee3c836aaab9975f8d2d08b8297e173105/python-guard).
 The verifier writes `python-guard.jsonl` in the printed evidence directory.
-The [reviewed baseline](.python-guard.jsonl) expects zero Python entries
+The [reviewed baseline](https://github.com/black-belt-badger/sec-edgar-client/blob/44ff71c740cc56b203f9b93340fbe925e1358ce7/.python-guard.jsonl) expects zero Python entries
 in the Git index and both archives. [Client #41](https://github.com/black-belt-badger/sec-edgar-client/issues/41)
 records the filing-plan migration.
 
