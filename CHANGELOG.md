@@ -1,9 +1,11 @@
 # Development changelog
 
-## 0.1.3.0 (in development)
+## 0.1.3.0
 
 - Retrieve the complete submission, with filing identity and its advertised
-  source URL, even when the primary filename is empty.
+  source URL, even when the primary filename is empty. [Client #50](https://github.com/black-belt-badger/sec-edgar-client/issues/50)
+- Require sec-edgar-api >= 0.1.3.0 and < 0.2. All other dependency bounds
+  carry forward from published Client 0.1.2.0.
 
 ## 0.1.2.0
 

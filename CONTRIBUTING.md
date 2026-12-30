@@ -48,7 +48,7 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 (`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
 
 The [Stack plan](stack.yaml) and compiler matrix lock
-[published sec-edgar-api 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0). It supplies the complete-submission operations used by this development version. The first run
+[published sec-edgar-api 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0). It supplies the complete-submission operations used by Client 0.1.3.0. The first run
 needs network access to download the locked dependencies. Tests,
 tutorials and consumer checks replay local responses.
 
@@ -298,8 +298,9 @@ the published fixtures to check both indexed libraries.
 For [candidate preparation (#4)](https://github.com/black-belt-badger/sec-edgar-client/issues/4),
 record the tested revisions, archive digests, offline tutorials and
 [candidate replay](manual/downstream.md#check-candidate-archives). Check the
-intended pair. For Client 0.1.2.0, verify that Cabal selects the indexed API 0.1.2.0 from the Client
-archive and rejects a constraint forcing API 0.1.1.0. After a
+intended pair. For Client 0.1.3.0, verify that Cabal selects indexed API 0.1.3.0 for the Client
+archive and rejects a constraint forcing API 0.1.2.0. Replay the recorded
+complete submission offline, including its source URL and all nine document blocks. After a
 separately approved publication, verify the downloadable digest, documentation,
 tag and all filing outcomes with both packages from the index. Uploads,
 publication and tags require explicit maintainer approval.
