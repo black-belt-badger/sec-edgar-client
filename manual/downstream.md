@@ -26,6 +26,7 @@ release_dir="$(mktemp -d)"
   cabal get sec-edgar-client-0.1.0.0
 )
 client="$release_dir/sec-edgar-client-0.1.0.0"
+filing_index="2026-12-23T20:56:35Z"
 
 new_filing_project() (
   set -eu
@@ -34,6 +35,7 @@ new_filing_project() (
   {
     echo 'packages: .'
     echo 'active-repositories: hackage.haskell.org'
+    printf 'index-state: %s\n' "$filing_index"
     sed -n '/^constraints:/,$p' "$client/examples/downstream/cabal.project.git"
   } > cabal.project
 )
@@ -42,7 +44,7 @@ run_filing_project() (
   set -eu
   cd "$1"
   fixtures="$client/examples/responses"
-  cabal build filing-replay --index-state=2026-12-23T20:56:35Z
+  cabal build filing-replay
   cabal run --offline filing-replay -- \
     "$fixtures/recent-eight-k.json" "$fixtures/primary-eight-k.htm" "$fixtures/submissions.json"
   cabal exec --offline -- runghc -i "$client/ci/Consumer.hs" "$fixtures/company_tickers.json"
@@ -94,7 +96,7 @@ digests selected by the signed index snapshot. Expect these archive digests.
 | sec-edgar-api 0.1.0.0 | Hackage `secure-repo`, `repo-tar` | `7a48265db0a9e1fa432a58925b8cb22d69418c79848a031af5cd3854f4d9904f` |
 | sec-edgar-client 0.1.0.0 | Hackage `secure-repo`, `repo-tar` | `5afaf652d9fdf69831f6c9ba45e579044671cf1d38e7723d6c74c7b685ab3976` |
 
-Record the index state printed by `cabal update`, compiler, checker output
+Record the project index state, compiler, checker output
 and replay results together. A plan alone only shows the selection. A
 matching version or successful replay alone cannot establish the source.
 Keep full plans, local paths and identifying headers out of public evidence.
@@ -166,6 +168,7 @@ client="$release_dir/sec-edgar-client-0.1.0.0"
   git_app="$(mktemp -d)"
   new_filing_project "$git_app"
   cp "$PWD/examples/downstream/cabal.project.git" "$git_app/cabal.project"
+  printf 'index-state: %s\n' "$filing_index" >> "$git_app/cabal.project"
   run_filing_project "$git_app"
   cd "$git_app"
   bash "$checker" \
