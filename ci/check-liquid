@@ -61,6 +61,8 @@ case "${1:-}" in
   '') ;;
   *) fail 'usage: ci/check-liquid [--prepare]' ;;
 esac
+[[ -z $(git status --porcelain) ]] || fail 'activation requires a clean checkout'
+revision=$(git rev-parse HEAD)
 [[ -f $dist/prepared ]] || fail 'run ci/check-liquid --prepare first'
 for mode in indexed git; do
   [[ ! -e $dist/historical-$mode/cabal.project.local ]] || fail "remove $mode history overrides"
