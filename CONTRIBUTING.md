@@ -65,10 +65,9 @@ runghc ci/Verify.hs
 runghc scripts/Tutorials.hs
 ```
 
-The verifier requires Python 3.12 or newer for the filing plan self-test and
-a Linux C compiler (`cc`) for the archive read probe. The archive read tool
-uses GHC 9.10.3 independently of the matrix compiler. When another GHC leads
-`PATH`, set `SEC_EDGAR_VERIFY_TOOLS_GHC_BIN` to the directory containing
+The verifier needs a Linux C compiler (`cc`) for the archive read probe.
+The archive read and filing plan checks use GHC 9.10.3 independently of the
+matrix compiler. When another GHC leads `PATH`, set `SEC_EDGAR_VERIFY_TOOLS_GHC_BIN` to the directory containing
 the GHC 9.10.3 executable.
 It builds with warnings as errors, runs the seeded Hspec suite
 in the checkout and in both source archives, builds Haddock, and runs an
@@ -78,7 +77,7 @@ and a closed pipe. GNU `timeout` also sends Ctrl-C while a full pipe has no
 active reader. The tutorial must stop without waiting for a drain.
 The verifier prints the `.stack-work/verification` subdirectory retaining
 the archives, Haddocks and consumer binaries. It also runs
-`python3 ci/check-filing-plan.py --self-test` against offline plan fixtures.
+`bash ci/check-filing-plan --self-test` against offline plan fixtures.
 Both source distributions ship the filing plan checker for the
 [downstream replay](manual/downstream.md). The paired Haddock commands
 below use the separate Haskell tools plan.
@@ -121,10 +120,9 @@ runghc ci/Verify.hs --python-guard
 The tools-only [Stack plan](ci/python-guard/stack.yaml) pins the
 [shared Haskell guard](https://github.com/black-belt-badger/haskell-verification-tools/tree/c1c7c9ee3c836aaab9975f8d2d08b8297e173105/python-guard).
 The verifier writes `python-guard.jsonl` in the printed evidence directory.
-The [reviewed baseline](.python-guard.jsonl) records the filing-plan checker,
-its self-test, and the downstream replay examples. Reduce the baseline in
-the same change that retires a file or invocation. [Client #41](https://github.com/black-belt-badger/sec-edgar-client/issues/41)
-owns the filing-plan migration.
+The [reviewed baseline](.python-guard.jsonl) expects zero Python entries
+in the Git index and both archives. [Client #41](https://github.com/black-belt-badger/sec-edgar-client/issues/41)
+records the filing-plan migration.
 
 Local checks use HEAD unless `PYTHON_GUARD_BASE` names a fetched full commit
 ID. The PR head and proposed merge both compare with the PR base. Main

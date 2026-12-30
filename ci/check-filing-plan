@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+tool_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+if [[ -n ${SEC_EDGAR_VERIFY_TOOLS_GHC_BIN:-} ]]; then
+  export PATH="$SEC_EDGAR_VERIFY_TOOLS_GHC_BIN:$PATH"
+fi
+plan=(--stack-yaml "$tool_dir/filing-plan/stack.yaml" --system-ghc --no-install-ghc --lock-file error-on-write)
+db=$(stack "${plan[@]}" path --snapshot-pkg-db)
+if ! ghc-pkg --package-db="$db" latest cabal-origin >/dev/null 2>&1; then
+  stack "${plan[@]}" build --no-copy-bins cabal-origin
+fi
+# Keep the downstream project's cwd. Expose the registered packages to GHC.
+exec stack "${plan[@]}" exec -- runghc -package=cabal-origin -package=aeson \
+  -Wall -Wcompat -Werror "$tool_dir/CheckFilingPlan.hs" "$@"

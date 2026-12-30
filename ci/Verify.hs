@@ -60,7 +60,7 @@ main = do
   require (generated == manifest) ("Regenerate " ++ cabalFile ++ " with Hpack 0.39.6")
   callProcess "cabal" ["check"]
   unless guardOnly $
-    callProcess "python3" ["-B", "ci/check-filing-plan.py", "--self-test"]
+    callProcess "bash" ["ci/check-filing-plan", "--self-test"]
   callProcess "cabal" ["sdist", "--output-directory=" ++ cabalDir]
   expectedFiles <- map (dropDotSlash . normalise) . lines <$> output "cabal" ["sdist", "--list-only"]
   let inventory = work </> "expected-files.txt"
