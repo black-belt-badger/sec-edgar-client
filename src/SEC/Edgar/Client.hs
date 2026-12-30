@@ -18,7 +18,10 @@
 -- historical file, returning 'HistoryError' on an incomplete traversal.
 -- 'readPrimaryDocument' returns @Right (Just bytes)@
 -- on success, or @Right Nothing@ without an archive request when the filing
--- has no document URL.
+-- has no document URL. A direct read uses the URL supplied by the API, including
+-- its five verified legacy corrections. To resolve a legacy link from its filing
+-- index first, execute the API's @preparePrimaryDocumentIndex@ operation and
+-- pass the returned filing to 'readPrimaryDocument'.
 --
 -- 'newClient' rejects blank identities and bytes outside printable ASCII with
 -- 'InvalidIdentity'. 'TransportError' carries the HTTP exception for failed

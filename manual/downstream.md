@@ -155,7 +155,7 @@ Discard the evidence if a replacement check falls back to the index.
 
 ## Use the public Git pair for development
 
-The current [Stack plan](../stack.yaml) uses API 0.1.1.0 from Hackage. The [Cabal Git example](../examples/downstream/cabal.project.git)
+The current [Stack plan](../stack.yaml) uses API 0.1.2.0 from Hackage. The [Cabal Git example](../examples/downstream/cabal.project.git)
 pins both repositories, including an older Client baseline. Neither proves
 use of the indexed pair. This checks the earlier 8-K caller. Use the
 published fixtures for this baseline and the Git plan from **this revision**

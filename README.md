@@ -26,7 +26,7 @@ the package root.
 runghc scripts/Tutorials.hs
 ```
 
-The Stack plan selects [sec-edgar-api 0.1.1.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.1.0). The
+The Stack plan selects [sec-edgar-api 0.1.2.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.2.0). The
 first run downloads build dependencies. The tutorials use [bundled fixtures](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/examples/responses/README.md) for all SEC
 responses. Start with the [first readable 8-K](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/manual/read-filing.md),
 which shows document bytes, a missing document and an HTTP failure, or
