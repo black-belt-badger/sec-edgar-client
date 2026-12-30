@@ -4,7 +4,8 @@ require-stack-version: "== 3.11.1"
 packages:
   - .
 extra-deps:
-  - sec-edgar-api-0.1.2.0
+  - git: https://github.com/black-belt-badger/sec-edgar-api.git
+    commit: 5cad139667ba7f6bb697f79a9dc9cece187cfb7a
   - crypton-2.3.2
   - crypton-asn1-encoding-0.11.0
   - crypton-asn1-parse-0.10.0

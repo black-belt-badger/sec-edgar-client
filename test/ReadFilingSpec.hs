@@ -7,12 +7,14 @@ import Data.Aeson (encode, object, (.=))
 import qualified Data.ByteString.Char8 as ASCII
 import Data.Text (Text)
 import qualified Data.Text as Text
-import Control.Exception (throwIO)
+import Control.Exception (AsyncException(ThreadKilled), throwIO)
+import System.Environment (lookupEnv)
+import qualified SEC.Edgar.Submission as Submission
 import qualified Data.ByteString.Lazy as Bytes
 import Data.List (find)
 import Data.Word (Word64)
 import Network.HTTP.Client (HttpException(..), HttpExceptionContent(..), host, path)
-import Network.HTTP.Types.Status (Status, status200, status403, status404, status503)
+import Network.HTTP.Types.Status (Status, status200, status206, status403, status404, status503)
 import ReadFiling (firstEightK)
 import RecordedSession
 import SEC.Edgar (Filing, accession, parseCik)
@@ -150,6 +152,69 @@ spec = describe "reading primary documents" $ do
         path request `shouldBe` "/Archives/edgar/data/829224/000000000126000001/sample.htm"
       _ -> expectationFailure (show result)
     finish `shouldReturn` [0, 125000000]
+
+  describe "complete submissions" $ do
+    let acc = "0000887557-96-000023"
+        directory = "/Archives/edgar/data/829224/000088755796000023/"
+        index = Route "www.sec.gov" (directory <> "0000887557-96-000023-index.htm") ""
+        document = Route "www.sec.gov" (directory <> "0000887557-96-000023.txt") ""
+        filing = filingRow "829224" acc "10-K" "1996-12-26" ""
+        fixturePair = do
+          -- A local corpus can supply the original 152,901 bytes and unmodified index.
+          corpus <- lookupEnv "EDGAR_REPLAY_DIR"
+          let (indexFile, textFile) = case corpus of
+                Just dir -> (dir ++ "/0000887557-96-000023-index.htm", dir ++ "/0000887557-96-000023.txt")
+                Nothing -> ("test/fixtures/complete/starbucks.htm", "test/fixtures/complete/starbucks.txt")
+          (,) <$> Bytes.readFile indexFile <*> Bytes.readFile textFile
+        invalid (InvalidPayload _) = pure ()
+        invalid err = expectationFailure (show err)
+    it "reads the blank-name 1996 filing in two paced GETs and preserves all nine documents" $ do
+      row <- filing
+      (html, bytes) <- fixturePair
+      (client, finish) <- scripted [(index,(status200,html)), (document,(status200,bytes))]
+      result <- expectRight =<< readCompleteSubmission client row
+      completeFiling result `shouldBe` row
+      completeUrl result `shouldBe` "https://www.sec.gov/Archives/edgar/data/829224/000088755796000023/0000887557-96-000023.txt"
+      completeBytes result `shouldBe` bytes
+      sub <- expectRight (Submission.parseSubmission (accession (completeFiling result)) (completeBytes result))
+      map Submission.sequenceNumber (Submission.submissionDocuments sub) `shouldBe` [1..9]
+      fmap Submission.documentType (Submission.selectDocument 1 sub) `shouldBe` Just "10-K"
+      finish `shouldReturn` [0,125000000]
+    it "stops at a partial or unrelated index and retains HTTP or validation failures on the text GET" $ do
+      row <- filing
+      (html, bytes) <- fixturePair
+      (partial, finishIndex) <- scripted [(index,(status206,html))]
+      expectResponseError invalid =<< readCompleteSubmission partial row
+      finishIndex `shouldReturn` [0]
+      (unrelated, finishUnrelated) <- scripted [(index,(status200,"<html>other filing</html>"))]
+      expectResponseError invalid =<< readCompleteSubmission unrelated row
+      finishUnrelated `shouldReturn` [0]
+      forM_ [(status403,bytes,(\e -> e `shouldBe` UnsuccessfulStatus status403)),
+             (status206,bytes,invalid),(status200,Bytes.drop 1 bytes,invalid)] $ \(status,body,check) -> do
+        (client, finish) <- scripted [(index,(status200,html)), (document,(status,body))]
+        expectResponseError check =<< readCompleteSubmission client row
+        finish `shouldReturn` [0,125000000]
+    it "propagates cancellation and preserves an archive transport error on the second request" $ do
+      row <- filing
+      (html, _) <- fixturePair
+      let failingClient raise = do
+            clock <- virtualClock
+            (send, finish) <- replay clock [(index,(status200,html)), (document,(status200,""))]
+            let transport req started = do
+                  reply <- send req started
+                  if path req == directory <> "0000887557-96-000023.txt" then raise req else pure reply
+            client <- expectRight =<< clientWithTransport exampleIdentity clock transport
+            pure (client, finish)
+      (cancelled, finishCancel) <- failingClient (const (throwIO ThreadKilled))
+      readCompleteSubmission cancelled row `shouldThrow` (== ThreadKilled)
+      finishCancel `shouldReturn` [0,125000000]
+      (failed, finishFail) <- failingClient (\req -> throwIO (HttpExceptionRequest req ConnectionTimeout))
+      failure <- readCompleteSubmission failed row
+      case failure of
+        Left (TransportError (HttpExceptionRequest req ConnectionTimeout)) ->
+          path req `shouldBe` directory <> "0000887557-96-000023.txt"
+        _ -> expectationFailure (show failure)
+      finishFail `shouldReturn` [0,125000000]
 
 legacyCases :: [(Text, Text, Text, Text, String)]
 legacyCases =

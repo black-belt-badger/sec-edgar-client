@@ -1,5 +1,10 @@
 # Development changelog
 
+## 0.1.3.0 (in development)
+
+- Retrieve the complete submission, with filing identity and its advertised
+  source URL, even when the primary filename is empty.
+
 ## 0.1.2.0
 
 - Require sec-edgar-api 0.1.2.0 or later within the 0.1 series for the five

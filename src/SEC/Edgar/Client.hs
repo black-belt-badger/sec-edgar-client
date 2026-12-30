@@ -41,10 +41,12 @@ module SEC.Edgar.Client
   , recentFilings
   , filingHistory
   , HistoryError(..)
-  , readPrimaryDocument
+  , readPrimaryDocument, readCompleteSubmission
+  , CompleteSubmission, completeFiling, completeUrl, completeBytes
   ) where
 
 import SEC.Edgar.Client.Internal
   ( Client, ClientError(..), HistoryError(..), execute, filingHistory, newClient
-  , readPrimaryDocument, recentFilings
+  , CompleteSubmission, completeFiling, completeUrl, completeBytes
+  , readCompleteSubmission, readPrimaryDocument, recentFilings
   )

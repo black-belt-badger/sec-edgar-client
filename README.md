@@ -15,6 +15,8 @@ The [downstream Cabal walkthrough](manual/downstream.md) replays a recorded
 Configure an identifying User-Agent before making SEC requests. See the
 separate [live setup](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/manual/live-setup.md).
 
+The development Client adds `readCompleteSubmission` for filings with or without a primary filename. The unpacked source includes a complete submission example in `manual/read-filing.md`.
+
 ## Read a filing offline
 
 From a checkout or an unpacked source distribution, install the
@@ -25,7 +27,7 @@ the package root.
 runghc scripts/Tutorials.hs
 ```
 
-The Stack plan selects [sec-edgar-api 0.1.2.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.2.0). The
+The development Stack plan pins the [API 0.1.3.0 candidate](https://github.com/black-belt-badger/sec-edgar-api/commit/5cad139667ba7f6bb697f79a9dc9cece187cfb7a). The
 first run downloads build dependencies. The tutorials use [bundled fixtures](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/examples/responses/README.md) for all SEC
 responses. Start with the [first readable 8-K](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/manual/read-filing.md),
 which shows document bytes, a missing document and an HTTP failure, or
