@@ -1,10 +1,13 @@
 # Development changelog
 
-## Unreleased
+## 0.1.2.0
 
 - Require sec-edgar-api 0.1.2.0 or later within the 0.1 series for the five
   verified legacy primary-document links. Direct reads still send one document
   GET. Callers can explicitly resolve other legacy links through the filing index.
+
+- Carry forward the published 0.1.1.0 revision 1 bounds for base, containers,
+  time, QuickCheck and tls. LTS 24.67 remains the default.
 
 ## 0.1.1.0
 
@@ -12,7 +15,7 @@
   advertised historical files. The [offline example](https://github.com/black-belt-badger/sec-edgar-client/blob/8649735503e59d9aa92ce5229080821f459e0be6/manual/filing-history.md)
   exercises incomplete retrieval. The Client requires sec-edgar-api >= 0.1.1.0 and < 0.2.
 
-## [0.1.0.0](https://hackage.haskell.org/package/sec-edgar-client-0.1.0.0) (2026-12-23)
+## [0.1.0.0](https://github.com/black-belt-badger/sec-edgar-client/issues/5) (2026-12-23)
 
 - Execute the five prepared EDGAR operations through a shared HTTPS
   client with request identification, paced starts and typed errors.

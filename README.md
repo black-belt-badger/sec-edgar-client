@@ -6,12 +6,11 @@ request pacing across the SEC data and archive hosts.
 
 ## Use the library
 
-Get [sec-edgar-client 0.1.0.0](https://hackage.haskell.org/package/sec-edgar-client-0.1.0.0)
-and [sec-edgar-api 0.1.0.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.0.0)
-from the signed Hackage index. The [downstream Cabal walkthrough](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/manual/downstream.md)
-builds a standalone application from the released example and replays
-a recorded 8-K with public imports. It also shows how to verify both
-library sources when testing a Git commit or a local archive.
+Client 0.1.2.0 uses [sec-edgar-api 0.1.2.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.2.0)
+to read legacy primary filings. The [filing guide](manual/read-filing.md#legacy-links-displaying-0001txt)
+shows a direct document GET and an explicit filing-index lookup.
+The [downstream Cabal walkthrough](manual/downstream.md) replays a recorded
+8-K using the original 0.1.0.0 releases and verifies both library sources.
 
 Configure an identifying User-Agent before making SEC requests. See the
 separate [live setup](https://github.com/black-belt-badger/sec-edgar-client/blob/bcc134ba8b49bc96c53ff93b31bf55100bc8bac5/manual/live-setup.md).

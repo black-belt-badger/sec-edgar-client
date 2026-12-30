@@ -141,7 +141,7 @@ development headers (`zlib1g-dev` on Debian and Ubuntu).
 ```sh
 review_dir="$(mktemp -d)"
 cabal sdist --output-directory="$review_dir"
-sha256sum "$review_dir/sec-edgar-client-0.1.0.0.tar.gz"
+sha256sum "$review_dir/sec-edgar-client-0.1.2.0.tar.gz"
 ```
 
 Set `archive` to the artifact under review and `expected_sha256` to its
@@ -154,7 +154,7 @@ with room for the archive. From the same checkout, run this rehearsal.
   stack --system-ghc --no-install-ghc --lock-file error-on-write \
     exec --package zlib -- runghc -package=zlib -ici ci/ReviewArchive.hs \
     "$archive" "$expected_sha256" "$review_dir/source"
-  cd "$review_dir/source/sec-edgar-client-0.1.0.0"
+  cd "$review_dir/source/sec-edgar-client-0.1.2.0"
   stack --system-ghc --no-install-ghc --lock-file error-on-write \
     test --run-tests --rerun-tests --ghc-options="-Wall -Wcompat -Werror" \
     --test-arguments=--seed=9124 --haddock --no-haddock-deps \
@@ -299,8 +299,8 @@ the published fixtures to check both indexed libraries.
 For [candidate preparation (#4)](https://github.com/black-belt-badger/sec-edgar-client/issues/4),
 record the tested revisions, archive digests, offline tutorials and
 [candidate replay](manual/downstream.md#check-candidate-archives). Check the
-intended pair. For Client 0.1.1.0, verify that Cabal selects the indexed API from the Client
-archive and rejects a constraint forcing API 0.1.0.0. After a
+intended pair. For Client 0.1.2.0, verify that Cabal selects the indexed API 0.1.2.0 from the Client
+archive and rejects a constraint forcing API 0.1.1.0. After a
 separately approved publication, verify the downloadable digest, documentation,
 tag and all filing outcomes with both packages from the index. Uploads,
 publication and tags require explicit maintainer approval.

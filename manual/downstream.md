@@ -2,8 +2,7 @@
 
 ## Run the signed Hackage releases
 
-Use [sec-edgar-api 0.1.0.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.0.0)
-and [sec-edgar-client 0.1.0.0](https://hackage.haskell.org/package/sec-edgar-client-0.1.0.0)
+This historical replay uses sec-edgar-api and sec-edgar-client 0.1.0.0
 from the signed index. The [release record](https://github.com/black-belt-badger/sec-edgar-client/issues/5#issuecomment-8006982014)
 identifies the Client source at [v0.1.0.0](https://github.com/black-belt-badger/sec-edgar-client/tree/v0.1.0.0).
 The [application](../examples/downstream/Main.hs) imports only the public
