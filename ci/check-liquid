@@ -102,7 +102,7 @@ cd "$work/source"
 discover=$(jq -er '.["install-plan"][] | select(.["component-name"]=="exe:hspec-discover") | .["bin-file"]' "$plan")
 [[ -x $discover ]] || fail 'missing test preprocessor'
 export PATH="$(dirname "$discover"):$PATH"
-store=$(cabal path --store-dir)
+store=$(cabal path --ignore-project --store-dir)
 compiler=$(ghc --info | awk -F'"' '$2=="Project Unit Id" {print $4}')
 db=(-package-env - -clear-package-db -global-package-db -package-db "$store/$compiler/package.db"
     -package-db "$dist/packagedb/ghc-9.10.3" -hide-all-packages)
