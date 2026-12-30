@@ -37,6 +37,16 @@ name and role here. Link Marek's dated delegation on the owning issue and
 specify the person, projects, permitted decisions, limits and decisions
 reserved to Marek. Update both records when a delegation changes or ends.
 
+## Client verification handoff
+
+For [BBB #66](https://github.com/black-belt-badger/black-belt-badger/issues/66),
+read the [approved requirements](https://github.com/black-belt-badger/black-belt-badger/issues/67#issuecomment-8237293983)
+before inspecting results. Record a prediction, a distinguishing case and an
+unknown. Use the checkout-only Liquid Haskell guide at `ci/liquid/README.md`.
+Review contexts, declarations and export routes against the previous evidence.
+Record limitations alongside receipts. The default Stack plan still runs the
+ordinary tests, archive checks and public consumer.
+
 ## Assistant discovery
 
 | Assistant | Repository entry point |

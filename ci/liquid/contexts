@@ -1,0 +1,18 @@
+# Cabal components first, followed by direct compiler invocations.
+lib:client-internal
+lib
+exe:edgar-tutorials
+test:spec
+exe:check-pacing
+archive-consumer base sec-edgar-client sec-edgar-api bytestring http-types text
+archive base bytestring containers directory filepath process unix zlib
+verify base bytestring directory filepath process unix
+guard base directory filepath process unix
+filing-plan base aeson bytestring cabal-origin containers directory filepath unix
+forward-review base filepath process
+forward-verify base filepath process
+tutorial-wrapper base directory filepath process
+historical-indexed
+historical-indexed-consumer
+historical-git
+historical-git-consumer

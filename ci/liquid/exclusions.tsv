@@ -1,0 +1,6 @@
+SourceArchive	readTar	Recursive byte consumption and solver timeout
+SourceArchive	readArchive	Streaming decompressor recursion
+SourceArchive	readCompressedChunk	Interruptible IO retry loop
+SourceArchive	copyArchive	Decreasing byte budget unproved
+SourceArchiveFixtures	archiveFixturesWith	Word8 sort error in generated fixture constraints
+SourceArchiveFixtures	appendEmptyMembers	Word8 sort error in gzip fixture construction

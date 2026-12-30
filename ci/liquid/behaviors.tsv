@@ -1,0 +1,25 @@
+ID	Owner	Input or event	Expected	Distinguishing failure	Witness
+CLIENT-01.r1	newClient	Blank or control-bearing identity	Reject before transport	Create a usable Client	ClientSpec
+CLIENT-02.r1	paced	Shared Client and simultaneous calls	Starts at 0, 125 and 250 ms	Start from completion time or allocate per host	ClientSpec and check-pacing
+CLIENT-03.r1	executeRequest	Redirect, reused connection failure or final 429	One start and no replay	Repeat the GET	ClientSpec
+CLIENT-04.r1	sendHttp	102 followed by 200 or 429	Use final status and body	Interpret the interim response	ClientSpec
+CLIENT-05.r1	readResponseBody	Valid framing and gzip members	Validate before returning bytes	Return a partial body	ClientSpec
+CLIENT-05.r1	readResponseBody	Malformed gzip tail or short body	Reject and close body	Accept a truncated capture	ClientSpec
+CLIENT-06.r1	executeRequest	Transport error or rejected response	Preserve transport or response category	Conflate failure categories	ClientSpec and TutorialSpec
+CLIENT-07.r1	recentFilings	Recorded matching submissions	Return recent rows in source order	Reorder or traverse history	FilingHistorySpec
+CLIENT-08.r1	filingHistory	Recent and advertised historical rows	Stable concatenation without deduplication	Drop rows or reorder files	FilingHistorySpec
+CLIENT-09.r1	filingHistory	Failure in a historical file	Preserve file and cause with no partial result	Return accumulated successes	FilingHistorySpec
+CLIENT-10.r1	readPrimaryDocument	Blank primary URL	Return Right Nothing without a GET	Fetch an index or alternate path	ReadFilingSpec
+CLIENT-10.r1	readPrimaryDocument	Known URL and non-success status	One GET and response error	Return bytes for an error response	ReadFilingSpec
+CLIENT-11.r1	paced	Cancel during wait or after send	Keep previous slot or consume current slot respectively	Leak lock or reuse active slot	ClientSpec and check-pacing
+CLIENT-12.r1	readCompleteSubmission	Blank primary with valid index and payload	Two paced GETs and exact bytes with original filing and advertised URL	Return a primary document instead	ReadFilingSpec
+CLIENT-12.r1	readCompleteSubmission	Invalid index or invalid payload	Stop after one or two GETs respectively and return error	Fetch after index failure or return partial bytes	ReadFilingSpec
+LOCAL.tutorial	exe:edgar-tutorials	Recorded tutorial and broken output	Offline lesson succeeds and broken output fails	Omit executable because tests compiled examples	ci/Verify.hs
+LOCAL.installed	archive-consumer	Installed public Client and API	Resolve SBUX and reject blank identity	Import private library	ci/Verify.hs
+LOCAL.history	historical-replay	0.1.0.0 indexed or pinned replacements	Verify source origin and replay matching fixtures	Infer origin from version alone	manual/downstream.md
+LOCAL.model	exe:check-pacing	Bounded clock and cancellation scenarios	Satisfy stated invariants and reject faulty models	Claim timing beyond bounded model	ci/check-pacing
+LOCAL.archive	archive	Invalid TAR or read over budget	Refuse admission	Stage unchecked inputs	SourceArchiveFixtures
+LOCAL.guard	guard	Checkout and both sdists	Match Python inventory	Skip a distribution	ci/PythonGuard.hs
+LOCAL.plan	filing-plan	Pinned or mismatching Cabal origins	Accept only intended source selection	Accept changed source with same version	ci/CheckFilingPlan.hs
+LOCAL.verify	verify	Checkout and both sdists	Run builds and consumers	Accept missing archive	ci/Verify.hs
+LOCAL.wrappers	forward-review, forward-verify, tutorial-wrapper	Delegated tools	Preserve arguments and exit status	Swallow a failure	scripts/
