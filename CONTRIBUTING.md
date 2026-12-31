@@ -248,8 +248,17 @@ The launcher uses the tools-only lock under `ci/haddock` and the SEC/EDGAR
 policy alongside it. First use can download and build the pinned tool.
 After setup, packing and link checking use local files.
 
+Use `pack-checked` to check the policy against the selected public library
+before emitting each bundle. Run it from the paired Cabal project. Use the
+descriptor unpacked from the same source archive, a digest identifying that
+archive, and the target and compiler used for the Haddock build. The example
+uses `x86_64-linux`; set `target` to the actual build target. Neither 0.1.3.0
+descriptor declares Cabal flags.
+
 ```sh
 set -eu
+target=x86_64-linux
+compiler="ghc-$(ghc --numeric-version)"
 for locale in C C.utf8; do
   mkdir -p "$output/$locale"
   for package in sec-edgar-api sec-edgar-client; do
@@ -258,8 +267,10 @@ for locale in C C.utf8; do
     if [ "$package" = sec-edgar-client ]; then
       set -- "$@" --private-source "$client_internal_html/$name-docs/client-internal/src/SEC.Edgar.Client.Internal.html"
     fi
-    LC_ALL="$locale" bash "$tool" pack "$source_dir/$name.tar.gz" \
-      "dist-newstyle/$name-docs.tar.gz" "$output/$locale/$name-docs.tar.gz" "$@"
+    source="$source_dir/$name.tar.gz"
+    digest=$(sha256sum "$source")
+    LC_ALL="$locale" bash "$tool" pack-checked "$name/$package.cabal" "${digest%% *}" "$target" "$compiler" \
+      "$source" "dist-newstyle/$name-docs.tar.gz" "$output/$locale/$name-docs.tar.gz" "$@"
   done
   LC_ALL="$locale" bash "$tool" check \
     "$output/$locale/sec-edgar-api-0.1.3.0-docs.tar.gz" \

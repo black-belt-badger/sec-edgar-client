@@ -4,5 +4,5 @@ require-stack-version: "== 3.11.1"
 packages: []
 extra-deps:
 - git: https://github.com/black-belt-badger/haskell-verification-tools.git
-  commit: 3343d41ea514df9a37af570ab24595cf23b74a38
+  commit: aaab0c1e7dc60402b4beedcc5c7c44f306318f57
   subdirs: [haddock-bundles]
