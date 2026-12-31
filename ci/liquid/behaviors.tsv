@@ -24,4 +24,4 @@ LOCAL.archive	archive	Invalid TAR or read over budget	Refuse admission	Stage unc
 LOCAL.guard	guard	Checkout and both sdists	Match Python inventory	Skip a distribution	ci/PythonGuard.hs
 LOCAL.plan	filing-plan	Pinned or mismatching Cabal origins	Accept only intended source selection	Accept changed source with same version	ci/CheckFilingPlan.hs
 LOCAL.verify	verify	Checkout and both sdists	Run builds and consumers	Accept missing archive	ci/Verify.hs
-LOCAL.wrappers	forward-review, forward-verify, tutorial-wrapper	Delegated tools	Preserve arguments and exit status	Swallow a failure	scripts/
+LOCAL.wrappers	archive-launcher, forward-review, forward-verify, tutorial-wrapper	Delegated tools	Preserve arguments and exit status	Swallow a failure	scripts/

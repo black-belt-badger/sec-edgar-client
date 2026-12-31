@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+tool_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+if [[ -n ${SEC_EDGAR_VERIFY_TOOLS_GHC_BIN:-} ]]; then
+  export PATH="$SEC_EDGAR_VERIFY_TOOLS_GHC_BIN:$PATH"
+fi
+plan=(--stack-yaml "$tool_dir/archive-read/stack.yaml" --system-ghc --no-install-ghc --lock-file error-on-write)
+
+build() {
+  local output=$1
+  stack "${plan[@]}" build --no-copy-bins source-archive >&2
+  stack "${plan[@]}" exec -- ghc --make -threaded -Wall -Wcompat -Werror \
+    -package=source-archive -package=zlib -i"$tool_dir" -outputdir "$output.objects" \
+    -o "$output" "$tool_dir/ArchiveReview.hs" >&2
+}
+
+if [[ $# == 2 && $1 == --build-executable ]]; then
+  build "$2"
+else
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  build "$work/review-archive"
+  "$work/review-archive" "$@"
+fi

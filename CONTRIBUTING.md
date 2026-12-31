@@ -64,8 +64,8 @@ runghc scripts/Tutorials.hs
 ```
 
 The verifier needs a Linux C compiler (`cc`) for the archive read probe.
-The archive read and filing plan checks use GHC 9.10.3 independently of the
-matrix compiler. When another GHC leads `PATH`, set `SEC_EDGAR_VERIFY_TOOLS_GHC_BIN` to the directory containing
+The archive reviewer, read controls and filing plan checks use GHC 9.10.3
+independently of the matrix compiler. When another GHC leads `PATH`, set `SEC_EDGAR_VERIFY_TOOLS_GHC_BIN` to the directory containing
 the GHC 9.10.3 executable.
 It builds with warnings as errors, runs the seeded Hspec suite
 in the checkout and in both source archives, builds Haddock, and runs an
@@ -150,9 +150,7 @@ with room for the archive. From the same checkout, run this rehearsal.
 ```sh
 (
   set -eu
-  stack --system-ghc --no-install-ghc --lock-file error-on-write \
-    exec --package zlib -- runghc -package=zlib -ici ci/ReviewArchive.hs \
-    "$archive" "$expected_sha256" "$review_dir/source"
+  bash ci/review-archive "$archive" "$expected_sha256" "$review_dir/source"
   cd "$review_dir/source/sec-edgar-client-0.1.3.0"
   stack --system-ghc --no-install-ghc --lock-file error-on-write \
     test --run-tests --rerun-tests --ghc-options="-Wall -Wcompat -Werror" \
@@ -175,8 +173,10 @@ with room for the archive. From the same checkout, run this rehearsal.
 The verifier checks a private copy against the recorded digest and a fresh
 Cabal reference. Both direct validation and private copying read at most 33 MiB
 from the source plus one byte to distinguish an exact-limit archive from
-a larger input. It uses the Stack snapshot's zlib package to validate gzip
-framing and every member's trailer through end of input. It checks tar
+a larger input. The [archive tools plan](ci/archive-read/stack.yaml) pins
+[`source-archive` at `b1518eeb`](https://github.com/black-belt-badger/haskell-verification-tools/tree/b1518eeb1f51e141ad119fe646b0c6c77e325efa/source-archive).
+Its SEC/EDGAR policy validates gzip framing and every member's trailer
+through end of input. It checks tar
 checksums, both tar end blocks and zero padding, and compares exact paths,
 types and regular file bytes. Each archive is limited to 33 MiB compressed,
 32 MiB expanded (including TAR padding), 256 TAR headers for files and
@@ -198,15 +198,13 @@ public Git revision. For both entry points, the test counts
 regular-file reads and checks the source descriptor offset at close.
 It checks exact-limit staging and refuses a 127-byte tail after reading
 at most one extra byte. It also exercises chunked input through a Linux
-FIFO and checks the unread tail after refusal. The API and client
-ship matching local copies of the archive parser, fixtures and review entry
-point so each package can be reviewed from its checkout or Cabal archive.
-Review changes to these files together and replay both package verifiers.
-See the [paired archive issue](https://github.com/black-belt-badger/sec-edgar-api/issues/21)
-for the contract and evidence.
+FIFO and checks the unread tail after refusal. The Client keeps responsibility
+for the recorded digest, fresh Cabal reference and archive fixtures.
 
-The previous command path, `scripts/ReviewArchive.hs`, also forwards the
-same arguments when invoked through Stack with zlib available.
+The compatibility commands `runghc ci/ReviewArchive.hs` and
+`runghc scripts/ReviewArchive.hs` forward the same arguments to
+`ci/review-archive`. This launcher builds the locked tools plan separately
+from the Client's package plan.
 
 ## Package and check Hackage documentation
 

@@ -12,4 +12,4 @@ main :: IO ()
 main = do
   args <- getArgs
   let ci = takeDirectory __FILE__ </> ".." </> "ci"
-  exitWith =<< rawSystem "runghc" (["-package=zlib", "-i" ++ ci, ci </> "ReviewArchive.hs"] ++ args)
+  exitWith =<< rawSystem "runghc" ([ci </> "ReviewArchive.hs"] ++ args)

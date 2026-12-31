@@ -8,7 +8,6 @@ import qualified Data.ByteString as Bytes
 import qualified Data.ByteString.Char8 as Char8
 import qualified Data.ByteString.Lazy as Lazy
 import Data.List (isInfixOf)
-import SourceArchive (Archive, againstReference, againstSource, stageArchive)
 import System.Directory
   ( createDirectory, doesPathExist, getTemporaryDirectory, removePathForcibly )
 import System.Exit (ExitCode (ExitSuccess))
@@ -18,6 +17,8 @@ import System.Posix.Files (fileMode, getFileStatus, setFileCreationMask)
 import System.Posix.Temp (mkdtemp)
 import System.Process (CreateProcess (std_out), StdStream (UseHandle), proc, withCreateProcess, waitForProcess)
 import Text.Printf (printf)
+import Verification.Archive.Source
+  ( Archive, Policy (SecEdgar), againstReference, againstSource, stageArchive )
 
 archiveFixtures :: IO ()
 archiveFixtures = archiveFixturesWith []
@@ -37,8 +38,8 @@ archiveFixturesWith entryPoints = do
         block = Bytes.replicate 512 0
         writeTar destination bytes = Bytes.writeFile raw bytes >> compress raw destination
         checkers paths =
-          [ stageVerified (againstReference ref)
-          , stageVerified (againstSource work "package" paths)
+          [ stageVerified (againstReference SecEdgar ref)
+          , stageVerified (againstSource SecEdgar work "package" paths)
           ] ++ map ($ ref) entryPoints
         verifyAll paths label = forM_ (zip [(1 :: Int)..] (checkers paths)) $ \(index, verify) -> do
           let destination = work </> (label ++ "-" ++ show index)
@@ -176,7 +177,6 @@ archiveFixturesWith entryPoints = do
 stageVerified :: (FilePath -> IO Archive) -> FilePath -> FilePath -> IO ()
 stageVerified verify candidate destination = do
   archive <- verify candidate
-  createDirectory destination
   void (stageArchive destination archive)
 
 flipByte :: Int -> Bytes.ByteString -> Bytes.ByteString

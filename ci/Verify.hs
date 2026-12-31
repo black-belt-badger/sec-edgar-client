@@ -68,9 +68,7 @@ main = do
   cabalArchive <- oneArchive cabalDir
   stackArchive <- oneArchive stackDir
   let archiveChecker = work </> "review-archive"
-  stack ["exec", "--package", "zlib", "--", "ghc", "--make", "-Wall", "-Wcompat", "-Werror",
-         "-package=zlib", "-ici", "-outputdir", work </> "archive-checker-objects",
-         "-o", archiveChecker, "ci/ReviewArchive.hs"]
+  callProcess "bash" ["ci/review-archive", "--build-executable", archiveChecker]
   let archives = [stackArchive, cabalArchive]
       top = dropExtension . dropExtension . takeFileName
   forM_ archives $ \archive -> do
