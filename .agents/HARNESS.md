@@ -42,6 +42,16 @@ Check the latest entry for expiry, changes or revocation before acting. Record
 any change at the same location and update the link here when the delegation
 ends.
 
+## Client verification handoff
+
+For [BBB #66](https://github.com/black-belt-badger/black-belt-badger/issues/66),
+read the [approved requirements](https://github.com/black-belt-badger/black-belt-badger/issues/67#issuecomment-8237293983)
+before inspecting results. Record a prediction, a distinguishing case and an
+unknown. Use the checkout-only Liquid Haskell guide at `ci/liquid/README.md`.
+Review contexts, declarations and export routes against the previous evidence.
+Record limitations alongside receipts. The default Stack plan still runs the
+ordinary tests, archive checks and public consumer.
+
 ## Assistant discovery
 
 | Assistant | Repository entry point |

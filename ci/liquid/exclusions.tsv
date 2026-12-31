@@ -1,0 +1,16 @@
+archive	SourceArchive	readTar	Recursive byte consumption and solver timeout
+archive	SourceArchive	readArchive	Streaming decompressor recursion
+archive	SourceArchive	readCompressedChunk	Interruptible IO retry loop
+archive	SourceArchive	copyArchive	Decreasing byte budget unproved
+archive	SourceArchiveFixtures	archiveFixturesWith	Word8 sort error in generated fixture constraints
+archive	SourceArchiveFixtures	appendEmptyMembers	Word8 sort error in gzip fixture construction
+lib:client-internal	SEC.Edgar.Client.Internal	newClientManager	Status-read recursion and guarded byte indexing unproved
+lib:client-internal	SEC.Edgar.Client.Internal	readResponseBody	Streaming decompressor recursion unproved
+lib:client-internal	SEC.Edgar.Client.Internal	waitForSlot	Clock-dependent retry termination unproved
+verify	Main	verifyTutorial	Nonblocking pipe fill termination unproved
+filing-plan	Main	pin	Fixture assertion uses error on an invalid digest
+exe:edgar-tutorials	Main	tutorial	Word64 timing display division has unsupported numeric sort
+test:spec	ClientSpec	spec	Word64 cancellation-delay division has unsupported numeric sort
+test:spec	ClientSpec	wireBodySpec	Word8 fixture members have unsupported numeric sort
+test:spec	ClientSpec	gzipObject	Word8 fixture literal has unsupported numeric sort
+test:spec	TutorialSpec	spec	Scientific fixture comparisons have unsupported numeric sort
