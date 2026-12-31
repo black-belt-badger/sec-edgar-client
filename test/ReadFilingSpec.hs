@@ -42,6 +42,13 @@ spec = describe "reading primary documents" $ do
     expectResponseError (`shouldBe` UnsuccessfulStatus status404) =<< readPrimaryDocument client filing
     finish `shouldReturn` [0]
 
+  it "returns present empty bytes for a known URL after one GET" $ do
+    filing <- filingRow "829224" "0000000001-26-000001" "8-K" "2026-03-03" "sample.htm"
+    (client, finish) <- scripted [(primaryEightKRoute, (status200, ""))]
+    result <- expectRight =<< readPrimaryDocument client filing
+    result `shouldBe` Just Bytes.empty
+    finish `shouldReturn` [0]
+
   forM_ ["0001032210-99-001374-d1.html", "nested/file.htm"] $ \name ->
     it ("preserves the primary document path " ++ name) $ do
       filing <- filingRow "789019" "0001032210-99-001374" "DEF 14A" "1999-09-28" (Text.pack name)
@@ -179,6 +186,22 @@ spec = describe "reading primary documents" $ do
       sub <- expectRight (Submission.parseSubmission (accession (completeFiling result)) (completeBytes result))
       map Submission.sequenceNumber (Submission.submissionDocuments sub) `shouldBe` [1..9]
       fmap Submission.documentType (Submission.selectDocument 1 sub) `shouldBe` Just "10-K"
+      finish `shouldReturn` [0,125000000]
+    it "uses a flat complete-text route advertised by the index even with a named primary" $ do
+      row <- filingRow "829224" acc "10-K" "1996-12-26" "annual.htm"
+      html <- Bytes.readFile "test/fixtures/complete/starbucks.htm"
+      bytes <- Bytes.readFile "test/fixtures/complete/starbucks.txt"
+      let filename = "0000887557-96-000023.txt"
+          nested = directory <> filename
+          flat = "/Archives/edgar/data/829224/" <> filename
+          (indexPrefix, fromLink) = ASCII.breakSubstring nested (Bytes.toStrict html)
+          indexWithFlatLink = Bytes.fromStrict (indexPrefix <> flat <> ASCII.drop (ASCII.length nested) fromLink)
+          flatDocument = Route "www.sec.gov" flat ""
+      (client, finish) <- scripted [(index,(status200,indexWithFlatLink)), (flatDocument,(status200,bytes))]
+      result <- expectRight =<< readCompleteSubmission client row
+      completeFiling result `shouldBe` row
+      completeUrl result `shouldBe` "https://www.sec.gov/Archives/edgar/data/829224/0000887557-96-000023.txt"
+      completeBytes result `shouldBe` bytes
       finish `shouldReturn` [0,125000000]
     it "stops at a partial or unrelated index and retains HTTP or validation failures on the text GET" $ do
       row <- filing

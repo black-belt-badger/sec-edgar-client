@@ -1,4 +1,4 @@
-# Pass 1 · Liquid Haskell activation
+# Client Liquid Haskell verification
 
 The [pilot](https://github.com/black-belt-badger/black-belt-badger/issues/66)
 continues with Client 0.1.3.0 after [API #80](https://github.com/black-belt-badger/sec-edgar-api/pull/80).
@@ -66,7 +66,7 @@ Retain the directory locally. Commands and plans contain local paths.
   `passOnePositive` and one to pass with a constraint. Removing the
   standalone tutorial receipt must be detected even when tests compile
   the same tutorial modules. Quoted and conflicting verdicts are rejected.
-* In `lib:client-internal/counterexamples.tsv`, require four rows. Each
+* In `lib:client-internal/counterexamples.tsv`, require six rows. Each
   identifies the copied source, mutated line and checked digest. Look under
   `lib:client-internal/counterexamples/` for the plain GHC success and the
   Liquid Haskell type mismatch on that line. The originals and each
@@ -134,3 +134,33 @@ timestamp. Cancellation during an interruptible timestamp read can occur
 before publication, even after an injected transport has entered. The
 production adapter invokes the callback before opening the response. The
 model and deterministic examples cover representative cancellation schedules.
+
+## Filing history and document retrieval evidence
+
+The successful path in `filingHistory` reverses its accumulated batches and
+folds them with `appendFilingBatch`. Liquid Haskell checks that each append
+returns exactly the sum of its two input lengths. `history-drop-later` discards
+the later rows in the empty-batch case. `history-drop-row` discards the current
+row in the recursive case. Both changes compile with GHC and fail the
+refinement at the changed expression. The refinement covers each pure append.
+The fold, ordering, batch selection, effects and failure paths are exercised
+by offline replay.
+
+With the checkout as the working directory and data directory, replay a built
+`spec` with `--seed=9124 --match filingHistory` and
+`--seed=9124 --match 'reading primary documents'`. The history group checks
+one-request recent results, the empty file list, the advertised
+`017 → 001 → 017` sequence, overlapping rows, root and named file errors,
+failure after a successful prefix, and cancellation before the next request.
+The primary group checks that an absent URL makes zero GETs, an empty success
+at a known URL returns `Just` empty bytes after one GET, and a 404 returns its
+status without a fallback.
+
+The complete-submission cases check the index and payload request order and
+pacing, the original filing, the index-advertised URL and equality with the
+decoded payload bytes supplied to the injected transport. The local fixture
+variant advertises a flat path and uses a filing with a named primary. The
+failure cases check that an invalid index stops before payload retrieval and
+that payload errors and cancellation propagate. API validation remains a
+dependency boundary. The existing scripted wire tests cover content decoding
+and response cleanup.

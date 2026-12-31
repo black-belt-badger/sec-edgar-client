@@ -250,12 +250,18 @@ filingHistory client cik = do
     Left err -> pure (Left (SubmissionsIndexError err))
     Right index -> fetch [indexRecent index] (indexFiles index)
   where
-    fetch batches [] = pure (Right (concat (reverse batches)))
+    fetch batches [] = pure (Right (foldr appendFilingBatch [] (reverse batches)))
     fetch batches (file : rest) = do
       result <- execute client (prepareHistoricalFile file)
       case result of
         Left err -> pure (Left (HistoricalFileError (historicalFileName file) err))
         Right rows -> fetch (rows : batches) rest
+
+{-@ appendFilingBatch :: batch:[Filing] -> later:[Filing]
+      -> {rows:[Filing] | len rows == len batch + len later} @-}
+appendFilingBatch :: [Filing] -> [Filing] -> [Filing]
+appendFilingBatch [] later = later
+appendFilingBatch (row : rest) later = row : appendFilingBatch rest later
 
 -- | Fetch the document at the validated archive URL. A successful response
 -- returns @Right (Just bytes)@ after the same body validation and content

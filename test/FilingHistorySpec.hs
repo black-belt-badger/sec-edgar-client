@@ -48,20 +48,25 @@ spec = describe "filingHistory" $ do
     map accession rows `shouldBe` ["0000000123-26-000001"]
     finish `shouldReturn` [0]
 
-  it "retains overlapping rows in advertised order even for nonconsecutive filenames" $ do
+  it "retains overlapping rows and repeated descriptors in advertised order" $ do
     Just cik <- pure (parseCik "829224")
     let root = "{\"cik\":\"829224\",\"filings\":{\"recent\":" <> row "10-K" <>
                ",\"files\":[{\"name\":\"CIK0000829224-submissions-017.json\"},\
-               \{\"name\":\"CIK0000829224-submissions-001.json\"}]}}"
+               \{\"name\":\"CIK0000829224-submissions-001.json\"},\
+               \{\"name\":\"CIK0000829224-submissions-017.json\"}]}}"
         row kind = "{\"accessionNumber\":[\"0000829224-23-000001\"],\"form\":[\"" <> kind <>
                    "\"],\"filingDate\":[\"2023-11-20\"],\"primaryDocument\":[\"\"]}"
         earlier = Route "data.sec.gov" "/submissions/CIK0000829224-submissions-017.json" ""
     (client, finish) <- scripted
-      [(historyRoot, (status200, root)), (earlier, (status200, row "10-K/A")), (firstFile, (status200, row "8-K"))]
+      [ (historyRoot, (status200, root))
+      , (earlier, (status200, row "10-K/A"))
+      , (firstFile, (status200, row "8-K"))
+      , (earlier, (status200, row "10-K/A"))
+      ]
     rows <- expectRight =<< filingHistory client cik
-    map accession rows `shouldBe` replicate 3 "0000829224-23-000001"
-    map form rows `shouldBe` ["10-K", "10-K/A", "8-K"]
-    finish `shouldReturn` [0, 125000000, 250000000]
+    map accession rows `shouldBe` replicate 4 "0000829224-23-000001"
+    map form rows `shouldBe` ["10-K", "10-K/A", "8-K", "10-K/A"]
+    finish `shouldReturn` [0, 125000000, 250000000, 375000000]
 
   it "does not treat an omitted files field as an empty list" $ do
     Just cik <- pure (parseCik "829224")
