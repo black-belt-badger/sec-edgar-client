@@ -131,6 +131,43 @@ verdict() {
     END {if (banners!=1 || count=="") exit 1; print count}'
 }
 
+client_counterexample() (
+  local out=$1 file=$2 name=$3 original=$4 replacement=$5 status=0 location flag
+  shift 5
+  local trial="$out/counterexamples/$name"
+  local plain=()
+  mkdir -p "$trial/source/$(dirname "$file")" "$trial/ghc" "$trial/liquid"
+  awk -v original="$original" -v replacement="$replacement" '
+    $0 == original {print replacement; changed++; next}
+    {print}
+    END {if (changed != 1) exit 1}
+  ' "$file" > "$trial/source/$file" || fail "stale mutation: $name"
+  cd "$trial/source"
+  sha256sum "$file" > "$trial/checked.sha256"
+  location=$(grep -nFx -- "$replacement" "$file" | cut -d: -f1)
+  for flag; do
+    case $flag in -fplugin=*|-fplugin-opt=*) ;; *) plain+=("$flag");; esac
+  done
+  printf '%q ' ghc "${plain[@]}" -outputdir "$trial/ghc" "$file" > "$trial/plain.command"
+  timeout -k 5 150 ghc "${plain[@]}" -outputdir "$trial/ghc" "$file" > "$trial/plain.log" 2>&1 ||
+    fail "plain GHC rejected $name; see $trial/plain.log"
+  printf '%q ' ghc "$@" -outputdir "$trial/liquid" "$file" > "$trial/liquid.command"
+  timeout -k 5 150 ghc "$@" -outputdir "$trial/liquid" "$file" > "$trial/liquid.log" 2>&1 || status=$?
+  if [[ $status != 1 ]] || ! awk -v site="$file:$location:" '
+    /^\*\*\*\* LIQUID: / {banners++}
+    /^\*\*\*\* LIQUID: UNSAFE \*+$/ {unsafe++}
+    /: error:$/ {errors++}
+    index($0, site) == 1 && /: error:$/ {
+      getline
+      if ($0 ~ /^[[:space:]]+Liquid Type Mismatch$/) mismatch++
+    }
+    END {if (banners != 1 || unsafe != 1 || errors != 1 || mismatch != 1) exit 1}
+  ' "$trial/liquid.log"; then
+    fail "wrong failure for $name; see $trial/liquid.log"
+  fi
+  printf '%s\t%s\t%s\t%s\n' "$name" "$file" "$location" "$(cut -d' ' -f1 "$trial/checked.sha256")"
+)
+
 # Fail only for the intended false refinement. An unavailable solver is not evidence.
 mkdir "$work/control"
 cat > Probe.hs <<'EOF'
@@ -261,6 +298,19 @@ run_context() {
     count=$(verdict "$log") || fail "missing or conflicting verdict for $context $mod"
     printf '%s\t%s\t%s\t%s\t%s\n' "$context" "$mod" "$file" "$(sha256sum "$work/source/$file" | cut -d' ' -f1)" "$count" |
       tee -a "$out/receipts.tsv"
+    if [[ $context == lib:client-internal && $mod == SEC.Edgar.Client.Internal ]]; then
+      ((count > 0)) || fail 'missing Client contract constraints'
+      {
+        client_counterexample "$out" "$file" delay-short \
+          '  | elapsed < interval = interval - elapsed' '  | elapsed < interval = interval - elapsed - 1' "${flags[@]}"
+        client_counterexample "$out" "$file" delay-at-interval \
+          '  | otherwise = 0' '  | otherwise = 1' "${flags[@]}"
+        client_counterexample "$out" "$file" coding-absent \
+          'bodyCoding [] = IdentityBody' 'bodyCoding [] = GzipBody' "${flags[@]}"
+        client_counterexample "$out" "$file" coding-repeated \
+          'bodyCoding (_ : _ : _) = UnsupportedBody' 'bodyCoding (_ : _ : _) = IdentityBody' "${flags[@]}"
+      } > "$out/counterexamples.tsv"
+    fi
   done < "$profile/modules.tsv"
   ((failed_modules == 0))
 }
@@ -314,4 +364,4 @@ cd "$root"
 inputs | diff -u "$work/prepared" - || fail 'inputs changed during the check'
 [[ $(git rev-parse HEAD) == "$revision" && -z $(git status --porcelain) ]] ||
   fail 'checkout changed during activation'
-echo 'Activation complete. Omitted standalone edgar-tutorials detected. No domain proof claimed.'
+echo 'Activation complete. Omitted standalone edgar-tutorials detected. Client counterexamples rejected.'
