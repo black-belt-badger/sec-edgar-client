@@ -309,6 +309,11 @@ run_context() {
           'bodyCoding [] = IdentityBody' 'bodyCoding [] = GzipBody' "${flags[@]}"
         client_counterexample "$out" "$file" coding-repeated \
           'bodyCoding (_ : _ : _) = UnsupportedBody' 'bodyCoding (_ : _ : _) = IdentityBody' "${flags[@]}"
+        client_counterexample "$out" "$file" history-drop-later \
+          'appendFilingBatch [] later = later' 'appendFilingBatch [] _ = []' "${flags[@]}"
+        client_counterexample "$out" "$file" history-drop-row \
+          'appendFilingBatch (row : rest) later = row : appendFilingBatch rest later' \
+          'appendFilingBatch (_ : rest) later = appendFilingBatch rest later' "${flags[@]}"
       } > "$out/counterexamples.tsv"
     fi
   done < "$profile/modules.tsv"
