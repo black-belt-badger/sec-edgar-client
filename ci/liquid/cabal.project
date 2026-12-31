@@ -20,3 +20,10 @@ source-repository-package
   location: https://github.com/black-belt-badger/haskell-verification-tools.git
   tag: fea52dc0411eb53ff1543d8d27f0826af2f0e34f
   subdir: quint-tlc cabal-origin archive-inventory
+
+-- A distinct URL keeps Cabal from reusing one shallow clone for both pins.
+source-repository-package
+  type: git
+  location: https://github.com/black-belt-badger/haskell-verification-tools
+  tag: b1518eeb1f51e141ad119fe646b0c6c77e325efa
+  subdir: source-archive

@@ -27,14 +27,15 @@ extra-source-files:
     scripts/ReviewArchive.hs
     scripts/Tutorials.hs
     scripts/Verify.hs
+    ci/ArchiveReview.hs
     ci/CheckFilingPlan.hs
     ci/Consumer.hs
     ci/PythonGuard.hs
     ci/ReviewArchive.hs
-    ci/SourceArchive.hs
     ci/SourceArchiveFixtures.hs
     ci/Verify.hs
     ci/package-docs
+    ci/review-archive
     ci/haddock/policy.json
     ci/haddock/stack.yaml
     ci/haddock/stack.yaml.lock

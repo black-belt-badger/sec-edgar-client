@@ -6,3 +6,6 @@ extra-deps:
 - git: https://github.com/black-belt-badger/haskell-verification-tools.git
   commit: 709f3a76f0a48308cb1df30e4493ceed720a4ea9
   subdirs: [archive-read-check]
+- git: https://github.com/black-belt-badger/haskell-verification-tools.git
+  commit: b1518eeb1f51e141ad119fe646b0c6c77e325efa
+  subdirs: [source-archive]

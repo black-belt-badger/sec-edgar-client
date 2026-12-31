@@ -5,7 +5,8 @@ exe:edgar-tutorials
 test:spec
 exe:check-pacing
 archive-consumer base sec-edgar-client sec-edgar-api bytestring http-types text
-archive base bytestring containers directory filepath process unix zlib
+archive base bytestring directory filepath process source-archive unix zlib
+archive-launcher base filepath process
 verify base bytestring directory filepath process unix
 guard base directory filepath process unix
 filing-plan base aeson bytestring cabal-origin containers directory filepath unix

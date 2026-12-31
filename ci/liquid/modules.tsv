@@ -28,9 +28,9 @@ test:spec	TutorialSpec	test/TutorialSpec.hs
 test:spec	Main	test/Spec.hs
 exe:check-pacing	Main	ci/pacing/app/Main.hs
 archive-consumer	Main	ci/Consumer.hs
-archive	SourceArchive	ci/SourceArchive.hs
 archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs
-archive	Main	ci/ReviewArchive.hs
+archive	Main	ci/ArchiveReview.hs
+archive-launcher	Main	ci/ReviewArchive.hs
 verify	Main	ci/Verify.hs
 guard	Main	ci/PythonGuard.hs
 filing-plan	Main	ci/CheckFilingPlan.hs

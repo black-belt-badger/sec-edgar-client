@@ -1,7 +1,3 @@
-archive	SourceArchive	readTar	Recursive byte consumption and solver timeout
-archive	SourceArchive	readArchive	Streaming decompressor recursion
-archive	SourceArchive	readCompressedChunk	Interruptible IO retry loop
-archive	SourceArchive	copyArchive	Decreasing byte budget unproved
 archive	SourceArchiveFixtures	archiveFixturesWith	Word8 sort error in generated fixture constraints
 archive	SourceArchiveFixtures	appendEmptyMembers	Word8 sort error in gzip fixture construction
 lib:client-internal	SEC.Edgar.Client.Internal	newClientManager	Status-read recursion and guarded byte indexing unproved

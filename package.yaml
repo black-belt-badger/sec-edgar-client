@@ -33,6 +33,7 @@ extra-source-files:
   - scripts/*.hs
   - ci/*.hs
   - ci/package-docs
+  - ci/review-archive
   - ci/haddock/policy.json
   - ci/haddock/stack.yaml
   - ci/haddock/stack.yaml.lock

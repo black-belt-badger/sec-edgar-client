@@ -52,7 +52,7 @@ case "${1:-}" in
     mkdir -p "$dist"
     rm -f "$dist/prepared"
     sources > "$dist/before"
-    (cd "$profile" && cabal build all liquidhaskell lib:cabal-origin -j4)
+    (cd "$profile" && cabal build all liquidhaskell lib:cabal-origin lib:source-archive -j4)
     prepare_history
     sources | diff -u "$dist/before" - || fail 'sources changed during preparation'
     inputs > "$dist/before"
@@ -246,8 +246,8 @@ run_context() {
   while read -r key mod file; do
     [[ $key == "$context" ]] || continue
     log=$out/$mod.log
-    # Keep shared archive tools byte-identical across repositories. Only the
-    # disposable copy gets the reviewed, explicitly enumerated LH exclusions.
+    # Only the disposable copy gets the reviewed, explicitly enumerated
+    # LH exclusions.
     while IFS=$'\t' read -r scope module binding reason; do
       [[ $scope == "$context" && $module == "$mod" ]] || continue
       [[ $binding =~ ^[a-z][a-zA-Z0-9]*$ && -n $reason ]] || fail 'invalid exclusion'
@@ -257,7 +257,7 @@ run_context() {
     done < "$profile/exclusions.tsv"
     sha256sum "$file" >> "$out/checked.sha256"
     case $file in
-      test/Spec.hs|ci/Verify.hs|ci/ReviewArchive.hs|scripts/*.hs)
+      test/Spec.hs|ci/Verify.hs|ci/ArchiveReview.hs|ci/ReviewArchive.hs|scripts/*.hs)
         ghc -E "${db[@]}" "$file" -o "$out/$mod.preprocessed"
         sha256sum "$out/$mod.preprocessed" >> "$out/generated.sha256" ;;
     esac
