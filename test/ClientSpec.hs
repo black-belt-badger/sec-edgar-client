@@ -32,12 +32,16 @@ import RecordedSession
 
 spec :: Spec
 spec = do
-  describe "newClient" $
+  describe "newClient" $ do
     it "rejects empty, space-only and non-printable identities" $
       mapM_ (\agent -> newClient agent >>= expectFailure (\err -> case err of
         InvalidIdentity -> pure ()
         other -> expectationFailure (show other)))
         ["", "   ", "a\tb", "a\nb", "a\rb", BS.pack [65, 127], BS.pack [65, 128]]
+
+    it "accepts a printable non-space byte next to a space" $ do
+      _ <- expectRight =<< newClient " ~"
+      pure ()
 
   describe "wire bodies through execute" $
     wireBodySpec (`execute` prepareTickerTable) (\table -> lookupTicker "TEST" table `shouldBe` NoMatch)
@@ -115,6 +119,14 @@ spec = do
         other -> expectationFailure (show other))
       finish `shouldReturn` [0, 125000000, 250000000]
 
+    it "distinguishes a truncated gzip member from malformed JSON in a valid member" $ within $ do
+      let run body check =
+            checkWireReply True gzipHeader body (\client -> execute client prepareTickerTable >>= check)
+      run (BS.init gzipOpenBrace) expectTransportFailure
+      run gzipOpenBrace $ expectFailure $ \err -> case err of
+        ResponseError (InvalidJson _) -> pure ()
+        other -> expectationFailure (show other)
+
     it "returns redirects as status errors and disables replay on a reused connection" $ within $ do
       clock <- virtualClock
       connections <- newIORef (0 :: Int)
@@ -151,6 +163,33 @@ spec = do
       readIORef connections `shouldReturn` 2
 
   describe "shared pacing" $ do
+    it "delays only for the remaining interval, including across clock wrap" $ within $ do
+      let cases =
+            [ (0, 124999999, [1], 125000000)
+            , (0, 125000000, [], 125000000)
+            , (0, 125000001, [], 125000001)
+            , (maxBound - 5, 4, [124999990], 124999994)
+            ]
+      forM_ cases $ \(firstStart, nextTime, expectedDelays, nextStart) -> do
+        now <- newIORef firstStart
+        delays <- newIORef []
+        starts <- newIORef []
+        let clock = Clock (readIORef now) $ \duration -> do
+              modifyIORef' delays (duration :)
+              modifyIORef' now (+ duration)
+            send :: Transport
+            send _ started = do
+              started
+              time <- readIORef now
+              modifyIORef' starts (time :)
+              pure (status200, "{}")
+        client <- expectRight =<< clientWithTransport exampleIdentity clock send
+        _ <- expectRight =<< execute client prepareTickerTable
+        writeIORef now nextTime
+        _ <- expectRight =<< execute client prepareTickerTable
+        readIORef delays `shouldReturn` expectedDelays
+        readIORef starts `shouldReturn` [nextStart, firstStart]
+
     it "starts requests to both hosts 125 ms apart while the first response is held" $ within $ do
       clock <- virtualClock
       tickerBody <- fixture tickerRoute
@@ -255,6 +294,12 @@ wireBodySpec request checkBody = do
     withHttpResponse reply (pure "") (pure ()) $ \client ->
       request client >>= expectTransportFailure
 
+  it "rejects a short identity body and closes the response" $ within $ do
+    closed <- newIORef False
+    withHttpResponse partialSuccess (pure "") (writeIORef closed True) $ \client ->
+      request client >>= expectTransportFailure
+    readIORef closed `shouldReturn` True
+
   it "preserves the wire 429 status and reason phrase without reading the error body" $ within $ do
     let limited = "HTTP/1.1 429 Rate limit from fixture\r\n"
         replies =
@@ -287,8 +332,7 @@ wireBodySpec request checkBody = do
         expectCancelled =<< waitCatch inFlight
     readIORef closed `shouldReturn` True
   where
-    -- Two separate members encoding "{" and "}" ensure both outputs are used.
-    firstMember = BS.pack [31,139,8,0,0,0,0,0,2,255,171,6,0,57,71,213,21,1,0,0,0]
+    -- Together with gzipOpenBrace this makes a JSON object in two members.
     secondMember = BS.pack [31,139,8,0,0,0,0,0,2,255,171,5,0,12,226,182,252,1,0,0,0]
     namedMember = BS.take 3 gzipObject <> BS.singleton 8 <> BS.take 6 (BS.drop 4 gzipObject)
       <> "fixture\0" <> BS.drop 10 gzipObject
@@ -298,7 +342,7 @@ wireBodySpec request checkBody = do
       , ("the complete gzip control", gzipHeader, gzipObject)
       , ("mixed-case gzip with whitespace", "Content-Encoding: \tGZip \t\r\n", gzipObject)
       , ("a gzip member with an optional filename", gzipHeader, namedMember)
-      , ("concatenated gzip members", gzipHeader, firstMember <> secondMember)
+      , ("concatenated gzip members", gzipHeader, gzipOpenBrace <> secondMember)
       ]
     failures =
       [ ("an empty gzip entity", gzipHeader, "")
@@ -311,7 +355,7 @@ wireBodySpec request checkBody = do
       , ("trailing gzip padding", gzipHeader, gzipObject <> "\0")
       , ("trailing junk", gzipHeader, gzipObject <> "junk")
       , ("a truncated following member", gzipHeader, gzipObject <> BS.take 1 secondMember)
-      , ("a following member with a corrupt trailer", gzipHeader, firstMember <> BS.init secondMember <> "\1")
+      , ("a following member with a corrupt trailer", gzipHeader, gzipOpenBrace <> BS.init secondMember <> "\1")
       , ("an unsupported content coding", "Content-Encoding: br\r\n", "{}")
       , ("an empty Content-Encoding field", "Content-Encoding:\r\n", "{}")
       , ("a list of content codings", "Content-Encoding: gzip, identity\r\n", gzipObject)
@@ -320,6 +364,10 @@ wireBodySpec request checkBody = do
 
 gzipObject :: BS.ByteString
 gzipObject = BS.pack [31,139,8,0,0,0,0,0,2,255,171,174,5,0,67,191,166,163,2,0,0,0]
+
+-- A complete gzip member whose decoded body consists only of '{'.
+gzipOpenBrace :: BS.ByteString
+gzipOpenBrace = "\31\139\8\0\0\0\0\0\2\255\171\6\0\57\71\213\21\1\0\0\0"
 
 gzipHeader :: BS.ByteString
 gzipHeader = "Content-Encoding: gzip\r\n"

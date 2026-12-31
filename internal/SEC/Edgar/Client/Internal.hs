@@ -146,14 +146,11 @@ sendHttp manager original started = do
 
 readResponseBody :: Request -> Response BodyReader -> IO Lazy.ByteString
 readResponseBody request response =
-  case [coding value | (name, value) <- responseHeaders response, name == hContentEncoding] of
-    [] -> readIdentity
-    ["identity"] -> readIdentity
-    ["gzip"] -> collect [] (Zlib.decompressIO Zlib.gzipFormat params)
-    _ -> invalid "Unsupported Content-Encoding"
+  case bodyCoding [value | (name, value) <- responseHeaders response, name == hContentEncoding] of
+    IdentityBody -> readIdentity
+    GzipBody -> collect [] (Zlib.decompressIO Zlib.gzipFormat params)
+    UnsupportedBody -> invalid "Unsupported Content-Encoding"
   where
-    coding = BS8.map toLower . BS8.dropWhileEnd ows . BS8.dropWhile ows
-    ows char = char == ' ' || char == '\t'
     reader = responseBody response
     readIdentity = Lazy.fromChunks <$> brConsume reader
     params = Zlib.defaultDecompressParams {Zlib.decompressAllMembers = True}
@@ -172,6 +169,30 @@ readResponseBody request response =
         | BS.null unused -> pure (Lazy.fromChunks (reverse chunks))
         | otherwise -> invalid "Data after the last gzip member"
       Zlib.DecompressStreamError err -> invalid ("Invalid gzip response: " ++ show err)
+
+data BodyCoding = IdentityBody | GzipBody | UnsupportedBody
+
+-- Discriminate the three routes for the field-count contract.
+{-@ measure codingCountClass :: BodyCoding -> Int
+    { codingCountClass IdentityBody = 0
+    ; codingCountClass GzipBody = 1
+    ; codingCountClass UnsupportedBody = 2
+    }
+  @-}
+
+{-@ bodyCoding :: fields:[ByteString] -> {v:BodyCoding |
+      (len fields == 0 => codingCountClass v == 0)
+      && (len fields > 1 => codingCountClass v == 2)} @-}
+bodyCoding :: [ByteString] -> BodyCoding
+bodyCoding [] = IdentityBody
+bodyCoding [value]
+  | coding == "identity" = IdentityBody
+  | coding == "gzip" = GzipBody
+  | otherwise = UnsupportedBody
+  where
+    coding = BS8.map toLower (BS8.dropWhileEnd ows (BS8.dropWhile ows value))
+    ows char = char == ' ' || char == '\t'
+bodyCoding (_ : _ : _) = UnsupportedBody
 
 systemClock :: Clock
 systemClock = Clock getMonotonicTimeNSec $ \nanoseconds ->
@@ -304,8 +325,21 @@ paced clock lastStart send = mask $ \restore -> do
 waitForSlot :: Clock -> Maybe Word64 -> IO ()
 waitForSlot _ Nothing = pure ()
 waitForSlot clock previous@(Just lastTime) = do
+  -- Keep the clock subtraction in Word64, including its wraparound.
   elapsed <- subtract lastTime <$> monotonicTime clock
-  let interval = 125000000
-  when (elapsed < interval) $ do
-    delay clock (interval - elapsed)
+  let remaining = remainingDelay (toInteger elapsed)
+  when (remaining > 0) $ do
+    delay clock (fromInteger remaining)
     waitForSlot clock previous
+
+-- This calculation starts after the clock subtraction. For the nonnegative
+-- Word64 difference, the result fits in Word64 and can be passed to delay.
+{-@ remainingDelay :: elapsed:{Integer | 0 <= elapsed} -> {v:Integer | 0 <= v && v <= 125000000
+      && (elapsed < 125000000 => v + elapsed == 125000000)
+      && (elapsed >= 125000000 => v == 0)} @-}
+remainingDelay :: Integer -> Integer
+remainingDelay elapsed
+  | elapsed < interval = interval - elapsed
+  | otherwise = 0
+  where
+    interval = 125000000

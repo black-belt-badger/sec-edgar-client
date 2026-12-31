@@ -1,17 +1,19 @@
 ID	Owner	Input or event	Expected	Distinguishing failure	Witness
-CLIENT-01.r1	newClient	Blank or control-bearing identity	Reject before transport	Create a usable Client	ClientSpec
-CLIENT-02.r1	paced	Shared Client and simultaneous calls	Starts at 0, 125 and 250 ms	Start from completion time or allocate per host	ClientSpec and check-pacing
-CLIENT-03.r1	executeRequest	Redirect, reused connection failure or final 429	One start and no replay	Repeat the GET	ClientSpec
-CLIENT-04.r1	sendHttp	102 followed by 200 or 429	Use final status and body	Interpret the interim response	ClientSpec
-CLIENT-05.r1	readResponseBody	Valid framing and gzip members	Validate before returning bytes	Return a partial body	ClientSpec
-CLIENT-05.r1	readResponseBody	Malformed gzip tail or short body	Reject and close body	Accept a truncated capture	ClientSpec
-CLIENT-06.r1	executeRequest	Transport error or rejected response	Preserve transport or response category	Conflate failure categories	ClientSpec and TutorialSpec
+CLIENT-01.r1	newClient	Blank, control-bearing or printable non-space identity	Reject invalid bytes before setup and send one supplied User-Agent on each prepared GET	Accept an invalid identity or omit or duplicate the configured header	Hspec ClientSpec/newClient and RecordedSession.replay (HTTPS GET, route, one User-Agent)
+CLIENT-02.r1	paced	Shared Client across both hosts with a response held open	Starts at 0, 125 and 250 ms	Start from completion time or allocate per host	Hspec ClientSpec/shared pacing; bounded check-pacing
+CLIENT-02.r1	remainingDelay	Unsigned elapsed nanoseconds just below, at or above 125 ms	Wait exactly the shortfall below the boundary, zero at or above	Wait a nanosecond too little or add a delay at the boundary	Liquid remainingDelay, delay-short and delay-at-interval controls; Hspec ClientSpec/shared pacing (including Word64 wrap)
+CLIENT-03.r1	executeRequest	Redirect, reused connection failure or final 429	One attempt per execute with no redirect or retry	Repeat the GET	Hspec ClientSpec/execute failures and wire bodies
+CLIENT-04.r1	sendHttp	102 or 103 then 102 followed by 200 or 429	Use final status; validate body only for success	Interpret an interim response or read a failing status body	Hspec ClientSpec/wire bodies (scripted HTTP connection)
+CLIENT-05.r1	bodyCoding	Zero, one or repeated Content-Encoding fields	Zero uses identity; repeated fields are unsupported; one accepts normalized identity or gzip	Send absent coding to gzip or accept repeated fields	Liquid bodyCoding field count, coding-absent and coding-repeated controls; Hspec ClientSpec/wire bodies for header parsing, singleton codings and normalization
+CLIENT-05.r1	readResponseBody	Valid framing and gzip members	Validate complete entity before returning bytes	Return a partial body	Hspec ClientSpec/wire bodies (chunked, split reads and concatenated members)
+CLIENT-05.r1	readResponseBody	Malformed gzip tail, short identity body or missing final chunk	Reject as transport failure and close response	Accept a truncated capture or leak response	Hspec ClientSpec/wire bodies (including close checks)
+CLIENT-06.r1	executeRequest	HTTP exception or invalid operation response	Preserve transport or response category; propagate cancellation	Conflate truncated gzip and valid gzip enclosing invalid JSON	Hspec ClientSpec/execute failures and wire bodies
 CLIENT-07.r1	recentFilings	Recorded matching submissions	Return recent rows in source order	Reorder or traverse history	FilingHistorySpec
 CLIENT-08.r1	filingHistory	Recent and advertised historical rows	Stable concatenation without deduplication	Drop rows or reorder files	FilingHistorySpec
 CLIENT-09.r1	filingHistory	Failure in a historical file	Preserve file and cause with no partial result	Return accumulated successes	FilingHistorySpec
 CLIENT-10.r1	readPrimaryDocument	Blank primary URL	Return Right Nothing without a GET	Fetch an index or alternate path	ReadFilingSpec
 CLIENT-10.r1	readPrimaryDocument	Known URL and non-success status	One GET and response error	Return bytes for an error response	ReadFilingSpec
-CLIENT-11.r1	paced	Cancel during wait or after send	Keep previous slot or consume current slot respectively	Leak lock or reuse active slot	ClientSpec and check-pacing
+CLIENT-11.r1	paced	Cancel during wait or after start notification	Retain previous start before notification and consume notified start	Leak lock or reuse active slot	Hspec ClientSpec/shared pacing; bounded check-pacing (notification modeled atomically)
 CLIENT-12.r1	readCompleteSubmission	Blank primary with valid index and payload	Two paced GETs and exact bytes with original filing and advertised URL	Return a primary document instead	ReadFilingSpec
 CLIENT-12.r1	readCompleteSubmission	Invalid index or invalid payload	Stop after one or two GETs respectively and return error	Fetch after index failure or return partial bytes	ReadFilingSpec
 LOCAL.tutorial	exe:edgar-tutorials	Recorded tutorial and broken output	Offline lesson succeeds and broken output fails	Omit executable because tests compiled examples	ci/Verify.hs

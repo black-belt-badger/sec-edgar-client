@@ -66,6 +66,11 @@ Retain the directory locally. Commands and plans contain local paths.
   `passOnePositive` and one to pass with a constraint. Removing the
   standalone tutorial receipt must be detected even when tests compile
   the same tutorial modules. Quoted and conflicting verdicts are rejected.
+* In `lib:client-internal/counterexamples.tsv`, require four rows. Each
+  identifies the copied source, mutated line and checked digest. Look under
+  `lib:client-internal/counterexamples/` for the plain GHC success and the
+  Liquid Haskell type mismatch on that line. The originals and each
+  counterexample use separate interface output directories.
 
 ## Activation limits
 
@@ -81,9 +86,9 @@ include streaming/retry functions, test and tutorial expressions with
 unsupported numeric sorts, archive code and two verification helpers.
 Keep the ordinary checks for those behaviors.
 Exclusion comments are applied only to the staged copy. Both original and
-checked digests are retained. The receipt is for plugin activation in its
-recorded context. A zero count gives no constraint evidence, and a positive
-count does not prove a public requirement.
+checked digests are retained. Each receipt records plugin activation in its
+context. A zero count gives no constraint evidence. Read the actual
+refinements and counterexamples before attributing meaning to a positive count.
 
 [behaviors.tsv](behaviors.tsv) maps the 12 Client requirements to owning
 declarations, distinguishing cases and offline witnesses. Start from the
@@ -93,3 +98,39 @@ pacing model separate from real schedules and the Haskell examples. Caller
 duties for identity, aggregate access and provenance remain in Draft 2.
 Treat failures, timeouts and unproved bindings as gaps. Review the evidence
 and limits before extending the method.
+
+## Transport and pacing evidence
+
+The private Client module checks two production decisions. In
+`remainingDelay`, nonnegative elapsed nanoseconds below 125,000,000 yield
+the exact shortfall. At or above that threshold the delay is zero. The result
+fits in `Word64`. The two counterexamples shorten a needed wait by one
+nanosecond and introduce a wait in the already eligible branch. The proof
+starts after the existing modular `Word64` clock subtraction. Conversion,
+clock reads, scheduling and release of the shared slot are outside the
+checked calculation.
+
+In `bodyCoding`, zero coding fields select identity and repeated fields select
+unsupported coding. The counterexamples select gzip with no field and accept
+repeated fields as identity. The singleton token comparisons and whitespace
+and case normalization are exercised by Hspec. Header extraction, HTTP
+framing, zlib, exception propagation and response cleanup are effect and
+library boundaries.
+
+Replay the `newClient`, `execute failures`, `wire bodies` and `shared pacing`
+groups using a built `spec` with `--seed=9124`. Recorded transport checks the
+prepared HTTPS GET and its identifying header. Scripted connections exercise
+interim and final status, redirects, stale connection failure, successful
+body validation and typed errors without opening an SEC connection. In
+particular, a truncated gzip member produces `TransportError` and valid gzip
+enclosing malformed JSON produces `ResponseError (InvalidJson …)`. The fake
+clock checks the remaining interval, exact eligibility, wraparound and
+progress after cancellation. Body-read and gzip-trailer cancellation check
+propagation and response closure.
+
+The [pacing model](../../design/pacing/README.md) treats notification as
+atomic. Haskell's slot commits when the start callback publishes the
+timestamp. Cancellation during an interruptible timestamp read can occur
+before publication, even after an injected transport has entered. The
+production adapter invokes the callback before opening the response. The
+model and deterministic examples cover representative cancellation schedules.
