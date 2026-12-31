@@ -40,6 +40,8 @@ The released 0.1.0.0 pair has only the recent submissions caller.
 
 ## Contribute
 
+For approval, delegation and review evidence, see the [contributor decision guide](https://github.com/black-belt-badger/sec-edgar-client/blob/main/.agents/HARNESS.md#human-decisions-and-agent-reviews).
+
 Contributors use AI-assisted software engineering (AI4SE) to develop and
 review changes. Humans and assistants follow the same issue, build and
 verification steps in the [contributor workflow](https://github.com/black-belt-badger/sec-edgar-client/blob/main/CONTRIBUTING.md).
