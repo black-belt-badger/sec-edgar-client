@@ -16,9 +16,9 @@ The runner checks both SHA-256 digests on every run. Quint translates
 The same bundle pins TLC, the explicit-state checker. These tools are only
 used by the separate [pacing job](../../.github/workflows/ci.yml).
 
-The [tools-only Stack project](../../ci/pacing/stack.yaml) pins the public
-`quint-tlc` runner by full Git commit. The model and witness assertions live
-in this repository.
+The [tools-only Stack project](../../ci/pacing/stack.yaml) pins
+[`quint-tlc` at `1123271`](https://github.com/black-belt-badger/haskell-verification-tools/tree/11232715bd78db23b829c31a31bfcd56319689dd/quint-tlc).
+The model and witness assertions live in this repository.
 
 ## Bounds and interpretation
 
