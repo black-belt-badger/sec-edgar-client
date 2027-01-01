@@ -10,4 +10,14 @@ if [[ ! -x "$tool" ]]; then
   stack "${plan[@]}" build --no-copy-bins haddock-bundles
 fi
 
+if [[ ${1:-} == pack-checked ]]; then
+  if (( $# < 8 )); then
+    printf '%s\n' 'Usage: package-docs pack-checked DESCRIPTOR REVISION TARGET COMPILER SOURCE GENERATED OUTPUT [PACK_OPTIONS...]' >&2
+    exit 2
+  fi
+  "$tool" --policy "$tool_dir/policy.json" check-coverage "$2" lib "$3" "$4" "$5"
+  shift 5
+  set -- pack "$@"
+fi
+
 exec "$tool" --policy "$tool_dir/policy.json" "$@"
