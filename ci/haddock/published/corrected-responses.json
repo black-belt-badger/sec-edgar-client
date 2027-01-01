@@ -1,0 +1,17 @@
+{
+  "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<h2 id=\"readme\">README</h2><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#read-a-complete-submission\">Complete submission</a><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#legacy-links-displaying-0001txt\">Legacy filing</a><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/downstream.md\">Downstream Cabal walkthrough</a>"
+  },
+  "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<h2 id=\"user-content-read-a-complete-submission\">Read a complete submission</h2><h3 id=\"user-content-legacy-links-displaying-0001txt\">Legacy links displaying 0001.txt</h3>"
+  },
+  "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/downstream.md": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<h1>Build a downstream Cabal application</h1>"
+  }
+}

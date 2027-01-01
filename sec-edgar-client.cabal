@@ -37,6 +37,11 @@ extra-source-files:
     ci/package-docs
     ci/review-archive
     ci/haddock/policy.json
+    ci/haddock/published/0.1.3.0-policy.json
+    ci/haddock/published/0.1.3.0-responses.json
+    ci/haddock/published/corrected-policy.json
+    ci/haddock/published/corrected-responses.json
+    ci/haddock/published/replay.sh
     ci/haddock/stack.yaml
     ci/haddock/stack.yaml.lock
     ci/archive-read/stack.yaml

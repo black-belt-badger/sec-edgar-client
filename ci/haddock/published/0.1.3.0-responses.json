@@ -1,0 +1,13 @@
+{
+  "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<base href=\"//hackage.haskell.org/package/sec-edgar-client-0.1.3.0/\"><h2 id=\"readme\">README</h2><a href=\"manual/read-filing.md#read-a-complete-submission\">Documentation</a><a href=\"manual/read-filing.md#legacy-links-displaying-0001txt\">Documentation</a><a href=\"manual/downstream.md\">Documentation</a>"
+  },
+  "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0/manual/read-filing.md": {
+    "status": 404
+  },
+  "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0/manual/downstream.md": {
+    "status": 404
+  }
+}
