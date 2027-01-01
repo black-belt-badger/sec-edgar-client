@@ -1,0 +1,25 @@
+{
+  "entry": "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0#readme",
+  "entryFinal": "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0#readme",
+  "allowed": [
+    "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0",
+    "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md",
+    "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/downstream.md"
+  ],
+  "links": [
+    {
+      "href": "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#read-a-complete-submission",
+      "final": "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#read-a-complete-submission",
+      "anchorId": "user-content-read-a-complete-submission"
+    },
+    {
+      "href": "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#legacy-links-displaying-0001txt",
+      "final": "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#legacy-links-displaying-0001txt",
+      "anchorId": "user-content-legacy-links-displaying-0001txt"
+    },
+    {
+      "href": "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/downstream.md",
+      "final": "https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/downstream.md"
+    }
+  ]
+}

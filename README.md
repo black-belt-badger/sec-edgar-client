@@ -8,10 +8,10 @@ request pacing across the SEC data and archive hosts.
 
 Client 0.1.3.0 uses [sec-edgar-api 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0)
 to retrieve a complete submission, including exhibits, even when the primary
-filename is empty. The [complete submission example](manual/read-filing.md#read-a-complete-submission)
+filename is empty. The [complete submission example](https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#read-a-complete-submission)
 shows how to read the advertised bytes in two GETs and retain the filing identity
-and source URL. For a primary document alone, see the [legacy filing guide](manual/read-filing.md#legacy-links-displaying-0001txt).
-The [downstream Cabal walkthrough](manual/downstream.md) replays a recorded
+and source URL. For a primary document alone, see the [legacy filing guide](https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#legacy-links-displaying-0001txt).
+The [downstream Cabal walkthrough](https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/downstream.md) replays a recorded
 8-K using the original 0.1.0.0 releases and verifies both library sources.
 
 Configure an identifying User-Agent before making SEC requests. See the

@@ -1,0 +1,23 @@
+{
+  "entry": "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0#readme",
+  "entryFinal": "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0#readme",
+  "allowed": [
+    "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0",
+    "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0/manual/read-filing.md",
+    "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0/manual/downstream.md"
+  ],
+  "links": [
+    {
+      "href": "manual/read-filing.md#read-a-complete-submission",
+      "final": "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0/manual/read-filing.md#read-a-complete-submission"
+    },
+    {
+      "href": "manual/read-filing.md#legacy-links-displaying-0001txt",
+      "final": "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0/manual/read-filing.md#legacy-links-displaying-0001txt"
+    },
+    {
+      "href": "manual/downstream.md",
+      "final": "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0/manual/downstream.md"
+    }
+  ]
+}

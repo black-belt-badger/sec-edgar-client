@@ -311,6 +311,33 @@ targets of same-package Hackage documentation links.
 Repeat packaging with the same generated inputs in a second output
 directory and compare the tarballs byte for byte before recording hashes.
 
+## Check published README links
+
+Run the offline fixture with the maintainer tool plan.
+
+```sh
+bash ci/package-docs check-published-fixtures
+```
+
+The released Client 0.1.3.0 README has three broken links across two
+Hackage pages. The replay checks those HTTP 404 diagnostics, then checks
+a simulated README with the source checkout's three corrected links.
+The corrected links use rendered GitHub guides at the immutable 0.1.3.0
+release commit. The fixture supplies both filing-guide anchors.
+
+To check the released page explicitly using anonymous HTTPS, run:
+
+```sh
+bash ci/package-docs check-published ci/haddock/published/0.1.3.0-policy.json --live
+```
+
+That policy describes the existing published README and is expected to
+report the three known failures. For a future candidate or release, copy
+the corrected policy and set `entry`, `entryFinal` and the entry URL in
+`allowed` to the actual versioned page. Review all allowed destinations
+before opting in with `--live`. Offline replay uses only the response fixtures
+once the locked tool is installed.
+
 ## Track candidate and publication
 
 The [0.1.0.0 publication record (#5)](https://github.com/black-belt-badger/sec-edgar-client/issues/5)
