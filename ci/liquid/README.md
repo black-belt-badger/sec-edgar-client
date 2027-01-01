@@ -1,9 +1,12 @@
 # Client Liquid Haskell verification
 
 The [pilot](https://github.com/black-belt-badger/black-belt-badger/issues/66)
-continues with Client 0.1.3.0 after [API #80](https://github.com/black-belt-badger/sec-edgar-api/pull/80).
-The isolated maintainer profile uses GHC 9.10.3 and the published API 0.1.3.0
-archive pinned by the default LTS 24.67 plan. Its receipts describe actual
+continues with Client 0.1.3.1 after [API #80](https://github.com/black-belt-badger/sec-edgar-api/pull/80).
+The isolated maintainer profile uses GHC 9.10.3 and the published API 0.1.3.1
+archive pinned by the default LTS 24.67 plan. Its SHA-256 is
+`d6a1bf163d3430dd5fe39fbec6607d1d80c35ef74b18656a2bd2be2be541e581`.
+The archived descriptor matches indexed revision zero. The public dependency
+range still starts at 0.1.3.0. The profile receipts describe actual
 non-Haddock plugin runs. The ordinary verifier separately checks both source
 archives, the installed public Client, tutorials and negative private import.
 

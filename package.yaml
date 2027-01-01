@@ -1,5 +1,5 @@
 name: sec-edgar-client
-version: 0.1.3.0
+version: 0.1.3.1
 synopsis: Execute prepared SEC EDGAR operations
 description: |
   Execute prepared sec-edgar-api operations with a shared HTTPS

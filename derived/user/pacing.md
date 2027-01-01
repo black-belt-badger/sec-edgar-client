@@ -45,14 +45,14 @@ Archive inputs include `examples/responses/company_tickers.json`, `examples/Reco
 
 ### Example files
 
-Open the paths below from the extracted archive root. The relative links also work in the matching preview documentation bundle. The online source addresses are for the version shown. Hosted preview checks are pending. The published archive may differ.
+Open these paths from the extracted archive root. Online addresses refer to the version shown.
 
-[examples/responses/company_tickers.json](../../examples/responses/company_tickers.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/company_tickers.json`
+[examples/responses/company_tickers.json](../../examples/responses/company_tickers.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/src/examples/responses/company_tickers.json`
 
-[examples/RecordedSession.hs](../../examples/RecordedSession.hs) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/RecordedSession.hs`
+[examples/RecordedSession.hs](../../examples/RecordedSession.hs) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/src/examples/RecordedSession.hs`
 
 [All tasks](index.md) · [Owner index](../developer/index.md)
 
 ---
 
-Generated from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.0` source preview. Hosting pending.
+Generated in the Git checkout from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.1`.

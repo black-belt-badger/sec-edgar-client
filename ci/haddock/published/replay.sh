@@ -21,3 +21,4 @@ for href in \
 done
 
 "$tool" check-published "$fixtures/corrected-policy.json" --offline "$fixtures/corrected-responses.json"
+"$tool" check-published "$fixtures/0.1.3.1-policy.json" --offline "$fixtures/0.1.3.1-responses.json"

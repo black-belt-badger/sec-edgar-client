@@ -33,7 +33,7 @@ and invalid submissions.
 
 ### Legacy links displaying `0001.txt`
 
-With API 0.1.2.0, a direct `readPrimaryDocument` call uses the corrected
+With API 0.1.3.1, a direct `readPrimaryDocument` call uses the corrected
 document URL for the five verified rows in [API #65](https://github.com/black-belt-badger/sec-edgar-api/issues/65).
 It sends one document GET, including when a filing party and subject differ.
 For an unlisted row, the direct call uses the URL supplied by the filing

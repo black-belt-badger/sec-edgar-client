@@ -10,7 +10,7 @@ For issuer 0000829224 the synthetic history contains 0000829224-20-000001 only i
 
 Try the recorded 404 and the short column in 002. Each run returns `Left (HistoricalFileError name cause)` with the advertised filename and the underlying status or payload error. Neither returns partial rows. Printed GETs describe attempts. The five rows below belong to the successful run only.
 
-The root must contain an explicit file list. An empty list costs one GET. An omitted list fails with `SubmissionsIndexError` even if recent rows are readable. Compare API-05, API-07 and API-08 in the [0.1.3.0 API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/7707a70e6a41b6a02dab1a6e03d5d5cfc7d0e51f/manual/README.md#read-advertised-submissions-files) online.
+The root must contain an explicit file list. An empty list costs one GET. An omitted list fails with `SubmissionsIndexError` even if recent rows are readable. Compare API-05, API-07 and API-08 in the [0.1.3.1 API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/aa022d6cff73a2250be80a6c1919c3dc5517331f/manual/README.md#read-advertised-submissions-files) online.
 
 ## Reproduce from the archive root
 
@@ -71,20 +71,20 @@ Archive inputs include `examples/responses/CIK0000829224-submissions-002.json`, 
 
 ### Example files
 
-Open the paths below from the extracted archive root. The relative links also work in the matching preview documentation bundle. The online source addresses are for the version shown. Hosted preview checks are pending. The published archive may differ.
+Open these paths from the extracted archive root. Online addresses refer to the version shown.
 
-[examples/FilingHistory.hs](../../examples/FilingHistory.hs) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/FilingHistory.hs`
+[examples/FilingHistory.hs](../../examples/FilingHistory.hs) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/src/examples/FilingHistory.hs`
 
-[examples/responses/CIK0000829224-submissions-002.json](../../examples/responses/CIK0000829224-submissions-002.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/CIK0000829224-submissions-002.json`
+[examples/responses/CIK0000829224-submissions-002.json](../../examples/responses/CIK0000829224-submissions-002.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/src/examples/responses/CIK0000829224-submissions-002.json`
 
-[examples/responses/submissions-history.json](../../examples/responses/submissions-history.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/submissions-history.json`
+[examples/responses/submissions-history.json](../../examples/responses/submissions-history.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/src/examples/responses/submissions-history.json`
 
-[examples/responses/CIK0000829224-submissions-001.json](../../examples/responses/CIK0000829224-submissions-001.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/CIK0000829224-submissions-001.json`
+[examples/responses/CIK0000829224-submissions-001.json](../../examples/responses/CIK0000829224-submissions-001.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/src/examples/responses/CIK0000829224-submissions-001.json`
 
-[examples/responses/submissions-history-short.json](../../examples/responses/submissions-history-short.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/submissions-history-short.json`
+[examples/responses/submissions-history-short.json](../../examples/responses/submissions-history-short.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/src/examples/responses/submissions-history-short.json`
 
 [All tasks](index.md) · [Owner index](../developer/index.md)
 
 ---
 
-Generated from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.0` source preview. Hosting pending.
+Generated in the Git checkout from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.1`.

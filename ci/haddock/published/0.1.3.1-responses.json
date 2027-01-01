@@ -1,0 +1,32 @@
+{
+  "https://hackage.haskell.org/package/sec-edgar-client-0.1.3.1": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<h2 id=\"readme\">README</h2><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/derived/user/index.md\">index.md</a><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/derived/developer/index.md\">index.md</a><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/manual/read-filing.md#read-a-complete-submission\">read-filing.md#read-a-complete-submission</a><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/manual/read-filing.md#legacy-links-displaying-0001txt\">read-filing.md#legacy-links-displaying-0001txt</a><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/manual/downstream.md\">downstream.md</a><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/manual/downstream.md#check-the-0131-pair\">downstream.md#check-the-0131-pair</a><a href=\"https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/derived/user/history.md\">history.md</a>"
+  },
+  "https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/derived/user/index.md": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<h1>How many requests will this call make?</h1>"
+  },
+  "https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/derived/developer/index.md": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<h1>Review sec-edgar-client-0.1.3.1</h1>"
+  },
+  "https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/manual/read-filing.md": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<h1>Read the first available 8-K</h1><h2 id=\"user-content-read-a-complete-submission\">read-a-complete-submission</h2><h2 id=\"user-content-legacy-links-displaying-0001txt\">legacy-links-displaying-0001txt</h2>"
+  },
+  "https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/manual/downstream.md": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<h1>Build a downstream Cabal application</h1><h2 id=\"user-content-check-the-0131-pair\">check-the-0131-pair</h2>"
+  },
+  "https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/derived/user/history.md": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "body": "<h1>Find an older accession in file 002</h1>"
+  }
+}

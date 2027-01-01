@@ -50,7 +50,7 @@ Selected cases · `pacing recovery both-hosts`
 
 `design/pacing/README.md` · The finite model has four callers and five ticks on one client. The two-client comparison runs in Hspec.
 
-Model replay from a checkout · `./ci/check-pacing`
+Model replay and model guide require a checkout · `./ci/check-pacing`
 
 Hspec runtime suite from the archive or checkout · `stack --system-ghc --no-install-ghc --lock-file error-on-write test --test-arguments=--seed=9124`
 
@@ -60,4 +60,4 @@ The scripted tutorial bypasses wire handling. Neither it nor the installed consu
 
 ---
 
-Generated from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.0` source preview. Hosting pending.
+Generated in the Git checkout from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.1`.

@@ -155,7 +155,7 @@ Discard the evidence if a replacement check falls back to the index.
 
 ## Use the public Git pair for development
 
-The current [Stack plan](../stack.yaml) pins the published API 0.1.3.0 archive. The [Cabal Git example](../examples/downstream/cabal.project.git)
+The current [Stack plan](../stack.yaml) pins the published API 0.1.3.1 archive. The [Cabal Git example](../examples/downstream/cabal.project.git)
 pins both repositories, including an older Client baseline. Neither proves
 use of the indexed pair. This checks the earlier 8-K caller. Use the
 published fixtures for this baseline and the Git plan from **this revision**
@@ -185,3 +185,49 @@ Keep the dependency constraints for every route. The floors follow
 [HSEC-2026-0016](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0016.html),
 [HSEC-2026-0018](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0018.html)
 and [HSEC-2026-0019](https://haskell.github.io/security-advisories/advisory/HSEC-2026-0019.html).
+
+## Check the 0.1.3.1 pair
+
+Keep the historical project and checker above separate. To test Client
+0.1.3.1 before publication, use the reviewed Client tarball and indexed
+API 0.1.3.1. Set `client` to the matching unpacked root, `client_tar` to
+the absolute archive path and `client_sha` to the reviewed SHA-256.
+Start with a signed index covering the [API publication](https://github.com/black-belt-badger/black-belt-badger/issues/167#issuecomment-8280876638)
+and prepare dependencies before the offline replay.
+
+```sh
+(
+  set -eu
+  printf '%s  %s\n' "$client_sha" "$client_tar" | sha256sum --check
+  work="$(mktemp -d)"
+  cd "$work"
+  cp "$client/examples/downstream/Main.hs" .
+  sed 's/== 0\.1\.0\.0/== 0.1.3.1/g' "$client/examples/downstream/filing-replay.cabal" > filing-replay.cabal
+  {
+    printf 'packages: . "%s"\n' "$client_tar"
+    echo 'active-repositories: hackage.haskell.org'
+    echo 'index-state: 2027-01-01T12:10:10Z'
+    sed -n '/^constraints:/,$p' "$client/examples/downstream/cabal.project.git"
+  } > cabal.project
+  cabal build --only-dependencies filing-replay
+  cabal build --offline filing-replay
+  fixtures="$client/examples/responses"
+  "$(cabal list-bin --offline filing-replay)" "$fixtures/recent-eight-k.json" \
+    "$fixtures/primary-eight-k.htm" "$fixtures/submissions.json"
+  cabal exec --offline -- runghc -i "$client/ci/Consumer.hs" "$fixtures/company_tickers.json"
+  printf 'Review %s/dist-newstyle/cache/plan.json\n' "$work"
+)
+```
+
+Check the four filing results and the SBUX and invalid identity result
+shown above. In the actual plan follow the executable's direct public
+Client and API unit IDs. The public Client depends on `client-internal`,
+which must depend on that same API unit. Both Client units must use the
+reviewed `local-tar` path and digest. Reject a same-version substitute.
+Require the Hackage secure `repo-tar` for the API, source SHA-256
+`d6a1bf163d3430dd5fe39fbec6607d1d80c35ef74b18656a2bd2be2be541e581`
+and effective Cabal SHA-256
+`385692664dddb99d732fa39ebd38e8cb4c55b677f68614195b955f47a0d73cb0`.
+For a published pair use a fresh signed index covering both releases,
+list only the application under `packages`, and verify both source and
+effective descriptor digests against [the publication record](https://github.com/black-belt-badger/black-belt-badger/issues/167).
