@@ -14,7 +14,7 @@ package liquid-fixpoint
 package liquidhaskell-boot
   ghc-options: -j3
 
--- quint-tlc is byte-identical to the tree at the pacing plan's pin.
+-- The Stack pacing runner uses a different quint-tlc revision. See README.md.
 source-repository-package
   type: git
   location: https://github.com/black-belt-badger/haskell-verification-tools.git
