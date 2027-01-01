@@ -10,6 +10,14 @@ if [[ ! -x "$tool" ]]; then
   stack "${plan[@]}" build --no-copy-bins haddock-bundles
 fi
 
+if [[ $# == 1 && $1 == check-published-fixtures ]]; then
+  exec bash "$tool_dir/published/replay.sh" "$tool"
+fi
+
+if [[ ${1:-} == check-published ]]; then
+  exec "$tool" "$@"
+fi
+
 if [[ ${1:-} == pack-checked ]]; then
   if (( $# < 8 )); then
     printf '%s\n' 'Usage: package-docs pack-checked DESCRIPTOR REVISION TARGET COMPILER SOURCE GENERATED OUTPUT [PACK_OPTIONS...]' >&2
