@@ -2,11 +2,15 @@
 
 module Main (main) where
 
-import Control.Monad (unless)
-import Data.Aeson (FromJSON(..), Value, eitherDecodeStrict, withObject, (.:))
+import Control.Monad (forM_, unless)
+import Data.Aeson (FromJSON(..), Object, Value(..), eitherDecodeStrict, encode, withObject, (.:))
+import Data.Aeson.Key (Key)
+import qualified Data.Aeson.KeyMap as KeyMap
 import Data.Aeson.Types (Parser, parseEither)
 import qualified Data.ByteString.Char8 as BS
+import qualified Data.ByteString.Lazy.Char8 as Lazy
 import Data.List (intercalate)
+import System.Environment (getArgs)
 import System.Exit (ExitCode(..), die)
 import Text.Printf (printf)
 import Verification.Quint
@@ -36,7 +40,7 @@ instance FromJSON State where
     State <$> state .: "now" <*> state .: "owner" <*> state .: "stamp"
           <*> pure callPhases <*> state .: "starts"
 
-traceStates :: Value -> Parser [State]
+traceStates :: FromJSON a => Value -> Parser [a]
 traceStates = withObject "trace" $ \trace -> do
   counterexample <- trace .: "counterexample"
   entries <- counterexample .: "state" :: Parser [(Int, Value)]
@@ -72,13 +76,8 @@ showStart entry =
 witness :: Model -> String -> String -> [Integer] -> IO ()
 witness model step invariant expectedTicks = do
   result <- check model step [invariant]
-  let errors = filter ("Error:" `BS.isPrefixOf`) (BS.lines (diagnostics result))
-  unless (exitCode result == ExitFailure 12 && errors ==
-    [BS.pack ("Error: Invariant " ++ invariant ++ " is violated."), "Error: The behavior up to this point is:"]) $
-    reject result
   let invalid message = die (step ++ "/" ++ invariant ++ ": " ++ message)
-  bytes <- maybe (invalid "missing TLC trace") pure (traceJSON result)
-  states <- either invalid pure (eitherDecodeStrict bytes >>= parseEither traceStates)
+  states <- violation invariant result
   final <- case reverse states of
     [] -> invalid "empty TLC trace"
     state : _ -> pure state
@@ -92,8 +91,17 @@ witness model step invariant expectedTicks = do
   unless (step /= "faultyStep" || rollbackAfterCancellation (starts final) states) $
     invalid "Missing rollback after in-flight cancellation"
 
-main :: IO ()
-main = withCompiledModel "design/pacing/Pacing.qnt" $ \model -> do
+violation :: FromJSON a => String -> Result -> IO [a]
+violation invariant result = do
+  let errors = filter ("Error:" `BS.isPrefixOf`) (BS.lines (diagnostics result))
+  unless (exitCode result == ExitFailure 12 && errors ==
+    [BS.pack ("Error: Invariant " ++ invariant ++ " is violated."), "Error: The behavior up to this point is:"]) $
+    reject result
+  bytes <- maybe (die ("Missing TLC trace for " ++ invariant)) pure (traceJSON result)
+  either die pure (eitherDecodeStrict bytes >>= parseEither traceStates)
+
+checkPacing :: IO ()
+checkPacing = withCompiledModel "design/pacing/Pacing.qnt" $ \model -> do
   result <- check model "step" ["spaced", "latestStart", "startsAgree", "oneRelease"]
   unless (exitCode result == ExitSuccess &&
       maybe False (\c -> distinct c == 154464 && queued c == 0) (coverage result) &&
@@ -103,3 +111,62 @@ main = withCompiledModel "design/pacing/Pacing.qnt" $ \model -> do
   witness model "recoveryStep" "noRecovery" [0,2,4]
   witness model "faultyStep" "spaced" [0,2,2]
   putStrLn "All pacing checks passed"
+
+data TransportState = TransportState Int String Object
+
+instance FromJSON TransportState where
+  parseJSON = withObject "transport state" $ \state ->
+    TransportState <$> state .: "id" <*> state .: "phase" <*> state .: "wire"
+
+printObservation :: Int -> Object -> IO ()
+printObservation caseId wire = printf "  T%02d %s\n" caseId (Lazy.unpack (encode wire))
+
+transportControls :: [(String, Int, [(Key, Value)])]
+transportControls =
+  [ ("duplicateAgentStep", 2, [("agents", Number 2)])
+  , ("retryRedirectStep", 6, [("gets", Number 2), ("status", Number 302)])
+  , ("interimFinalStep", 5, [("status", Number 103), ("outcome", String "UnsuccessfulStatus")])
+  , ("decodeStatusStep", 6, [("status", Number 302), ("route", String "gzip"), ("outcome", String "TransportError")])
+  , ("acceptRepeatedStep", 9, [("route", String "plain"), ("outcome", String "Success")])
+  , ("acceptUnsupportedStep", 10, [("route", String "plain"), ("outcome", String "Success")])
+  , ("acceptLateStep", 11, [("route", String "gzip"), ("outcome", String "Success")])
+  , ("acceptJunkStep", 12, [("route", String "gzip"), ("outcome", String "Success")])
+  , ("collapseErrorStep", 13, [("interpretedPayload", Bool True), ("outcome", String "TransportError")])
+  , ("swallowCancelStep", 16, [("closed", Bool True), ("outcome", String "TransportError")])
+  , ("leakResponseStep", 16, [("acquired", Bool True), ("closed", Bool False), ("outcome", String "Cancelled")])
+  ]
+
+checkTransport :: IO ()
+checkTransport = withCompiledModel "design/transport/Transport.qnt" $ \model -> do
+  let properties = ["exactObservations", "noWireDuringCreation", "statusBeforeBody"]
+  result <- check model "step" properties
+  unless (exitCode result == ExitSuccess &&
+      coverage result == Just (Coverage 127 127 0) &&
+      "Model checking completed. No error has been found." `BS.isInfixOf` diagnostics result) $
+    reject result
+
+  replay <- check model "step" (properties ++ ["noCompleteReplay"])
+  states <- violation "noCompleteReplay" replay
+  let finished = [(caseId, wire) | TransportState caseId "done" wire <- states]
+  unless (map fst finished == [0..18]) $ die "Incomplete transport case replay"
+  putStrLn "Reached all allowed observations (TLC exit 12, noCompleteReplay)"
+  mapM_ (uncurry printObservation) finished
+
+  forM_ transportControls $ \(step, expectedId, fields) -> do
+    result' <- check model step ["exactObservations"]
+    trace <- violation "exactObservations" result'
+    case reverse trace of
+      TransportState caseId "done" wire : _
+        | caseId == expectedId, all (\(key, value) -> KeyMap.lookup key wire == Just value) fields -> do
+            putStrLn ("Rejected " ++ step ++ " (TLC exit 12, exactObservations)")
+            printObservation caseId wire
+      _ -> die ("Unexpected terminal observation for " ++ step ++ "\n" ++ BS.unpack (diagnostics result'))
+  putStrLn "All transport checks passed"
+
+main :: IO ()
+main = do
+  args <- getArgs
+  case args of
+    [] -> checkPacing
+    ["--transport"] -> checkTransport
+    _ -> die "Usage: check-pacing [--transport]"

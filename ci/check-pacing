@@ -11,4 +11,4 @@ if [[ -v EXPECTED_SHA ]] && [[ "$revision" != "$EXPECTED_SHA" || -n "$changes" ]
   echo "Expected a clean checkout of the requested revision" >&2
   exit 1
 fi
-exec stack --stack-yaml ci/pacing/stack.yaml --lock-file error-on-write run check-pacing
+exec stack --stack-yaml ci/pacing/stack.yaml --lock-file error-on-write run check-pacing -- "$@"
