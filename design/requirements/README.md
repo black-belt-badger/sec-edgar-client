@@ -82,13 +82,28 @@ ordering, errors and request policy are library decisions.
 
 The same ten modules in `examples/` belong to the tutorial executable
 and the tests. Losing either membership removes a build obligation.
+In [support.tsv](support.tsv), Applies lists the decisions used by a
+component. The Check column identifies its local obligation. A lesson can
+illustrate one branch of a decision without exercising the others.
 
 | Participants | Scope |
 | --- | --- |
-| LiveSetup, RecordedSession | Configuration, timing and scripted requests under CLIENT-01–06 and USE-01. No live call is needed. |
+| LiveSetup, RecordedSession | LiveSetup illustrates configuration. RecordedSession checks one identity header and the expected requests, requires redirects to be disabled and records virtual starts under CLIENT-01–03 and USE-01. |
 | Failures, TickerLookup | Application diagnostics and ticker resolution via CLIENT-06 and API-04. |
 | FilingHistory, LatestAnnual, ReadFiling | CLIENT-07–10 with local filtering and first-match choices under USE-02 and USE-03. |
 | CompanyConcept, CompanyFacts, Frames | CLIENT-03/06 with API-10–14. The application owns selection and the CIK and accession join. |
+
+The [installed consumer](../../ci/Consumer.hs) checks only the blank
+identity branch of CLIENT-01. It separately interprets a local ticker
+response and resolves SBUX through the API. It sends no GET.
+
+The [tutorial](../../app/edgar-tutorials/Main.hs) replays prepared calls,
+history and primary reads. Its scripted transport returns statuses and
+bytes directly. A 429 illustrates ResponseError under CLIENT-06.
+[ClientSpec](../../test/ClientSpec.hs) exercises wire handling, gzip and
+cancellation. [ReadFilingSpec](../../test/ReadFilingSpec.hs) exercises
+explicit complete retrieval under CLIENT-12. Neither the installed
+consumer nor the tutorial calls `readCompleteSubmission`.
 
 ## Reading and maintaining these records
 

@@ -1,10 +1,10 @@
 Owner	Applies	Trigger	Response	Counterexample	Check
 lib	CLIENT-01–12	When a public consumer imports the Client	The facade shall re-export the listed types, operations, errors and accessors only.	Expose clock injection or lose completeBytes.	LOCAL.installed
 lib:client-internal	CLIENT-01–12	When building the private sublibrary	The implementation shall keep transport and clock injection private to the package.	Allow an installed consumer to import Internal.	LOCAL.verify
-exe:edgar-tutorials	CLIENT-01–12 USE-01–03	When running recorded tutorials	The runner shall exercise public operations with scripted inputs and report output failures.	Omit FilingHistory or succeed on a broken pipe.	LOCAL.tutorial
+exe:edgar-tutorials	CLIENT-01–03 CLIENT-06–10 USE-01–03	When running recorded tutorials	The runner shall exercise public operations with scripted inputs and report output failures.	Omit FilingHistory or succeed on a broken pipe.	LOCAL.tutorial
 test:spec	CLIENT-01–12 USE-01–03	When discovering specifications	The driver shall test tutorial functions alongside wire, pacing, history and retrieval cases.	Skip the failed second file or omit the two-client example.	LOCAL.verify
 exe:check-pacing	CLIENT-01–12	When exploring a selected finite model	The runner shall check the expected states, traces and faulty transitions.	Accept an unrelated model error.	LOCAL.model
-archive-consumer	CLIENT-01/03/06	When testing each installed archive	The consumer shall resolve SBUX and reject a blank identity through public imports.	Depend on the private sublibrary.	LOCAL.installed
+archive-consumer	CLIENT-01	When testing each installed archive	The consumer shall resolve SBUX and reject a blank identity through public imports.	Depend on the private sublibrary.	LOCAL.installed
 archive	Source distribution	When admitting an archive	The reviewer shall verify the digest, bounded reads, entries and contents before staging.	Accept a bad trailer or read beyond the budget.	LOCAL.archive
 archive-launcher	Source distribution	When invoked with review arguments	The compatibility launcher shall forward the arguments and exit status.	Swallow a refusal.	LOCAL.wrappers
 verify	Build	When checking a revision	The verifier shall build and test the checkout and both archives, run installed consumers and tutorials and check isolation and output failure.	Ignore missing evidence from one archive.	LOCAL.verify
