@@ -43,9 +43,13 @@ This clock is injected. Response completion does not schedule the next start. Tr
 
 Archive inputs include `examples/responses/company_tickers.json`, `examples/RecordedSession.hs`.
 
-Online only · [examples/responses/company_tickers.json](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/company_tickers.json)
+### Example files
 
-Online only · [examples/RecordedSession.hs](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/RecordedSession.hs)
+Open the paths below from the extracted archive root. The relative links also work in the matching preview documentation bundle. The online source addresses are for the version shown. Hosted preview checks are pending. The published archive may differ.
+
+[examples/responses/company_tickers.json](../../examples/responses/company_tickers.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/company_tickers.json`
+
+[examples/RecordedSession.hs](../../examples/RecordedSession.hs) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/RecordedSession.hs`
 
 [All tasks](index.md) · [Owner index](../developer/index.md)
 

@@ -67,13 +67,19 @@ The first failure stops the traversal. Cancellation in 001 escapes without reque
 
 Archive inputs include `examples/responses/CIK0000829224-submissions-002.json`, `examples/responses/submissions-history.json`, `examples/responses/CIK0000829224-submissions-001.json`, `examples/responses/submissions-history-short.json`.
 
-Online only · [examples/responses/CIK0000829224-submissions-002.json](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/CIK0000829224-submissions-002.json)
+### Example files
 
-Online only · [examples/responses/submissions-history.json](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/submissions-history.json)
+Open the paths below from the extracted archive root. The relative links also work in the matching preview documentation bundle. The online source addresses are for the version shown. Hosted preview checks are pending. The published archive may differ.
 
-Online only · [examples/responses/CIK0000829224-submissions-001.json](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/CIK0000829224-submissions-001.json)
+[examples/FilingHistory.hs](../../examples/FilingHistory.hs) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/FilingHistory.hs`
 
-Online only · [examples/responses/submissions-history-short.json](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/submissions-history-short.json)
+[examples/responses/CIK0000829224-submissions-002.json](../../examples/responses/CIK0000829224-submissions-002.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/CIK0000829224-submissions-002.json`
+
+[examples/responses/submissions-history.json](../../examples/responses/submissions-history.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/submissions-history.json`
+
+[examples/responses/CIK0000829224-submissions-001.json](../../examples/responses/CIK0000829224-submissions-001.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/CIK0000829224-submissions-001.json`
+
+[examples/responses/submissions-history-short.json](../../examples/responses/submissions-history-short.json) · Online source `https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/src/examples/responses/submissions-history-short.json`
 
 [All tasks](index.md) · [Owner index](../developer/index.md)
 

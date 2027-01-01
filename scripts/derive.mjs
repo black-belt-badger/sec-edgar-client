@@ -190,6 +190,7 @@ function render(run, inv, tasks, events) {
   ].join('\n\n')
   for (const task of tasks) {
     check(task.ids.every(id => ids.includes(id)), 'unknown claim in task ' + task.slug)
+    const examples = [task.source, ...task.files].filter(p => p.startsWith('examples/'))
     pages['user/' + task.slug + '.md'] = [
       '# ' + task.title, task.prompt, links(task.ids, '../developer/'),
       '## What to expect', task.answer, '## Reproduce from the archive root',
@@ -198,8 +199,13 @@ function render(run, inv, tasks, events) {
       '### Recorded result', '```text\n' + task.output.join('\n') + '\n```',
       '## What could change the result?', task.failure,
       'Archive inputs include ' + task.files.map(code).join(', ') + '.',
-      ...task.files.filter(p => p.startsWith('examples/')).map(p =>
-        'Online only · [' + p + '](' + hackage + '/src/' + p + ')'),
+      ...(examples.length ? [
+        '### Example files',
+        'Open the paths below from the extracted archive root. The relative links also work ' +
+        'in the matching preview documentation bundle. The online source addresses are for ' +
+        'the version shown. Hosted preview checks are pending. The published archive may differ.',
+        ...examples.map(p => '[' + p + '](../../' + p + ') · Online source ' + code(hackage + '/src/' + p))
+      ] : []),
       '[All tasks](index.md) · [Owner index](../developer/index.md)'
     ].join('\n\n')
     for (const path of [task.source, ...task.files]) check(run.members.includes(path), 'unshipped input ' + path)
@@ -301,6 +307,9 @@ function compare(root, pages) {
     const actual = file(join(root, path))
     if (actual.equals(Buffer.from(data))) continue
     const links = s => [...s.matchAll(/\]\(([^)]+)\)/g)].map(m => m[1])
+    const sources = s => [...s.matchAll(/`(https:\/\/hackage-content\.haskell\.org\/package\/[^`]+\/src\/[^`]+)`/g)]
+      .map(m => m[1]).join('\n')
+    check(sources(data) === sources(actual.toString()), 'stale source address ' + path)
     const linksInOrder = s => links(s).join('\n')
     const expected = linksInOrder(data)
     const observed = linksInOrder(actual.toString())

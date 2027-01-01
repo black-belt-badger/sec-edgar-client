@@ -185,8 +185,8 @@
     "scripts/ReviewArchive.hs": "9914643fa3f3fdb6feaddb457aad2de6ef1e34a2936e5fb40317f0409cc1317b",
     "scripts/Tutorials.hs": "91ec391726536f7a4139882ac532fe0fabf526a2e1688b0d7a4636976f1e4aca",
     "scripts/Verify.hs": "4b115d8aa7e2c5713a8255e6962012c0820a739924b01ea68a7468513735f5c3",
-    "scripts/check-views.mjs": "8db746abba5483a3d41593f6b23d6534158d588ba3b22aacfecf4e8875af85b8",
-    "scripts/derive.mjs": "6519c8d104ccbefdbe8dbb47412571029b9e19d399bffffb5139bc867dee4825",
+    "scripts/check-views.mjs": "ffd1df11171b34b91327272d7e2981c52593f0f6fa9cafa3d4adaaf2443f50e9",
+    "scripts/derive.mjs": "fb5c659728ff7b6b1601a5fa5800e698e021356aad5b96dafa0a25b54c392807",
     "sec-edgar-client.cabal": "84d3ece79466c43724be4f58475ec3d784f09d510c236a5c01644d482f01ded4",
     "src/SEC/Edgar/Client.hs": "c10bf842f1366693614835973205536ee5dee1f9a143666b626b8ab42d7657c0",
     "stack.yaml": "164a7e763b21f16cdac95f4410d6ece10a6a2e39c31dec7492cf0a36c1927dba",
@@ -223,8 +223,8 @@
     "diagrams/replay.puml": "c6e709914599bed3276fe2881e36a4a8d0a204b44ee65d50774d1cc58897d64d",
     "diagrams/replay.svg": "18b46514a912a04fca871bc62f980dd444922a0aa77602ff110997e4a8b0b2f9",
     "user/documents.md": "aca59fce980ab02068f47f3e2ec2ace347198f606b98c1835deea507a6477739",
-    "user/history.md": "68344bcdac282c09059ccdd1e825030ed016fa908d6a17b310c988734593eaf1",
+    "user/history.md": "bc461d5b1b6c07878a2eb4307a4a93aa6382510cce47f0bdf0ac63a57857f870",
     "user/index.md": "27193467276a68bd5e2a7bc75265bcc07de537f9d92b9ff2d27bf3ecce7cfd48",
-    "user/pacing.md": "6f700fb217f20f0206325690ac687e29bbacb7d0e5839dd53fc0090495f7d6c9"
+    "user/pacing.md": "e69f6f9eb02aedc145bdcc8ee4dd63dca1b5c6b7bebb16497f0717c7b91858fb"
   }
 }

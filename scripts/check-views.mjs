@@ -85,6 +85,13 @@ try {
   })
   await fault(task.source, 'example region', s => s.replace(task.start, 'removed'))
   await fault(task.files[0], 'stale evidence input', s => s + ' ')
+  const history = JSON.parse(read('design/evidence/tasks.json')).find(t => t.slug === 'history')
+  await fault(history.files[0], 'missing or wrong type ' + history.files[0], () => null)
+  const guide = 'derived/user/history.md'
+  await fault(guide, 'stale source address ' + guide.slice(8),
+    s => s.replace('/package/' + run.name + '-' + run.version + '/src/', '/package/' + run.name + '-0.1.1.0/src/'))
+  await fault(guide, 'wrong version or destination ' + guide.slice(8),
+    s => s.replace('](../../examples/', '](../../missing/'))
   const events = 'design/evidence/events.tsv'
   await fault(events, 'missing or wrong type ' + events, () => null)
   await fault(events, 'unsupported diagram edge', s => s + 'Reader\tLive SEC\tGET\tunknown\n')
