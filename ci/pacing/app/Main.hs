@@ -163,10 +163,75 @@ checkTransport = withCompiledModel "design/transport/Transport.qnt" $ \model -> 
       _ -> die ("Unexpected terminal observation for " ++ step ++ "\n" ++ BS.unpack (diagnostics result'))
   putStrLn "All transport checks passed"
 
+data RetrievalObservation = RetrievalObservation [String] [String]
+  deriving (Eq, Show)
+
+instance FromJSON RetrievalObservation where
+  parseJSON = withObject "retrieval observation" $ \obs ->
+    RetrievalObservation <$> obs .: "gets" <*> obs .: "result"
+
+data RetrievalState = RetrievalState Int String RetrievalObservation
+
+instance FromJSON RetrievalState where
+  parseJSON = withObject "retrieval state" $ \state ->
+    RetrievalState <$> state .: "id" <*> state .: "phase" <*> state .: "obs"
+
+retrievalControls :: [(String, Int, RetrievalObservation)]
+retrievalControls =
+  [ ("dropRepeatsStep", 3, RetrievalObservation ["root", "017", "001"]
+      ["rows", "r1", "a1", "a2", "b1"])
+  , ("collapseRowsStep", 3, RetrievalObservation ["root", "017", "001", "017"]
+      ["rows", "r1", "a2"])
+  , ("hideMissingStep", 4, RetrievalObservation ["root"] ["rows", "r1", "r2", "r3", "r4", "r5"])
+  , ("continueHistoryStep", 7, RetrievalObservation ["root", "017", "001", "017"]
+      ["rows", "r1", "a1", "a2", "a1", "a2"])
+  , ("swallowCancelStep", 9, RetrievalObservation ["root", "001"]
+      ["clientError", "ConnectionTimeout"])
+  , ("conflateEmptyStep", 11, RetrievalObservation ["primaryUrl"] ["none"])
+  , ("fallbackStep", 13, RetrievalObservation ["legacyUrl", "fallbackUrl"]
+      ["some", "fallbackBytes"])
+  , ("synthesizeUrlStep", 16, RetrievalObservation ["index", "nestedText"]
+      ["complete", "namedPrimary", "nestedText", "wholeSubmission"])
+  , ("extractDocumentStep", 15, RetrievalObservation ["index", "nestedText"]
+      ["complete", "blankName", "nestedText", "selectedDocument"])
+  ]
+
+printRetrieval :: Int -> RetrievalObservation -> IO ()
+printRetrieval caseId (RetrievalObservation gets result) =
+  printf "  R%02d GETs %s result %s\n" caseId (show gets) (show result)
+
+checkRetrieval :: IO ()
+checkRetrieval = withCompiledModel "design/retrieval/Retrieval.qnt" $ \model -> do
+  let properties = ["exactObservations", "requestPrefixes", "noEarlyResult"]
+  result <- check model "step" properties
+  unless (exitCode result == ExitSuccess &&
+      coverage result == Just (Coverage 98 98 0) &&
+      "Model checking completed. No error has been found." `BS.isInfixOf` diagnostics result) $
+    reject result
+
+  replay <- check model "step" (properties ++ ["noCompleteReplay"])
+  states <- violation "noCompleteReplay" replay
+  let finished = [(caseId, obs) | RetrievalState caseId "done" obs <- states]
+  unless (map fst finished == [0..22]) $ die "Incomplete retrieval case replay"
+  putStrLn "Reached all allowed observations (TLC exit 12, noCompleteReplay)"
+  mapM_ (uncurry printRetrieval) finished
+
+  forM_ retrievalControls $ \(step, expectedId, expectedObs) -> do
+    result' <- check model step ["exactObservations"]
+    trace <- violation "exactObservations" result'
+    case reverse trace of
+      RetrievalState caseId "done" obs : _
+        | caseId == expectedId, obs == expectedObs -> do
+            putStrLn ("Rejected " ++ step ++ " (TLC exit 12, exactObservations)")
+            printRetrieval caseId obs
+      _ -> die ("Unexpected terminal observation for " ++ step ++ "\n" ++ BS.unpack (diagnostics result'))
+  putStrLn "All retrieval checks passed"
+
 main :: IO ()
 main = do
   args <- getArgs
   case args of
     [] -> checkPacing
     ["--transport"] -> checkTransport
-    _ -> die "Usage: check-pacing [--transport]"
+    ["--retrieval"] -> checkRetrieval
+    _ -> die "Usage: check-pacing [--transport | --retrieval]"

@@ -14,8 +14,8 @@ directory containing both release assets, `quint-linux-amd64` and `apalache.tgz`
 The runner checks both SHA-256 digests on every run. Quint translates
 [Pacing.qnt](Pacing.qnt) to temporary TLA+ through Apalache on a local port.
 The same bundle pins TLC, the explicit-state checker. These tools are only
-used by the separate pacing and [transport](../transport/README.md) jobs
-in [CI](../../.github/workflows/ci.yml).
+used by the separate pacing, [transport](../transport/README.md) and
+[retrieval](../retrieval/README.md) jobs in [CI](../../.github/workflows/ci.yml).
 
 The [tools-only Stack project](../../ci/pacing/stack.yaml) pins
 [`quint-tlc` at `1123271`](https://github.com/black-belt-badger/haskell-verification-tools/tree/11232715bd78db23b829c31a31bfcd56319689dd/quint-tlc).
