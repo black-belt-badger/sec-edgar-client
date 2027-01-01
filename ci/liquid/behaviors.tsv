@@ -1,6 +1,7 @@
 ID	Owner	Input or event	Expected	Distinguishing failure	Witness
 CLIENT-01.r1	newClient	Blank, control-bearing or printable non-space identity	Reject invalid bytes before setup and send one supplied User-Agent on each prepared GET	Accept an invalid identity or omit or duplicate the configured header	Hspec ClientSpec/newClient and RecordedSession.replay (HTTPS GET, route, one User-Agent); Pass 3 Transport T00–T02
 CLIENT-02.r1	paced	Shared Client across both hosts with a response held open	Starts at 0, 125 and 250 ms	Start from completion time or allocate per host	Hspec ClientSpec/shared pacing; bounded check-pacing
+CLIENT-02.r1	paced	Two clients on one virtual clock	Each starts at 0 and 125 ms	Infer global spacing	ClientSpec shared pacing (runtime)
 CLIENT-02.r1	remainingDelay	Unsigned elapsed nanoseconds just below, at or above 125 ms	Wait exactly the shortfall below the boundary, zero at or above	Wait a nanosecond too little or add a delay at the boundary	Liquid remainingDelay, delay-short and delay-at-interval controls; Hspec ClientSpec/shared pacing (including Word64 wrap)
 CLIENT-03.r1	executeRequest	Redirect, reused connection failure or final 429	One attempt per execute with no redirect or retry	Repeat the GET	Hspec ClientSpec/execute failures and wire bodies; Pass 3 Transport T02, T05–T08
 CLIENT-04.r1	sendHttp	Interim 102 or 103 then 102 followed by 200 or 429, and the 299/300 boundary	Use final status; validate body only for success	Interpret an interim response or read a failing status body	Hspec ClientSpec/wire bodies (scripted HTTP connection); Pass 3 Transport T05–T07, T17–T18
@@ -16,10 +17,15 @@ CLIENT-10.r1	readPrimaryDocument	Absent URL or known URL with empty bytes, intac
 CLIENT-12.r1	readCompleteSubmission	Valid index and payload with absent or named primary	Two paced GETs, preserve original filing, advertised URL and exact decoded payload bytes	Use primary or synthesize the payload route	Hspec ReadFilingSpec/complete submissions, blank primary and flat advertised route; Pass 3 Retrieval R15–R16
 CLIENT-11.r1	paced	Cancel during wait or after start notification	Retain previous start before notification and consume notified start	Leak lock or reuse active slot	Hspec ClientSpec/shared pacing; bounded check-pacing (notification modeled atomically)
 CLIENT-12.r1	readCompleteSubmission	Failure or cancellation during index or text retrieval	Stop after one or two GETs respectively and preserve the error or propagate cancellation	Fetch after index failure, return partial bytes or swallow cancellation	Hspec ReadFilingSpec/complete submissions, index and text failures and cancellation; Pass 3 Retrieval R17–R22
+USE-01	Caller	Multiple clients or applications	Coordinate aggregate traffic and provide meaningful contact	Treat pacing or printable identity as compliance	ClientSpec two clients and newClient
+USE-02	Caller	Repeated or overlapping accessions	Select and retain context deliberately	Assume traversal filters or ranks rows	FilingHistorySpec R03
+USE-03	Caller	Absent primary or failed history	Preserve provenance and distinguish failure from absence	Infer completeness or automatic fallback	ReadFilingSpec R10 and FilingHistorySpec R08
+LOCAL.activation	ci/check-liquid	Only tutorial FilingHistory omitted	Detect missing component assignment	Accept test binding alone	filing-history.diff
+LOCAL.published	ci/package-docs	Published guides return three 404s	Detect all failures and verify corrected fixture	Treat a broken destination as verified	check-published-fixtures
 LOCAL.tutorial	exe:edgar-tutorials	Recorded tutorial and broken output	Offline lesson succeeds and broken output fails	Omit executable because tests compiled examples	ci/Verify.hs
 LOCAL.installed	archive-consumer	Installed public Client and API	Resolve SBUX and reject blank identity	Import private library	ci/Verify.hs
-LOCAL.history	historical-replay	0.1.0.0 indexed or pinned replacements	Verify source origin and replay matching fixtures	Infer origin from version alone	manual/downstream.md
-LOCAL.model	exe:check-pacing	Bounded clock and cancellation scenarios	Satisfy stated invariants and reject faulty models	Claim timing beyond bounded model	ci/check-pacing
+LOCAL.history	historical-indexed, historical-indexed-consumer, historical-git, historical-git-consumer	0.1.0.0 indexed or pinned replacements	Verify source origin and replay matching fixtures	Infer origin from version alone	manual/downstream.md
+LOCAL.model	exe:check-pacing	Bounded pacing, transport and retrieval scenarios	Satisfy stated invariants and reject faulty models	Claim timing beyond bounded model	ci/check-pacing
 LOCAL.archive	archive	Invalid TAR or read over budget	Refuse admission	Stage unchecked inputs	SourceArchiveFixtures
 LOCAL.guard	guard	Checkout and both sdists	Match Python inventory	Skip a distribution	ci/PythonGuard.hs
 LOCAL.plan	filing-plan	Pinned or mismatching Cabal origins	Accept only intended source selection	Accept changed source with same version	ci/CheckFilingPlan.hs

@@ -65,7 +65,9 @@ Retain the directory locally. Commands and plans contain local paths.
 * Require a well-typed zero to fail the false positive refinement at
   `passOnePositive` and one to pass with a constraint. Removing the
   standalone tutorial receipt must be detected even when tests compile
-  the same tutorial modules. Quoted and conflicting verdicts are rejected.
+  the same tutorial modules. In `filing-history.diff` check the narrower
+  removal of just the executable’s FilingHistory assignment. The test
+  assignment and the set of source paths must survive. Quoted and conflicting verdicts are rejected.
 * In `lib:client-internal/counterexamples.tsv`, require six rows. Each
   identifies the copied source, mutated line and checked digest. Look under
   `lib:client-internal/counterexamples/` for the plain GHC success and the
@@ -75,7 +77,7 @@ Retain the directory locally. Commands and plans contain local paths.
 ## Activation limits
 
 Expect 30 owned sources, 29 in the source distribution, and 43 receipts
-across 17 contexts. The historical filing program and consumer each have
+across 18 contexts. The historical filing program and consumer each have
 two receipts for distinct installed dependency plans.
 
 The profile uses `--fast`, which disables polymorphic type application
@@ -89,6 +91,12 @@ Exclusion comments are applied only to the staged copy. Both original and
 checked digests are retained. Each receipt records plugin activation in its
 context. A zero count gives no constraint evidence. Read the actual
 refinements and counterexamples before attributing meaning to a positive count.
+
+[assignments.tsv](assignments.tsv) lists the reviewed ID, owner and
+distinguishing input for each behavior. Review those triples against the
+decision and declaration before changing them. The preflight compares both
+directions with multiplicity. Two existing functions cannot exchange cases
+without changing the reviewed assignments.
 
 [behaviors.tsv](behaviors.tsv) maps the 12 Client requirements to owning
 declarations, distinguishing cases and offline witnesses. Start from the

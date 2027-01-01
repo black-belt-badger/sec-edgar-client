@@ -222,6 +222,22 @@ spec = do
         readIORef delays `shouldReturn` expectedDelays
         readIORef starts `shouldReturn` [nextStart, firstStart]
 
+    it "allows two clients to start together on one clock and paces each independently" $ within $ do
+      clock <- virtualClock
+      body <- fixture tickerRoute
+      let session = do
+            (send, finish) <- replay clock (replicate 2 (tickerRoute, (status200, body)))
+            client <- expectRight =<< clientWithTransport exampleIdentity clock send
+            pure (execute client prepareTickerTable >>= expectRight, finish)
+      (first, firstStarts) <- session
+      (second, secondStarts) <- session
+      _ <- first
+      _ <- second
+      _ <- first
+      _ <- second
+      firstStarts `shouldReturn` [0, 125000000]
+      secondStarts `shouldReturn` [0, 125000000]
+
     it "starts requests to both hosts 125 ms apart while the first response is held" $ within $ do
       clock <- virtualClock
       tickerBody <- fixture tickerRoute

@@ -21,6 +21,15 @@ The [tools-only Stack project](../../ci/pacing/stack.yaml) pins
 [`quint-tlc` at `1123271`](https://github.com/black-belt-badger/haskell-verification-tools/tree/11232715bd78db23b829c31a31bfcd56319689dd/quint-tlc).
 The model and witness assertions live in this repository.
 
+## Separate clients
+
+In [ClientSpec](../../test/ClientSpec.hs), two clients use one virtual
+clock and separate recorded transports. Alternating four public `execute`
+calls gives each client starts at 0 and 125 ms. The combined starts are
+0, 0, 125, 125 ms. The one-client model below has no aggregate gate.
+Callers coordinate traffic across clients and applications under USE-01.
+The virtual clock observes admission, with no prediction of network timing.
+
 ## Bounds and interpretation
 
 Four callers each have one request on one client. Any ready caller can take
