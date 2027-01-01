@@ -28,7 +28,9 @@ Selected cases · `retrieval R04 R05 R06 R07 R08 R09`
 
 `design/retrieval/README.md` · R00–R22 exercise scripted history and document routes. No live access.
 
-Checkout replay · `./ci/check-pacing --retrieval`
+Model replay from a checkout · `./ci/check-pacing --retrieval`
+
+Hspec runtime suite from the archive or checkout · `stack --system-ghc --no-install-ghc --lock-file error-on-write test --test-arguments=--seed=9124`
 
 The scripted tutorial bypasses wire handling. Neither it nor the installed consumer retrieves complete submissions. The runtime specs cover those branches. Per-client timing cannot ensure aggregate compliance.
 

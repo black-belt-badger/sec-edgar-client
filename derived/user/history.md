@@ -37,7 +37,9 @@ From `examples/FilingHistory.hs` in this archive
     _ -> die "Expected malformed file 002 to fail"
 ```
 
-### Recorded result
+### Recorded result (excerpt)
+
+The tutorial also prints the “No advertised files” control between success and failure.
 
 ```text
 Filing history for CIK 0000829224

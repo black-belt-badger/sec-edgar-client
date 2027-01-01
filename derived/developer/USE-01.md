@@ -18,7 +18,11 @@ Selected cases · `pacing two-clients`
 
 `design/pacing/README.md` · The finite model has four callers and five ticks on one client. The two-client comparison runs in Hspec.
 
-Checkout replay · `./ci/check-pacing`
+Model replay from a checkout · `./ci/check-pacing`
+
+Hspec runtime suite from the archive or checkout · `stack --system-ghc --no-install-ghc --lock-file error-on-write test --test-arguments=--seed=9124`
+
+For `two-clients`, find “allows two clients to start together on one clock and paces each independently” in `test/ClientSpec.hs`. Only Hspec runs this comparison. Both clients start at 0 and 125,000,000 ns.
 
 The scripted tutorial bypasses wire handling. Neither it nor the installed consumer retrieves complete submissions. The runtime specs cover those branches. Per-client timing cannot ensure aggregate compliance.
 

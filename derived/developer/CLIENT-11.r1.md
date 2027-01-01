@@ -50,7 +50,9 @@ Selected cases · `pacing recovery both-hosts`
 
 `design/pacing/README.md` · The finite model has four callers and five ticks on one client. The two-client comparison runs in Hspec.
 
-Checkout replay · `./ci/check-pacing`
+Model replay from a checkout · `./ci/check-pacing`
+
+Hspec runtime suite from the archive or checkout · `stack --system-ghc --no-install-ghc --lock-file error-on-write test --test-arguments=--seed=9124`
 
 The scripted tutorial bypasses wire handling. Neither it nor the installed consumer retrieves complete submissions. The runtime specs cover those branches. Per-client timing cannot ensure aggregate compliance.
 

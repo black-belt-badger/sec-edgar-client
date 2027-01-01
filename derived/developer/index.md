@@ -195,7 +195,7 @@ Invocation | Module | Source | In archive | Constraints
 
 ## Generator
 
-Documentation maintainers own `scripts/derive.mjs` and `scripts/check-views.mjs`. Both are checkout-only Node programs outside Liquid Haskell. Run the latter to test offline generation, inventory drift, links and refusals.
+Documentation maintainers own `scripts/derive.mjs` and `scripts/check-views.mjs`. Both are checkout-only Node programs outside Liquid Haskell. Run the latter to test offline generation, inventory drift, links and refusals. With local history through the EARS checkpoint, add `--git` to test the committed and staged outputs in a disposable copy.
 
 ---
 

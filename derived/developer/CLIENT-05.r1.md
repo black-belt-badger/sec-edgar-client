@@ -40,7 +40,9 @@ Selected cases · `transport T02 T03 T04 T09 T10 T11 T12 T13`
 
 `design/transport/README.md` · T00–T18 cover finite transport choices. Wire framing and gzip require runtime tests.
 
-Checkout replay · `./ci/check-pacing --transport`
+Model replay from a checkout · `./ci/check-pacing --transport`
+
+Hspec runtime suite from the archive or checkout · `stack --system-ghc --no-install-ghc --lock-file error-on-write test --test-arguments=--seed=9124`
 
 The scripted tutorial bypasses wire handling. Neither it nor the installed consumer retrieves complete submissions. The runtime specs cover those branches. Per-client timing cannot ensure aggregate compliance.
 
