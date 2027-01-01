@@ -1,5 +1,9 @@
 # Development changelog
 
+## Unreleased
+
+- Add an offline reading guide and a declaration index to the source archive. Index the complete submission result and its three accessors.
+
 ## 0.1.3.0
 
 - Retrieve the complete submission, with filing identity and its advertised

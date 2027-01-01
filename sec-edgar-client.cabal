@@ -95,6 +95,37 @@ extra-doc-files:
     manual/ticker-lookup.md
     design/architecture.md
     examples/responses/README.md
+    design/past.md
+    design/present.md
+    design/future.md
+    design/requirements/requirements.tsv
+    derived/manifest.json
+    derived/user/documents.md
+    derived/user/history.md
+    derived/user/index.md
+    derived/user/pacing.md
+    derived/developer/CLIENT-01.r1.md
+    derived/developer/CLIENT-02.r1.md
+    derived/developer/CLIENT-03.r1.md
+    derived/developer/CLIENT-04.r1.md
+    derived/developer/CLIENT-05.r1.md
+    derived/developer/CLIENT-06.r1.md
+    derived/developer/CLIENT-07.r1.md
+    derived/developer/CLIENT-08.r1.md
+    derived/developer/CLIENT-09.r1.md
+    derived/developer/CLIENT-10.r1.md
+    derived/developer/CLIENT-11.r1.md
+    derived/developer/CLIENT-12.r1.md
+    derived/developer/index.md
+    derived/developer/USE-01.md
+    derived/developer/USE-02.md
+    derived/developer/USE-03.md
+    derived/diagrams/build.md
+    derived/diagrams/replay.md
+    derived/diagrams/build.svg
+    derived/diagrams/replay.svg
+    derived/diagrams/build.puml
+    derived/diagrams/replay.puml
 data-files:
     examples/responses/CIK0000829224-submissions-001.json
     examples/responses/CIK0000829224-submissions-002.json

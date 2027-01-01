@@ -3,7 +3,7 @@
 module Main (main) where
 
 import Control.Monad (forM_, unless)
-import Data.Aeson (FromJSON(..), Object, Value(..), eitherDecodeStrict, encode, withObject, (.:))
+import Data.Aeson (FromJSON(..), Object, Value(..), eitherDecodeStrict, encode, toJSON, withObject, (.:))
 import Data.Aeson.Key (Key)
 import qualified Data.Aeson.KeyMap as KeyMap
 import Data.Aeson.Types (Parser, parseEither)
@@ -123,10 +123,10 @@ printObservation caseId wire = printf "  T%02d %s\n" caseId (Lazy.unpack (encode
 
 transportControls :: [(String, Int, [(Key, Value)])]
 transportControls =
-  [ ("duplicateAgentStep", 2, [("agents", Number 2)])
-  , ("retryRedirectStep", 6, [("gets", Number 2), ("status", Number 302)])
-  , ("interimFinalStep", 5, [("status", Number 103), ("outcome", String "UnsuccessfulStatus")])
-  , ("decodeStatusStep", 6, [("status", Number 302), ("route", String "gzip"), ("outcome", String "TransportError")])
+  [ ("duplicateAgentStep", 2, [("agents", toJSON (2 :: Int))])
+  , ("retryRedirectStep", 6, [("gets", toJSON (2 :: Int)), ("status", toJSON (302 :: Int))])
+  , ("interimFinalStep", 5, [("status", toJSON (103 :: Int)), ("outcome", String "UnsuccessfulStatus")])
+  , ("decodeStatusStep", 6, [("status", toJSON (302 :: Int)), ("route", String "gzip"), ("outcome", String "TransportError")])
   , ("acceptRepeatedStep", 9, [("route", String "plain"), ("outcome", String "Success")])
   , ("acceptUnsupportedStep", 10, [("route", String "plain"), ("outcome", String "Success")])
   , ("acceptLateStep", 11, [("route", String "gzip"), ("outcome", String "Success")])

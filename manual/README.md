@@ -23,7 +23,7 @@ session. Live setup is an opt-in application step.
 
 Import `SEC.Edgar.Client` from the main `sec-edgar-client` library. Import
 `Cik`, `Filing` and their accessors from `SEC.Edgar`. The [public API
-guide at the pinned revision](https://github.com/black-belt-badger/sec-edgar-api/blob/8add567aad7d500335524f9a0f35ea761e9e9bc7/manual/README.md#choose-an-operation)
+guide at the pinned revision](https://github.com/black-belt-badger/sec-edgar-api/blob/7707a70e6a41b6a02dab1a6e03d5d5cfc7d0e51f/manual/README.md#choose-an-operation)
 describes the prepared operations in `SEC.Edgar.Operations`.
 Preparation, response interpretation and filing URL construction are pure.
 
@@ -35,6 +35,11 @@ Preparation, response interpretation and filing URL construction are pure.
 | `filingHistory` | Read recent rows and every advertised historical file for one CIK in source order, preserving overlaps. |
 | `HistoryError` | Identify a failed index or historical filename and preserve the underlying `ClientError`. |
 | `readPrimaryDocument` | Fetch the validated document URL and return the document bytes. If the filing has no URL, return `Right Nothing` without sending a request. |
+| `readCompleteSubmission` | Read the index and advertised text explicitly, even with no primary URL. See [the offline comparison](../derived/user/documents.md). |
+| `CompleteSubmission` | Hold the successful result for a single filing. |
+| `completeFiling` | Recover the original filing. |
+| `completeUrl` | Read the advertised complete submission URL. |
+| `completeBytes` | Read the whole content-decoded body before parsing. |
 | `ClientError` | Distinguish invalid identity, transport errors and response errors. See [Handling failures](failures.md). |
 
 All sending functions attach the configured identity and use the same

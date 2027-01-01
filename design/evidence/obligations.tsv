@@ -1,0 +1,108 @@
+Context	Obligation
+.github/workflows/ci.yml	Build
+.github/workflows/ci.yml	check CONTRIBUTING.md
+archive	Source distribution
+archive	check LOCAL.archive
+archive-consumer	CLIENT-01
+archive-consumer	check LOCAL.installed
+archive-launcher	Source distribution
+archive-launcher	check LOCAL.wrappers
+ci/check-filing-plan	Dependency origins
+ci/check-filing-plan	check LOCAL.plan
+ci/check-liquid	Proof
+ci/check-liquid	check LOCAL.activation
+ci/check-pacing	Models
+ci/check-pacing	check LOCAL.model
+ci/haddock/published/replay.sh	Documentation
+ci/haddock/published/replay.sh	check LOCAL.published
+ci/package-docs	Documentation
+ci/package-docs	check LOCAL.published
+ci/review-archive	Source distribution
+ci/review-archive	check LOCAL.archive
+exe:check-pacing	CLIENT-01
+exe:check-pacing	CLIENT-02
+exe:check-pacing	CLIENT-03
+exe:check-pacing	CLIENT-04
+exe:check-pacing	CLIENT-05
+exe:check-pacing	CLIENT-06
+exe:check-pacing	CLIENT-07
+exe:check-pacing	CLIENT-08
+exe:check-pacing	CLIENT-09
+exe:check-pacing	CLIENT-10
+exe:check-pacing	CLIENT-11
+exe:check-pacing	CLIENT-12
+exe:check-pacing	check LOCAL.model
+exe:edgar-tutorials	CLIENT-01
+exe:edgar-tutorials	CLIENT-02
+exe:edgar-tutorials	CLIENT-03
+exe:edgar-tutorials	CLIENT-06
+exe:edgar-tutorials	CLIENT-07
+exe:edgar-tutorials	CLIENT-08
+exe:edgar-tutorials	CLIENT-09
+exe:edgar-tutorials	CLIENT-10
+exe:edgar-tutorials	USE-01
+exe:edgar-tutorials	USE-02
+exe:edgar-tutorials	USE-03
+exe:edgar-tutorials	check LOCAL.tutorial
+filing-plan	Dependency origins
+filing-plan	check LOCAL.plan
+forward-review	Source distribution
+forward-review	check LOCAL.wrappers
+forward-verify	Build
+forward-verify	check LOCAL.wrappers
+guard	Build
+guard	check LOCAL.guard
+historical-git	0.1.0.0
+historical-git	check LOCAL.history
+historical-git-consumer	0.1.0.0
+historical-git-consumer	check LOCAL.history
+historical-indexed	0.1.0.0
+historical-indexed	check LOCAL.history
+historical-indexed-consumer	0.1.0.0
+historical-indexed-consumer	check LOCAL.history
+lib	CLIENT-01
+lib	CLIENT-02
+lib	CLIENT-03
+lib	CLIENT-04
+lib	CLIENT-05
+lib	CLIENT-06
+lib	CLIENT-07
+lib	CLIENT-08
+lib	CLIENT-09
+lib	CLIENT-10
+lib	CLIENT-11
+lib	CLIENT-12
+lib	check LOCAL.installed
+lib:client-internal	CLIENT-01
+lib:client-internal	CLIENT-02
+lib:client-internal	CLIENT-03
+lib:client-internal	CLIENT-04
+lib:client-internal	CLIENT-05
+lib:client-internal	CLIENT-06
+lib:client-internal	CLIENT-07
+lib:client-internal	CLIENT-08
+lib:client-internal	CLIENT-09
+lib:client-internal	CLIENT-10
+lib:client-internal	CLIENT-11
+lib:client-internal	CLIENT-12
+lib:client-internal	check LOCAL.verify
+test:spec	CLIENT-01
+test:spec	CLIENT-02
+test:spec	CLIENT-03
+test:spec	CLIENT-04
+test:spec	CLIENT-05
+test:spec	CLIENT-06
+test:spec	CLIENT-07
+test:spec	CLIENT-08
+test:spec	CLIENT-09
+test:spec	CLIENT-10
+test:spec	CLIENT-11
+test:spec	CLIENT-12
+test:spec	USE-01
+test:spec	USE-02
+test:spec	USE-03
+test:spec	check LOCAL.verify
+tutorial-wrapper	Examples
+tutorial-wrapper	check LOCAL.wrappers
+verify	Build
+verify	check LOCAL.verify

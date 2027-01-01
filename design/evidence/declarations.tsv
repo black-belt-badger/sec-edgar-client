@@ -1,0 +1,302 @@
+Context	Module	Source	Kind	Declaration	Disposition	Check or IDs
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	appendFilingBatch :: [Filing] -> [Filing] -> [Filing]	library	CLIENT-08
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	bodyCoding :: [ByteString] -> BodyCoding	library	CLIENT-05/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	clientManagerSettings :: ManagerSettings	library	CLIENT-03/04/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	clientWithTransport ::	library	CLIENT-01/02/03
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	completeBytes :: CompleteSubmission -> Lazy.ByteString	library	CLIENT-12
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	completeFiling :: CompleteSubmission -> Filing	library	CLIENT-12
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	completeUrl :: CompleteSubmission -> Text.Text	library	CLIENT-12
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	delay :: Clock -> Word64 -> IO ()	library	CLIENT-02/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	execute ::	library	CLIENT-03/04/05/06/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	executeRequest ::	library	CLIENT-03/04/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	filingHistory :: Client -> Cik -> IO (Either HistoryError [Filing])	library	CLIENT-08/09/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	makeClient :: ByteString -> Clock -> Transport -> IO Client	library	CLIENT-01/02/03
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	monotonicTime :: Clock -> IO Word64	library	CLIENT-02/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	newClient :: ByteString -> IO (Either ClientError Client)	library	CLIENT-01/02
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	newClientManager :: ManagerSettings -> IO Manager	excluded from refinement: Status-read recursion and guarded byte indexing unproved	CLIENT-03/04/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	paced ::	library	CLIENT-02/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	readCompleteSubmission ::	library	CLIENT-12
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	readPrimaryDocument ::	library	CLIENT-10
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	readResponseBody ::	excluded from refinement: Streaming decompressor recursion unproved	CLIENT-05/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	recentFilings :: Client -> Cik -> IO (Either ClientError [Filing])	library	CLIENT-07
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	remainingDelay :: Integer -> Integer	library	CLIENT-02/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	sendHttp :: Manager -> Transport	library	CLIENT-03/04/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	systemClock :: Clock	library	CLIENT-02/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	validIdentity :: ByteString -> Bool	library	CLIENT-01
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE SIGNATURES	waitForSlot :: Clock -> Maybe Word64 -> IO ()	excluded from refinement: Clock-dependent retry termination unproved	CLIENT-02/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE CONSTRUCTORS	data type BodyCoding{0} :: *	library	CLIENT-05/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE CONSTRUCTORS	newtype Client{0} :: *	library	CLIENT-01/02
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE CONSTRUCTORS	data type ClientError{0} :: *	library	CLIENT-03/04/05/06/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE CONSTRUCTORS	data type Clock{0} :: *	library	CLIENT-02/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE CONSTRUCTORS	data type CompleteSubmission{0} :: *	library	CLIENT-12
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE CONSTRUCTORS	data type HistoryError{0} :: *	library	CLIENT-08/09/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	TYPE CONSTRUCTORS	type synonym Transport{0} :: *	library	CLIENT-03/04/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	CompleteSubmission :: Filing	library	CLIENT-12
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	SubmissionsIndexError :: ClientError -> HistoryError	library	CLIENT-08/09/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	HistoricalFileError :: Text.Text -> ClientError -> HistoryError	library	CLIENT-08/09/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	IdentityBody :: BodyCoding	library	CLIENT-05/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	GzipBody :: BodyCoding	library	CLIENT-05/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	UnsupportedBody :: BodyCoding	library	CLIENT-05/06
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	Clock :: IO Word64 -> (Word64 -> IO ()) -> Clock	library	CLIENT-02/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	InvalidIdentity :: ClientError	library	CLIENT-01/02
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	TransportError :: HttpException -> ClientError	library	CLIENT-03/04/05/06/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	ResponseError :: OperationError -> ClientError	library	CLIENT-03/04/05/06/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	DATA CONSTRUCTORS	Client :: (Request -> IO (Status, Lazy.ByteString)) -> Client	library	CLIENT-01/02
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	CLASS INSTANCES	instance Show HistoryError	library	CLIENT-08/09/11
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	CLASS INSTANCES	instance Show CompleteSubmission	library	CLIENT-12
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	CLASS INSTANCES	instance Eq CompleteSubmission	library	CLIENT-12
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	CLASS INSTANCES	instance Show ClientError	library	CLIENT-03/04/05/06/11
+exe:edgar-tutorials	CompanyConcept	examples/CompanyConcept.hs	TYPE SIGNATURES	assetsAtYearEnd ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	catalogue :: CompanyFacts -> [(Concept, [Text])]	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	companyMeasures ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	income2024 :: CompanyFacts -> Maybe [Observation]	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	selectFacts ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	shares2024 :: CompanyFacts -> Maybe [Observation]	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	Failures	examples/Failures.hs	TYPE SIGNATURES	callerMessage :: Client.ClientError -> String	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LiveSetup	examples/LiveSetup.hs	TYPE SIGNATURES	openConfiguredClient :: IO (Either String Client.Client)	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	Frames	examples/Frames.hs	TYPE SIGNATURES	assetsFrame ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	Frames	examples/Frames.hs	TYPE SIGNATURES	comparison :: Frame -> [(Maybe Text, Measurement, Text)]	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	Frames	examples/Frames.hs	TYPE SIGNATURES	sourceFiling ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	TYPE SIGNATURES	latestAnnual ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	TYPE SIGNATURES	reportLines :: Filing -> [Text]	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	TYPE SIGNATURES	selectAnnual :: [Filing] -> FilingLookup	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	TYPE CONSTRUCTORS	data type FilingLookup{0} :: *	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	DATA CONSTRUCTORS	UnknownTicker :: FilingLookup	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	DATA CONSTRUCTORS	ChooseIssuer :: NonEmpty Issuer -> FilingLookup	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	DATA CONSTRUCTORS	NoRecentAnnualReport :: FilingLookup	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	DATA CONSTRUCTORS	AnnualReport :: Filing -> FilingLookup	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	CLASS INSTANCES	instance Show FilingLookup	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	ReadFiling	examples/ReadFiling.hs	TYPE SIGNATURES	firstEightK ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	conceptRoute :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	exampleIdentity :: ByteString	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	factsRoute :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	fixture :: Route -> IO Lazy.ByteString	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	frameRoute :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	primaryEightKRoute :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	recentEightKRoute :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	replay ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	submissionsRoute :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	tickerRoute :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	virtualClock :: IO Clock	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	TYPE CONSTRUCTORS	data type Route{0} :: *	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	DATA CONSTRUCTORS	Route :: ByteString -> ByteString -> FilePath -> Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	CLASS INSTANCES	instance Show Route -- Defined at examples/RecordedSession.hs:21:17	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	CLASS INSTANCES	instance Eq Route -- Defined at examples/RecordedSession.hs:21:13	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	firstFile :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	historyRoot :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	noHistory :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	recordedHistory :: IO ()	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	run ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	secondFile :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	shortFile :: Route	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	TickerLookup	examples/TickerLookup.hs	TYPE SIGNATURES	watchlist ::	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	Main	app/edgar-tutorials/Main.hs	TYPE SIGNATURES	main::Main.main :: IO ()	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	Main	app/edgar-tutorials/Main.hs	TYPE SIGNATURES	main :: IO ()	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	Main	app/edgar-tutorials/Main.hs	TYPE SIGNATURES	readRecordedFiling :: IO ()	support exe:edgar-tutorials	LOCAL.tutorial
+exe:edgar-tutorials	Main	app/edgar-tutorials/Main.hs	TYPE SIGNATURES	tutorial :: IO ()	excluded from refinement: Word64 timing display division has unsupported numeric sort	LOCAL.tutorial
+test:spec	CompanyConcept	examples/CompanyConcept.hs	TYPE SIGNATURES	assetsAtYearEnd ::	support test:spec	LOCAL.verify
+test:spec	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	catalogue :: CompanyFacts -> [(Concept, [Text])]	support test:spec	LOCAL.verify
+test:spec	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	companyMeasures ::	support test:spec	LOCAL.verify
+test:spec	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	income2024 :: CompanyFacts -> Maybe [Observation]	support test:spec	LOCAL.verify
+test:spec	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	selectFacts ::	support test:spec	LOCAL.verify
+test:spec	CompanyFacts	examples/CompanyFacts.hs	TYPE SIGNATURES	shares2024 :: CompanyFacts -> Maybe [Observation]	support test:spec	LOCAL.verify
+test:spec	Failures	examples/Failures.hs	TYPE SIGNATURES	callerMessage :: Client.ClientError -> String	support test:spec	LOCAL.verify
+test:spec	LiveSetup	examples/LiveSetup.hs	TYPE SIGNATURES	openConfiguredClient :: IO (Either String Client.Client)	support test:spec	LOCAL.verify
+test:spec	Frames	examples/Frames.hs	TYPE SIGNATURES	assetsFrame ::	support test:spec	LOCAL.verify
+test:spec	Frames	examples/Frames.hs	TYPE SIGNATURES	comparison :: Frame -> [(Maybe Text, Measurement, Text)]	support test:spec	LOCAL.verify
+test:spec	Frames	examples/Frames.hs	TYPE SIGNATURES	sourceFiling ::	support test:spec	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	TYPE SIGNATURES	latestAnnual ::	support test:spec	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	TYPE SIGNATURES	reportLines :: Filing -> [Text]	support test:spec	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	TYPE SIGNATURES	selectAnnual :: [Filing] -> FilingLookup	support test:spec	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	TYPE CONSTRUCTORS	data type FilingLookup{0} :: *	support test:spec	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	DATA CONSTRUCTORS	UnknownTicker :: FilingLookup	support test:spec	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	DATA CONSTRUCTORS	ChooseIssuer :: NonEmpty Issuer -> FilingLookup	support test:spec	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	DATA CONSTRUCTORS	NoRecentAnnualReport :: FilingLookup	support test:spec	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	DATA CONSTRUCTORS	AnnualReport :: Filing -> FilingLookup	support test:spec	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	CLASS INSTANCES	instance Show FilingLookup	support test:spec	LOCAL.verify
+test:spec	ReadFiling	examples/ReadFiling.hs	TYPE SIGNATURES	firstEightK ::	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	conceptRoute :: Route	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	exampleIdentity :: ByteString	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	factsRoute :: Route	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	fixture :: Route -> IO Lazy.ByteString	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	frameRoute :: Route	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	primaryEightKRoute :: Route	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	recentEightKRoute :: Route	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	replay ::	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	submissionsRoute :: Route	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	tickerRoute :: Route	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE SIGNATURES	virtualClock :: IO Clock	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	TYPE CONSTRUCTORS	data type Route{0} :: *	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	DATA CONSTRUCTORS	Route :: ByteString -> ByteString -> FilePath -> Route	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	CLASS INSTANCES	instance Show Route -- Defined at examples/RecordedSession.hs:21:17	support test:spec	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	CLASS INSTANCES	instance Eq Route -- Defined at examples/RecordedSession.hs:21:13	support test:spec	LOCAL.verify
+test:spec	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	firstFile :: Route	support test:spec	LOCAL.verify
+test:spec	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	historyRoot :: Route	support test:spec	LOCAL.verify
+test:spec	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	noHistory :: Route	support test:spec	LOCAL.verify
+test:spec	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	recordedHistory :: IO ()	support test:spec	LOCAL.verify
+test:spec	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	run ::	support test:spec	LOCAL.verify
+test:spec	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	secondFile :: Route	support test:spec	LOCAL.verify
+test:spec	FilingHistory	examples/FilingHistory.hs	TYPE SIGNATURES	shortFile :: Route	support test:spec	LOCAL.verify
+test:spec	TickerLookup	examples/TickerLookup.hs	TYPE SIGNATURES	watchlist ::	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	checkWireReply ::	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	expectBodyException ::	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	expectCancelled :: forall a. Either SomeException a -> Expectation	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	expectFailure ::	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	expectRight :: forall a. Either ClientError a -> IO a	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	expectTransportFailure ::	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	gzipHeader :: BS8.ByteString	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	gzipObject :: BS8.ByteString	excluded from refinement: Word8 fixture literal has unsupported numeric sort	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	gzipOpenBrace :: BS8.ByteString	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	gzipWrongFiler :: BS8.ByteString	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	partialSuccess :: BS8.ByteString	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	readFixtureDocument ::	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	spec :: Spec	excluded from refinement: Word64 cancellation-delay division has unsupported numeric sort	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	wireBodySpec ::	excluded from refinement: Word8 fixture members have unsupported numeric sort	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	wireHeaders :: BS8.ByteString -> BS8.ByteString -> BS8.ByteString	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	withHttpResponse ::	support test:spec	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	TYPE SIGNATURES	within :: IO () -> IO ()	support test:spec	LOCAL.verify
+test:spec	FilingHistorySpec	test/FilingHistorySpec.hs	TYPE SIGNATURES	expectRight :: forall e a. Show e => Either e a -> IO a	support test:spec	LOCAL.verify
+test:spec	FilingHistorySpec	test/FilingHistorySpec.hs	TYPE SIGNATURES	failureOnSecond ::	support test:spec	LOCAL.verify
+test:spec	FilingHistorySpec	test/FilingHistorySpec.hs	TYPE SIGNATURES	repeatedHistory :: (Reply, Reply, Reply)	support test:spec	LOCAL.verify
+test:spec	FilingHistorySpec	test/FilingHistorySpec.hs	TYPE SIGNATURES	scripted :: [Reply] -> IO (Client, IO [Word64])	support test:spec	LOCAL.verify
+test:spec	FilingHistorySpec	test/FilingHistorySpec.hs	TYPE SIGNATURES	spec :: Spec	support test:spec	LOCAL.verify
+test:spec	FilingHistorySpec	test/FilingHistorySpec.hs	TYPE SIGNATURES	success :: Route -> IO Reply	support test:spec	LOCAL.verify
+test:spec	FilingHistorySpec	test/FilingHistorySpec.hs	TYPE CONSTRUCTORS	type synonym Reply{0} :: *	support test:spec	LOCAL.verify
+test:spec	ReadFilingSpec	test/ReadFilingSpec.hs	TYPE SIGNATURES	expectJust :: forall a. Maybe a -> IO a	support test:spec	LOCAL.verify
+test:spec	ReadFilingSpec	test/ReadFilingSpec.hs	TYPE SIGNATURES	expectResponseError ::	support test:spec	LOCAL.verify
+test:spec	ReadFilingSpec	test/ReadFilingSpec.hs	TYPE SIGNATURES	expectRight :: forall e a. Show e => Either e a -> IO a	support test:spec	LOCAL.verify
+test:spec	ReadFilingSpec	test/ReadFilingSpec.hs	TYPE SIGNATURES	filingRow :: Text -> Text -> Text -> Text -> Text -> IO Filing	support test:spec	LOCAL.verify
+test:spec	ReadFilingSpec	test/ReadFilingSpec.hs	TYPE SIGNATURES	legacyCases :: [(Text, Text, Text, Text, String)]	support test:spec	LOCAL.verify
+test:spec	ReadFilingSpec	test/ReadFilingSpec.hs	TYPE SIGNATURES	scripted ::	support test:spec	LOCAL.verify
+test:spec	ReadFilingSpec	test/ReadFilingSpec.hs	TYPE SIGNATURES	singleFiling :: Bytes.ByteString -> Bytes.ByteString	support test:spec	LOCAL.verify
+test:spec	ReadFilingSpec	test/ReadFilingSpec.hs	TYPE SIGNATURES	spec :: Spec	support test:spec	LOCAL.verify
+test:spec	TutorialSpec	test/TutorialSpec.hs	TYPE SIGNATURES	expectJust :: forall a. Maybe a -> IO a	support test:spec	LOCAL.verify
+test:spec	TutorialSpec	test/TutorialSpec.hs	TYPE SIGNATURES	expectRight :: forall e a. Show e => Either e a -> IO a	support test:spec	LOCAL.verify
+test:spec	TutorialSpec	test/TutorialSpec.hs	TYPE SIGNATURES	issuerRow :: Int -> Text -> Text -> Value	support test:spec	LOCAL.verify
+test:spec	TutorialSpec	test/TutorialSpec.hs	TYPE SIGNATURES	recorded :: [Route] -> IO (Client, IO [Word64])	support test:spec	LOCAL.verify
+test:spec	TutorialSpec	test/TutorialSpec.hs	TYPE SIGNATURES	scripted ::	support test:spec	LOCAL.verify
+test:spec	TutorialSpec	test/TutorialSpec.hs	TYPE SIGNATURES	spec :: Spec	excluded from refinement: Scientific fixture comparisons have unsupported numeric sort	LOCAL.verify
+test:spec	TutorialSpec	test/TutorialSpec.hs	TYPE SIGNATURES	withSubmissions :: [FilingRow] -> IO (Client, IO [Word64])	support test:spec	LOCAL.verify
+test:spec	TutorialSpec	test/TutorialSpec.hs	TYPE CONSTRUCTORS	type synonym FilingRow{0} :: *	support test:spec	LOCAL.verify
+test:spec	Main	test/Spec.hs	TYPE SIGNATURES	main::Main.main :: IO ()	support test:spec	LOCAL.verify
+test:spec	Main	test/Spec.hs	TYPE SIGNATURES	main :: IO ()	support test:spec	LOCAL.verify
+test:spec	Main	test/Spec.hs	TYPE SIGNATURES	spec :: Spec	support test:spec	LOCAL.verify
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	at :: Start -> Integer	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	caller :: Start -> Int	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	check :: Model -> String -> [String] -> IO Result	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	checkPacing :: IO ()	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	checkRetrieval :: IO ()	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	checkTransport :: IO ()	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	host :: Start -> String	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	:Main.main :: IO ()	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	main :: IO ()	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	now :: State -> Integer	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	owner :: State -> Int	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	phases :: State -> [String]	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	printObservation :: Int -> Object -> IO ()	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	printRetrieval :: Int -> RetrievalObservation -> IO ()	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	reject :: forall a. Result -> IO a	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	retrievalControls :: [(String, Int, RetrievalObservation)]	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	rollbackAfterCancellation :: [Start] -> [State] -> Bool	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	showStart :: Start -> String	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	stamp :: State -> Integer	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	starts :: State -> [Start]	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	traceStates :: forall a. FromJSON a => Value -> Parser [a]	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	transportControls :: [(String, Int, [(Key, Value)])]	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	violation :: forall a. FromJSON a => String -> Result -> IO [a]	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE SIGNATURES	witness :: Model -> String -> String -> [Integer] -> IO ()	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE CONSTRUCTORS	data type RetrievalObservation{0} :: *	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE CONSTRUCTORS	data type RetrievalState{0} :: *	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE CONSTRUCTORS	data type Start{0} :: *	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE CONSTRUCTORS	data type State{0} :: *	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	TYPE CONSTRUCTORS	data type TransportState{0} :: *	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	DATA CONSTRUCTORS	RetrievalState :: Int	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	DATA CONSTRUCTORS	RetrievalObservation :: [String]	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	DATA CONSTRUCTORS	TransportState :: Int -> String -> Object -> TransportState	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	DATA CONSTRUCTORS	State :: Integer -> Int -> Integer -> [String] -> [Start] -> State	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	DATA CONSTRUCTORS	Start :: Int -> String -> Integer -> Start	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	CLASS INSTANCES	instance Show RetrievalObservation	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	CLASS INSTANCES	instance Eq RetrievalObservation	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	CLASS INSTANCES	instance FromJSON RetrievalState	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	CLASS INSTANCES	instance FromJSON RetrievalObservation	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	CLASS INSTANCES	instance FromJSON TransportState	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	CLASS INSTANCES	instance FromJSON State -- Defined at ci/pacing/app/Main.hs:36:10	support exe:check-pacing	LOCAL.model
+exe:check-pacing	Main	ci/pacing/app/Main.hs	CLASS INSTANCES	instance FromJSON Start -- Defined at ci/pacing/app/Main.hs:24:10	support exe:check-pacing	LOCAL.model
+archive-consumer	Main	ci/Consumer.hs	TYPE SIGNATURES	:Main.main :: IO ()	support archive-consumer	LOCAL.installed
+archive-consumer	Main	ci/Consumer.hs	TYPE SIGNATURES	main :: IO ()	support archive-consumer	LOCAL.installed
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	appendEmptyMembers :: FilePath -> Char8.ByteString -> Int -> IO ()	excluded from refinement: Word8 sort error in gzip fixture construction	LOCAL.archive
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	archiveFixtures :: IO ()	support archive	LOCAL.archive
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	archiveFixturesWith ::	excluded from refinement: Word8 sort error in generated fixture constraints	LOCAL.archive
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	compress :: FilePath -> FilePath -> IO ()	support archive	LOCAL.archive
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	flipByte :: Int -> Char8.ByteString -> Char8.ByteString	support archive	LOCAL.archive
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	regular :: String -> Char8.ByteString -> Char8.ByteString	support archive	LOCAL.archive
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	stageVerified ::	support archive	LOCAL.archive
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	tarHeader :: String -> Char -> Int -> Char8.ByteString	support archive	LOCAL.archive
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	withChecksum :: Char8.ByteString -> Char8.ByteString	support archive	LOCAL.archive
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	TYPE SIGNATURES	withMode :: String -> Char8.ByteString -> Char8.ByteString	support archive	LOCAL.archive
+archive	Main	ci/ArchiveReview.hs	TYPE SIGNATURES	buildReference :: FilePath -> IO FilePath	support archive	LOCAL.archive
+archive	Main	ci/ArchiveReview.hs	TYPE SIGNATURES	cancellationFixture :: IO ()	support archive	LOCAL.archive
+archive	Main	ci/ArchiveReview.hs	TYPE SIGNATURES	:Main.main :: IO ()	support archive	LOCAL.archive
+archive	Main	ci/ArchiveReview.hs	TYPE SIGNATURES	main :: IO ()	support archive	LOCAL.archive
+archive	Main	ci/ArchiveReview.hs	TYPE SIGNATURES	review ::	support archive	LOCAL.archive
+archive	Main	ci/ArchiveReview.hs	TYPE SIGNATURES	reviewFixture :: FilePath -> FilePath -> FilePath -> IO ()	support archive	LOCAL.archive
+archive	Main	ci/ArchiveReview.hs	TYPE SIGNATURES	sha256 :: FilePath -> IO String	support archive	LOCAL.archive
+archive-launcher	Main	ci/ReviewArchive.hs	TYPE SIGNATURES	:Main.main :: IO ()	support archive-launcher	LOCAL.wrappers
+archive-launcher	Main	ci/ReviewArchive.hs	TYPE SIGNATURES	main :: IO ()	support archive-launcher	LOCAL.wrappers
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	dropDotSlash :: FilePath -> FilePath	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	:Main.main :: IO ()	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	main :: IO ()	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	oneArchive :: FilePath -> IO FilePath	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	output :: FilePath -> [String] -> IO String	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	package :: String	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	require :: Bool -> String -> IO ()	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	stackArgs :: FilePath -> [String]	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	supported :: [String]	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	testArgs :: [String]	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	verifyArchiveReads ::	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	verifyConsumer ::	support verify	LOCAL.verify
+verify	Main	ci/Verify.hs	TYPE SIGNATURES	verifyTutorial :: FilePath -> FilePath -> IO ()	excluded from refinement: Nonblocking pipe fill termination unproved	LOCAL.verify
+guard	Main	ci/PythonGuard.hs	TYPE SIGNATURES	archives :: FilePath -> FilePath -> [String]	support guard	LOCAL.guard
+guard	Main	ci/PythonGuard.hs	TYPE SIGNATURES	:Main.main :: IO ()	support guard	LOCAL.guard
+guard	Main	ci/PythonGuard.hs	TYPE SIGNATURES	main :: IO ()	support guard	LOCAL.guard
+guard	Main	ci/PythonGuard.hs	TYPE SIGNATURES	oneLine :: String -> IO String	support guard	LOCAL.guard
+guard	Main	ci/PythonGuard.hs	TYPE SIGNATURES	verify :: FilePath -> FilePath -> FilePath -> IO ()	support guard	LOCAL.guard
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	apiRelease :: Release	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	checkPlan ::	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	checkSource :: Release -> Maybe Candidate -> Unit -> IO String	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	clientRelease :: Release	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	fixture ::	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	gitUrl :: String -> String	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	hackageSource :: String -> Release -> [Pair]	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	:Main.main :: IO ()	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	main :: IO ()	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	parseOptions ::	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	pin :: String -> SHA256	excluded from refinement: Fixture assertion uses error on an invalid digest	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	reject :: String -> IO () -> IO ()	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	releaseVersion :: String	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	require :: String -> Bool -> IO ()	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	selfTest :: IO ()	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	sourceWithDigest :: Value -> SHA256 -> [Pair]	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	unitRow ::	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE SIGNATURES	usage :: String	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE CONSTRUCTORS	data type Candidate{0} :: *	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	TYPE CONSTRUCTORS	data type Release{0} :: *	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	DATA CONSTRUCTORS	Release :: String -> SHA256 -> SHA256 -> Release	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	DATA CONSTRUCTORS	GitCommit :: String -> Candidate	support filing-plan	LOCAL.plan
+filing-plan	Main	ci/CheckFilingPlan.hs	DATA CONSTRUCTORS	Archive :: FilePath -> SHA256 -> Candidate	support filing-plan	LOCAL.plan
+forward-review	Main	scripts/ReviewArchive.hs	TYPE SIGNATURES	:Main.main :: IO ()	support forward-review	LOCAL.wrappers
+forward-review	Main	scripts/ReviewArchive.hs	TYPE SIGNATURES	main :: IO ()	support forward-review	LOCAL.wrappers
+forward-verify	Main	scripts/Verify.hs	TYPE SIGNATURES	:Main.main :: IO ()	support forward-verify	LOCAL.wrappers
+forward-verify	Main	scripts/Verify.hs	TYPE SIGNATURES	main :: IO ()	support forward-verify	LOCAL.wrappers
+tutorial-wrapper	Main	scripts/Tutorials.hs	TYPE SIGNATURES	:Main.main :: IO ()	support tutorial-wrapper	LOCAL.wrappers
+tutorial-wrapper	Main	scripts/Tutorials.hs	TYPE SIGNATURES	main :: IO ()	support tutorial-wrapper	LOCAL.wrappers
+historical-indexed	Main	examples/downstream/Main.hs	TYPE SIGNATURES	firstReadable ::	support historical-indexed	LOCAL.history
+historical-indexed	Main	examples/downstream/Main.hs	TYPE SIGNATURES	:Main.main :: IO ()	support historical-indexed	LOCAL.history
+historical-indexed	Main	examples/downstream/Main.hs	TYPE SIGNATURES	main :: IO ()	support historical-indexed	LOCAL.history
+historical-indexed-consumer	Main	ci/Consumer.hs	TYPE SIGNATURES	:Main.main :: IO ()	support historical-indexed-consumer	LOCAL.history
+historical-indexed-consumer	Main	ci/Consumer.hs	TYPE SIGNATURES	main :: IO ()	support historical-indexed-consumer	LOCAL.history
+historical-git	Main	examples/downstream/Main.hs	TYPE SIGNATURES	firstReadable ::	support historical-git	LOCAL.history
+historical-git	Main	examples/downstream/Main.hs	TYPE SIGNATURES	:Main.main :: IO ()	support historical-git	LOCAL.history
+historical-git	Main	examples/downstream/Main.hs	TYPE SIGNATURES	main :: IO ()	support historical-git	LOCAL.history
+historical-git-consumer	Main	ci/Consumer.hs	TYPE SIGNATURES	:Main.main :: IO ()	support historical-git-consumer	LOCAL.history
+historical-git-consumer	Main	ci/Consumer.hs	TYPE SIGNATURES	main :: IO ()	support historical-git-consumer	LOCAL.history

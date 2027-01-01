@@ -14,6 +14,16 @@ fail() { echo "check-liquid: $*" >&2; exit 1; }
 [[ $(cabal --numeric-version) == 3.16.1.0 ]] || fail 'expected cabal-install 3.16.1.0'
 [[ $(z3 --version) == 'Z3 version 4.13.3 - 64 bit' ]] || fail 'expected Z3 4.13.3'
 
+# Compare reviewed case assignments independently of declaration existence.
+inventory() {
+  local cases=$1 modules=$2 contexts=$3
+  diff -u <(awk '!/^#/ && NF {print $1}' "$contexts") <(cut -f1 "$modules" | uniq) ||
+    fail 'invocation list differs from module assignments'
+  diff -u <(sort "$profile/assignments.tsv") <(cut -f1-3 "$cases" | sort) ||
+    fail 'behavior ID, owner or input differs from reviewed assignments'
+}
+inventory "$profile/behaviors.tsv" "$profile/modules.tsv" "$profile/contexts"
+
 sources() {
   [[ ! -e $profile/cabal.project.local ]] || fail 'remove cabal.project.local overrides'
   sha256sum ci/liquid/cabal.project{,.freeze} package.yaml sec-edgar-client.cabal \
@@ -73,7 +83,7 @@ work=$(mktemp -d "$dist/pass.XXXXXXXX")
 echo "Evidence: $work"
 printf '%s\n' "$revision" > "$work/revision"
 cp "$plan" "$dist/prepared" "$work/"
-sha256sum ci/check-liquid ci/liquid/{modules.tsv,contexts,behaviors.tsv,exclusions.tsv} "$(command -v z3)" > "$work/driver.sha256"
+sha256sum ci/check-liquid ci/liquid/{modules.tsv,contexts,behaviors.tsv,assignments.tsv,exclusions.tsv} "$(command -v z3)" > "$work/driver.sha256"
 git ls-files -co --exclude-standard -- '*.hs' '*.lhs' '*.hs-boot' '*.hsc' | sort -u > "$work/tracked"
 cut -f3 "$profile/modules.tsv" | sort -u | diff -u "$work/tracked" - ||
   fail 'source inventory mismatch'
@@ -95,8 +105,20 @@ while read -r component dir; do
     done
   find "$dir/build" -path '*/autogen/*.hs' -exec sha256sum {} + >> "$work/generated.sha256"
 done < "$work/components" | sort > "$work/built"
-awk '$1=="lib" || $1~/^(lib|test|exe):/ {print $1, $2}' "$profile/modules.tsv" |
-  sort | diff -u "$work/built" - || fail 'Cabal context drift, inspect or clean the profile'
+components() {
+  awk '$1=="lib" || $1~/^(lib|test|exe):/ {print $1, $2}' "$1" | sort | diff -u "$work/built" -
+}
+components "$profile/modules.tsv" || fail 'Cabal context drift, inspect or clean the profile'
+# Removing just the tutorial assignment must fail even with every path present.
+grep -v $'^exe:edgar-tutorials\tFilingHistory\t' "$profile/modules.tsv" > "$work/no-tutorial-history.tsv"
+grep -Fxq $'test:spec\tFilingHistory\texamples/FilingHistory.hs' "$work/no-tutorial-history.tsv" &&
+  cut -f3 "$work/no-tutorial-history.tsv" | sort -u | diff -u "$work/tracked" - ||
+  fail 'FilingHistory control lost the test binding or changed source membership'
+if components "$work/no-tutorial-history.tsv" > "$work/filing-history.diff"; then
+  fail 'missing tutorial FilingHistory went undetected'
+fi
+grep -Fxq -- '-exe:edgar-tutorials FilingHistory' "$work/filing-history.diff" ||
+  fail 'wrong tutorial assignment diagnostic'
 
 cd "$work/source"
 discover=$(jq -er '.["install-plan"][] | select(.["component-name"]=="exe:hspec-discover") | .["bin-file"]' "$plan")

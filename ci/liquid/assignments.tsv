@@ -1,0 +1,33 @@
+ID	Owner	Input or event
+CLIENT-01.r1	newClient	Blank, control-bearing or printable non-space identity
+CLIENT-02.r1	paced	Shared Client across both hosts with a response held open
+CLIENT-02.r1	paced	Two clients on one virtual clock
+CLIENT-02.r1	remainingDelay	Unsigned elapsed nanoseconds just below, at or above 125 ms
+CLIENT-03.r1	executeRequest	Redirect, reused connection failure or final 429
+CLIENT-04.r1	sendHttp	Interim 102 or 103 then 102 followed by 200 or 429, and the 299/300 boundary
+CLIENT-05.r1	bodyCoding	Zero, one or repeated Content-Encoding fields
+CLIENT-05.r1	readResponseBody	Valid framing and gzip members
+CLIENT-05.r1	readResponseBody	Malformed gzip tail, short identity body or missing final chunk
+CLIENT-06.r1	executeRequest	HTTP exception or invalid operation response
+CLIENT-07.r1	recentFilings	Matching submissions with absent or advertised files
+CLIENT-08.r1	appendFilingBatch	Two decoded batches of rows
+CLIENT-08.r1	filingHistory	Recent rows and nonconsecutive or repeated descriptors with overlapping accessions
+CLIENT-09.r1	filingHistory	Invalid root, failed historical request or traversal cancellation
+CLIENT-10.r1	readPrimaryDocument	Absent URL or known URL with empty bytes, intact bytes, 404 or transport failure
+CLIENT-12.r1	readCompleteSubmission	Valid index and payload with absent or named primary
+CLIENT-11.r1	paced	Cancel during wait or after start notification
+CLIENT-12.r1	readCompleteSubmission	Failure or cancellation during index or text retrieval
+USE-01	Caller	Multiple clients or applications
+USE-02	Caller	Repeated or overlapping accessions
+USE-03	Caller	Absent primary or failed history
+LOCAL.activation	ci/check-liquid	Only tutorial FilingHistory omitted
+LOCAL.published	ci/package-docs	Published guides return three 404s
+LOCAL.tutorial	exe:edgar-tutorials	Recorded tutorial and broken output
+LOCAL.installed	archive-consumer	Installed public Client and API
+LOCAL.history	historical-indexed, historical-indexed-consumer, historical-git, historical-git-consumer	0.1.0.0 indexed or pinned replacements
+LOCAL.model	exe:check-pacing	Bounded pacing, transport and retrieval scenarios
+LOCAL.archive	archive	Invalid TAR or read over budget
+LOCAL.guard	guard	Checkout and both sdists
+LOCAL.plan	filing-plan	Pinned or mismatching Cabal origins
+LOCAL.verify	verify	Checkout and both sdists
+LOCAL.wrappers	archive-launcher, forward-review, forward-verify, tutorial-wrapper	Delegated tools

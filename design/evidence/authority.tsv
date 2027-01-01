@@ -1,0 +1,16 @@
+ID	Source	Basis	Owner
+CLIENT-01.r1	B3 P	#67 / 8201869646	newClient
+CLIENT-02.r1	C D	#67 / 8201869646	paced
+CLIENT-03.r1	C D P	#67 / 8201869646	executeRequest
+CLIENT-04.r1	P	#67 / 8201869646	sendHttp
+CLIENT-05.r1	P	#67 / 8201869646	readResponseBody
+CLIENT-06.r1	P	#67 / 8201869646	executeRequest
+CLIENT-07.r1	A1	#67 / 8201869646	recentFilings
+CLIENT-08.r1	A1	#67 / 8201869646	filingHistory
+CLIENT-09.r1	A1	#67 / 8201869646	filingHistory
+CLIENT-10.r1	B2	#67 / 8201869646	readPrimaryDocument
+CLIENT-11.r1	Draft2	#67 / 8201869646	paced
+CLIENT-12.r1	B2 P	#67 / 8237205121 / 8237293983	readCompleteSubmission
+USE-01	C D B3	#67 / 8201869646 §3 duty / §1 context	Caller
+USE-02	A1 A2 A3 B1	#67 / 8201869646 §3 duty / §1 context	Caller
+USE-03	A1 B2	#67 / 8201869646 §3 duty / §1 context	Caller

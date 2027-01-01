@@ -1,5 +1,10 @@
 # Contributing to sec-edgar-client
 
+For the offline guide, see [reader tasks](derived/user/index.md),
+[claims and declarations](derived/developer/index.md) and the
+[requirements table](design/requirements/requirements.tsv).
+The source guide at `design/requirements/README.md` is checkout only.
+
 Discuss substantial changes in the [owning issue](https://github.com/black-belt-badger/sec-edgar-client/issues)
 and define an observable acceptance check before implementation. The issue
 captures change requirements, the [package boundaries](design/architecture.md)
@@ -113,7 +118,7 @@ Git checkout for its bounded cases, rejected controls and Hspec witnesses.
 The transport job checks the exact PR head, proposed merge and main push.
 
 Run `./ci/check-pacing --retrieval` for the separate filing history and
-document retrieval model. The [retrieval guide](design/retrieval/README.md)
+document retrieval model. The checkout guide at `design/retrieval/README.md`
 maps cases to the public offline Hspec calls and lists the rejected controls.
 The retrieval job checks the exact PR head, proposed merge and main push.
 
