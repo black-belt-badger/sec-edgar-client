@@ -107,6 +107,11 @@ on Linux x86-64 with Stack 3.11.1, GHC 9.10.3, Java 21, curl and tar. See
 `design/pacing/README.md` for the model bounds, pinned downloads and Hspec
 examples. Building and testing the Haskell package needs no model checker.
 
+The transport model uses the same pinned tools and runs separately with
+`./ci/check-pacing --transport`. See `design/transport/README.md` in the
+Git checkout for its bounded cases, rejected controls and Hspec witnesses.
+The transport job checks the exact PR head, proposed merge and main push.
+
 ### Check the Python inventory
 
 The GHC 9.10.3 verification job scans the Git index and the exact Cabal

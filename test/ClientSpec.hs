@@ -9,6 +9,7 @@ import Control.Monad (forM_, when)
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as BS8
 import qualified Data.ByteString.Lazy as Lazy
+import Data.Char (toLower)
 import Data.IORef (atomicModifyIORef', modifyIORef', newIORef, readIORef, writeIORef)
 import Data.List (find)
 import Network.HTTP.Client
@@ -49,6 +50,29 @@ spec = do
     wireBodySpec readFixtureDocument (`shouldBe` Just "{}")
 
   describe "execute failures" $ do
+    -- T17–T18: only the 2xx response reaches the successful body path.
+    it "reads the 299 body and returns 300 without reading its body" $ within $ do
+      let success = "HTTP/1.1 299 Success\r\nContent-Length: 2\r\n\r\n"
+          failure = "HTTP/1.1 300 Multiple Choices\r\nContent-Encoding: gzip\r\nContent-Length: 4\r\n\r\n"
+      withHttpResponse success (pure "{}") (pure ()) $ \client -> do
+        table <- expectRight =<< execute client prepareTickerTable
+        lookupTicker "TEST" table `shouldBe` NoMatch
+      withHttpResponse failure (fail "Read the 300 response body") (pure ()) $ \client ->
+        execute client prepareTickerTable >>= expectFailure (\err -> case err of
+          ResponseError (UnsuccessfulStatus status) -> statusCode status `shouldBe` 300
+          other -> expectationFailure (show other))
+
+    -- T15: cancel after an interim header, before a final response is acquired.
+    it "propagates cancellation while waiting for the final status" $ within $ do
+      reading <- newEmptyMVar
+      release <- newEmptyMVar
+      let readRest = putMVar reading () >> takeMVar release
+      withHttpResponse "HTTP/1.1 103 Early Hints\r\n\r\n" readRest (pure ()) $ \client ->
+        withAsync (execute client prepareTickerTable) $ \inFlight -> do
+          takeMVar reading
+          cancel inFlight
+          expectCancelled =<< waitCatch inFlight
+
     it "preserves the original HTTP exception and paces the next attempt" $ do
       clock <- virtualClock
       times <- newIORef []
@@ -126,6 +150,14 @@ spec = do
       run gzipOpenBrace $ expectFailure $ \err -> case err of
         ResponseError (InvalidJson _) -> pure ()
         other -> expectationFailure (show other)
+
+    -- T14: bytes were delivered successfully, but the operation rejects their payload.
+    it "returns InvalidPayload from execute after valid gzip decoding" $ within $ do
+      cik <- maybe (fail "Invalid fixture CIK") pure (parseCik "829224")
+      withHttpResponse (wireHeaders gzipHeader gzipWrongFiler <> gzipWrongFiler) (pure "") (pure ()) $ \client ->
+        execute client (prepareSubmissions cik) >>= expectFailure (\err -> case err of
+          ResponseError (InvalidPayload diagnostic) -> diagnostic `shouldContain` "unexpected filer CIK"
+          other -> expectationFailure (show other))
 
     it "returns redirects as status errors and disables replay on a reused connection" $ within $ do
       clock <- virtualClock
@@ -369,6 +401,12 @@ gzipObject = BS.pack [31,139,8,0,0,0,0,0,2,255,171,174,5,0,67,191,166,163,2,0,0,
 gzipOpenBrace :: BS.ByteString
 gzipOpenBrace = "\31\139\8\0\0\0\0\0\2\255\171\6\0\57\71\213\21\1\0\0\0"
 
+-- gzip -n -9 of {"cik":"1","filings":{"recent":{}}}
+gzipWrongFiler :: BS.ByteString
+gzipWrongFiler = BS.pack
+  [31,139,8,0,0,0,0,0,2,3,171,86,74,206,204,86,178,82,50,84,210,81,74,203,204,201,
+   204,75,47,86,178,170,86,42,74,77,78,205,43,1,178,106,107,107,1,143,140,19,132,35,0,0,0]
+
 gzipHeader :: BS.ByteString
 gzipHeader = "Content-Encoding: gzip\r\n"
 
@@ -404,8 +442,13 @@ withHttpResponse :: BS.ByteString -> IO BS.ByteString -> IO () -> (Client -> Exp
 withHttpResponse initial readRest close check = do
   clock <- virtualClock
   gets <- newIORef (0 :: Int)
-  -- Count request lines across all connections, without recording headers.
-  let write bytes = when ("GET " `BS.isPrefixOf` bytes) (modifyIORef' gets (+ 1))
+  -- Count request lines and check the identifying field without logging headers.
+  let write bytes = when ("GET " `BS.isPrefixOf` bytes) $ do
+        modifyIORef' gets (+ 1)
+        let fields = map (BS8.break (== ':')) (drop 1 (BS8.lines bytes))
+            agents = [BS8.dropWhileEnd (== '\r') (BS8.dropWhile (== ' ') (BS8.drop 1 value))
+                     | (name, value) <- fields, BS8.map toLower name == "user-agent"]
+        (agents == [exampleIdentity]) `shouldBe` True
       open _ _ _ = do
         firstRead <- newIORef (Just initial)
         let readChunk = atomicModifyIORef' firstRead (\chunk -> (Nothing, chunk)) >>= maybe readRest pure
@@ -413,6 +456,7 @@ withHttpResponse initial readRest close check = do
       settings = managerSetProxy noProxy clientManagerSettings {managerTlsConnection = pure open}
   manager <- newClientManager settings
   client <- expectRight =<< clientWithTransport exampleIdentity clock (sendHttp manager)
+  readIORef gets `shouldReturn` 0
   check client
   readIORef gets `shouldReturn` 1
 
