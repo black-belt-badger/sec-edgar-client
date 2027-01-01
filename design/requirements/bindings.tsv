@@ -1,0 +1,13 @@
+Route	Definition	IDs	Names
+SEC.Edgar.Client	SEC.Edgar.Client.Internal	CLIENT-01/02	Client newClient InvalidIdentity
+SEC.Edgar.Client	SEC.Edgar.Client.Internal	CLIENT-03/04/05/06/11	ClientError execute TransportError ResponseError
+SEC.Edgar.Client	SEC.Edgar.Client.Internal	CLIENT-07	recentFilings
+SEC.Edgar.Client	SEC.Edgar.Client.Internal	CLIENT-08/09/11	HistoryError HistoricalFileError SubmissionsIndexError filingHistory
+SEC.Edgar.Client	SEC.Edgar.Client.Internal	CLIENT-10	readPrimaryDocument
+SEC.Edgar.Client	SEC.Edgar.Client.Internal	CLIENT-12	readCompleteSubmission CompleteSubmission completeFiling completeUrl completeBytes
+private	SEC.Edgar.Client.Internal	CLIENT-01	validIdentity
+private	SEC.Edgar.Client.Internal	CLIENT-01/02/03	clientWithTransport makeClient
+private	SEC.Edgar.Client.Internal	CLIENT-02/11	Clock monotonicTime delay systemClock paced waitForSlot remainingDelay
+private	SEC.Edgar.Client.Internal	CLIENT-03/04/06	Transport clientManagerSettings newClientManager sendHttp executeRequest
+private	SEC.Edgar.Client.Internal	CLIENT-05/06	BodyCoding IdentityBody GzipBody UnsupportedBody bodyCoding readResponseBody
+private	SEC.Edgar.Client.Internal	CLIENT-08	appendFilingBatch
