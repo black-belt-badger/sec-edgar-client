@@ -8,7 +8,7 @@ import Control.Exception (fromException, throwIO)
 import qualified Data.ByteString.Lazy as Bytes
 import Data.Word (Word64)
 import Network.HTTP.Client (HttpException(..), HttpExceptionContent(..), path)
-import Network.HTTP.Types.Status (Status, status200, status404)
+import Network.HTTP.Types.Status (Status, status200, status404, status503)
 import SEC.Edgar (accession, documentUrl, form, parseCik)
 import SEC.Edgar.Client
 import SEC.Edgar.Client.Internal (clientWithTransport)
@@ -48,24 +48,27 @@ spec = describe "filingHistory" $ do
     map accession rows `shouldBe` ["0000000123-26-000001"]
     finish `shouldReturn` [0]
 
+  it "returns recent rows in source order without a files field (R00)" $ do
+    Just cik <- pure (parseCik "829224")
+    root <- success recentEightKRoute
+    (client, finish) <- scripted [root]
+    rows <- expectRight =<< recentFilings client cik
+    map accession rows `shouldBe`
+      [ "0000000001-26-000005", "0000000001-26-000004", "0000000001-26-000003"
+      , "0000000001-26-000001", "0000000001-26-000002"
+      ]
+    finish `shouldReturn` [0]
+
   it "retains overlapping rows and repeated descriptors in advertised order" $ do
     Just cik <- pure (parseCik "829224")
-    let root = "{\"cik\":\"829224\",\"filings\":{\"recent\":" <> row "10-K" <>
-               ",\"files\":[{\"name\":\"CIK0000829224-submissions-017.json\"},\
-               \{\"name\":\"CIK0000829224-submissions-001.json\"},\
-               \{\"name\":\"CIK0000829224-submissions-017.json\"}]}}"
-        row kind = "{\"accessionNumber\":[\"0000829224-23-000001\"],\"form\":[\"" <> kind <>
-                   "\"],\"filingDate\":[\"2023-11-20\"],\"primaryDocument\":[\"\"]}"
-        earlier = Route "data.sec.gov" "/submissions/CIK0000829224-submissions-017.json" ""
-    (client, finish) <- scripted
-      [ (historyRoot, (status200, root))
-      , (earlier, (status200, row "10-K/A"))
-      , (firstFile, (status200, row "8-K"))
-      , (earlier, (status200, row "10-K/A"))
-      ]
+    let (root, earlier, later) = repeatedHistory
+    (client, finish) <- scripted [root, earlier, later, earlier]
     rows <- expectRight =<< filingHistory client cik
-    map accession rows `shouldBe` replicate 4 "0000829224-23-000001"
-    map form rows `shouldBe` ["10-K", "10-K/A", "8-K", "10-K/A"]
+    map accession rows `shouldBe`
+      [ "0000829224-23-000001", "0000829224-23-000001", "0000829224-22-000001"
+      , "0000829224-23-000001", "0000829224-23-000001", "0000829224-22-000001"
+      ]
+    map form rows `shouldBe` ["10-K", "10-K/A", "10-Q", "8-K", "10-K/A", "10-Q"]
     finish `shouldReturn` [0, 125000000, 250000000, 375000000]
 
   it "does not treat an omitted files field as an empty list" $ do
@@ -77,6 +80,27 @@ spec = describe "filingHistory" $ do
       Left (SubmissionsIndexError (ResponseError (InvalidPayload _))) -> pure ()
       other -> expectationFailure (show other)
     finish `shouldReturn` [0]
+
+  it "preserves the root's HTTP failure without reading files (R05)" $ do
+    Just cik <- pure (parseCik "829224")
+    (client, finish) <- scripted [(historyRoot, (status503, "unavailable"))]
+    result <- filingHistory client cik
+    case result of
+      Left (SubmissionsIndexError (ResponseError err)) -> err `shouldBe` UnsuccessfulStatus status503
+      other -> expectationFailure (show other)
+    finish `shouldReturn` [0]
+
+  it "after a successful 017, stops on 001's 404 before the repeated 017 (R07)" $ do
+    Just cik <- pure (parseCik "829224")
+    let (root, earlier, _) = repeatedHistory
+    (client, finish) <- scripted [root, earlier, (firstFile, (status404, "missing"))]
+    result <- filingHistory client cik
+    case result of
+      Left (HistoricalFileError name (ResponseError err)) -> do
+        name `shouldBe` "CIK0000829224-submissions-001.json"
+        err `shouldBe` UnsuccessfulStatus status404
+      other -> expectationFailure (show other)
+    finish `shouldReturn` [0, 125000000, 250000000]
 
   it "fails on the second file's 404 without decoding the error body or returning partial rows" $
     failureOnSecond (status404, "<html>missing</html>") (`shouldBe` UnsuccessfulStatus status404)
@@ -131,6 +155,24 @@ spec = describe "filingHistory" $ do
     outcome `shouldBe` Just ()
 
 type Reply = (Route, (Status, Bytes.ByteString))
+
+repeatedHistory :: (Reply, Reply, Reply)
+repeatedHistory =
+  ( (historyRoot, (status200, root))
+  , (earlier, (status200, earlierRows))
+  , (firstFile, (status200, row "8-K"))
+  )
+  where
+    root = "{\"cik\":\"829224\",\"filings\":{\"recent\":" <> row "10-K" <>
+           ",\"files\":[{\"name\":\"CIK0000829224-submissions-017.json\"},\
+           \{\"name\":\"CIK0000829224-submissions-001.json\"},\
+           \{\"name\":\"CIK0000829224-submissions-017.json\"}]}}"
+    row kind = "{\"accessionNumber\":[\"0000829224-23-000001\"],\"form\":[\"" <> kind <>
+               "\"],\"filingDate\":[\"2023-11-20\"],\"primaryDocument\":[\"\"]}"
+    earlier = Route "data.sec.gov" "/submissions/CIK0000829224-submissions-017.json" ""
+    earlierRows = "{\"accessionNumber\":[\"0000829224-23-000001\",\"0000829224-22-000001\"],\
+                  \\"form\":[\"10-K/A\",\"10-Q\"],\"filingDate\":[\"2023-11-20\",\"2022-10-12\"],\
+                  \\"primaryDocument\":[\"\",\"\"]}"
 
 success :: Route -> IO Reply
 success route = do

@@ -137,6 +137,10 @@ model and deterministic examples cover representative cancellation schedules.
 
 ## Filing history and document retrieval evidence
 
+The [Pass 3 retrieval model](../../design/retrieval/README.md) checks
+bounded orchestration and maps its case IDs to the offline Hspec replays.
+The refinement and replay evidence below apply to the Haskell implementation.
+
 The successful path in `filingHistory` reverses its accumulated batches and
 folds them with `appendFilingBatch`. Liquid Haskell checks that each append
 returns exactly the sum of its two input lengths. `history-drop-later` discards

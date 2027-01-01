@@ -217,6 +217,15 @@ spec = describe "reading primary documents" $ do
         (client, finish) <- scripted [(index,(status200,html)), (document,(status,body))]
         expectResponseError check =<< readCompleteSubmission client row
         finish `shouldReturn` [0,125000000]
+    it "propagates index cancellation before requesting the complete text (R18)" $ do
+      row <- filing
+      (html, _) <- fixturePair
+      clock <- virtualClock
+      (send, finish) <- replay clock [(index, (status200, html))]
+      let interrupted req started = send req started >> throwIO ThreadKilled
+      client <- expectRight =<< clientWithTransport exampleIdentity clock interrupted
+      readCompleteSubmission client row `shouldThrow` (== ThreadKilled)
+      finish `shouldReturn` [0]
     it "propagates cancellation and preserves an archive transport error on the second request" $ do
       row <- filing
       (html, _) <- fixturePair

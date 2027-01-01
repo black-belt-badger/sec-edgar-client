@@ -112,6 +112,11 @@ The transport model uses the same pinned tools and runs separately with
 Git checkout for its bounded cases, rejected controls and Hspec witnesses.
 The transport job checks the exact PR head, proposed merge and main push.
 
+Run `./ci/check-pacing --retrieval` for the separate filing history and
+document retrieval model. The [retrieval guide](design/retrieval/README.md)
+maps cases to the public offline Hspec calls and lists the rejected controls.
+The retrieval job checks the exact PR head, proposed merge and main push.
+
 ### Check the Python inventory
 
 The GHC 9.10.3 verification job scans the Git index and the exact Cabal
