@@ -59,6 +59,27 @@ async function replayFault(label, change) {
   fs.writeFileSync(at(seal), checksum)
 }
 
+// Optional qualification against the prepared profile. Normal offline
+// regeneration and the disposable controls also work without a build tree.
+function checkPlan() {
+  const bytes = fs.readFileSync('ci/liquid/dist-newstyle/cache/plan.json')
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), run.plan, 'profile plan digest')
+  const units = JSON.parse(bytes)['install-plan']
+  const byId = new Map(units.map(unit => [unit.id, unit]))
+  assert.equal(byId.size, units.length, 'duplicate plan unit')
+  const aliases = { 'exe:edgar-tutorials': 'tutorials', 'lib:client-internal': 'client-internal' }
+  const label = unit => aliases[unit['component-name']] ?? unit['pkg-name']
+  for (const [from, to, version, evidence] of run.build) {
+    const [context, id] = evidence.split(' depends on ')
+    const sources = units.filter(u => u.style === 'local' && u['component-name'] === context)
+    assert.equal(sources.length, 1, 'ambiguous or missing component ' + context)
+    const target = byId.get(id)
+    assert.ok(target && sources[0].depends.includes(id), 'absent direct dependency ' + evidence)
+    assert.deepEqual([from, to, version], [label(sources[0]), label(target), 'version ' + target['pkg-version']])
+    console.log('Verified direct dependency', sources[0].id, id)
+  }
+}
+
 async function renderedAnchors() {
   const archive = join(root, 'archive')
   const docs = join(root, 'docs')
@@ -115,6 +136,7 @@ try {
   }
   fs.cpSync('derived', at('derived'), {recursive: true})
   await invoke(['--check'])
+  if (process.argv.includes('--plan')) checkPlan()
   for (const target of ['first', 'second-root']) {
     const dest = join(root, target)
     fs.mkdirSync(dest)
@@ -141,6 +163,36 @@ try {
     assert.ok(page.includes('Hspec runtime suite') && page.includes('test --test-arguments=--seed=9124'))
   }
   assert.ok(read('derived/user/history.md').includes('Recorded result (excerpt)'))
+  const first = 'CLIENT-02.r1'
+  const second = 'CLIENT-04.r1'
+  await replayFault('owner symbol differs ' + first, r => {
+    const saved = r.owners[first]
+    r.owners[first] = r.owners[second]
+    r.owners[second] = saved
+  })
+  await replayFault('owner ID missing', r => { delete r.owners[first] })
+  await replayFault('owner ID unexpected', r => { r.owners['USE-01'] = r.owners[first] })
+  await replayFault('owner context differs', r => {
+    r.owners[first] = r.owners[first].replace(/^[^ ]+/, 'test:spec')
+  })
+  await replayFault('owner source differs', r => {
+    r.owners[first] = r.owners[first].replace(/ \/ .* \/ /, ' / ' + 'src/SEC/Edgar/Client.hs' + ' / ')
+  })
+  await replayFault('missing build edge', r => r.build.pop())
+  await replayFault('unexpected build edge', r => r.build.push(r.build[0]))
+  await replayFault('build source differs', r => { r.build[0][0] = r.build[2][0] })
+  await replayFault('build target differs', r => {
+    const saved = r.build[0][1]
+    r.build[0][1] = r.build[1][1]
+    r.build[1][1] = saved
+  })
+  await replayFault('build version differs', r => { r.build[0][2] = 'version 0.0.0.0' })
+  await replayFault('build unit evidence differs', r => { r.build[0][3] = r.build[1][3] })
+  await replayFault('reviewed archive members differ', r => r.members.pop())
+  await replayFault('reviewed input inventory differs', r => { delete r.inputs['LICENSE'] })
+  await replayFault('reviewed replay edges differ', r => r.edges.reverse())
+  await replayFault('reviewed receipt claims differ', r => { r.reviewBy = '2037-01-01' })
+  await invoke(['--check'])
   await renderedAnchors()
   await fault(claims, 'owner missing', swap(2, 1, 2))
   await fault(claims, 'authority source missing', swap(1, ...run.controls.sources))
@@ -192,7 +244,7 @@ try {
   console.log('Two empty roots and intact neighbors passed')
   // Optional because a source export or a shallow checkout can lack the
   // EARS commit. Only the disposable index and detached HEAD are changed.
-  if (process.argv[2] === '--git') {
+  if (process.argv.includes('--git')) {
     const repo = join(root, 'history')
     await runFile('git', ['clone', '--local', '--shared', '--no-checkout', process.cwd(), repo])
     fs.renameSync(join(repo, '.git'), at('.git'))
