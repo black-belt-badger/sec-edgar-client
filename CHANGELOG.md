@@ -1,8 +1,14 @@
 # Development changelog
 
-## Unreleased
+## 0.1.3.1
 
-- Add an offline reading guide and a declaration index to the source archive. Index the complete submission result and its three accessors.
+- Follow request order, failures in the second history file and complete
+  retrieval in the offline guide at `derived/user/index.md`. Find declaration
+  owners and verification limits in `derived/developer/index.md`.
+- Pin API 0.1.3.1 for Stack and Liquid Haskell. Keep LTS 24.67, the public
+  API dependency range `>= 0.1.3.0 && < 0.2` and the existing Client interface.
+- Link to versioned guides and keep the original 0.1.0.0 example separate
+  from the current pair.
 
 ## 0.1.3.0
 
@@ -41,5 +47,5 @@
   a downstream Cabal application using the public library modules.
 - Ship under the MIT licence with existing attribution.
 
-The [release workflow](CONTRIBUTING.md#track-candidate-and-publication)
+The [release record](https://github.com/black-belt-badger/black-belt-badger/issues/167)
 tracks candidate verification and publication separately.

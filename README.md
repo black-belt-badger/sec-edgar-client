@@ -1,19 +1,17 @@
 # sec-edgar-client
 
-**Using this source archive?** Start at [the offline guide](derived/user/index.md)
-(`derived/user/index.md`) for history, request counts and complete submissions. Follow the
-[declaration index](derived/developer/index.md) to the owner and limits.
-These paths apply to this source preview. The earlier indexed 0.1.3.0 archive
-predates the guide. New hosted links await release checks.
-
 Execute prepared SEC EDGAR requests and fetch filing documents from Haskell.
 Reuse a client to share HTTPS connections, an identifying User-Agent and
 request pacing across the SEC data and archive hosts.
 
+Open `derived/user/index.md` in the source archive for history,
+request counts and complete submissions. The declaration index at
+`derived/developer/index.md` connects public names to tests and limits.
+
 ## Use the library
 
-Client 0.1.3.0 uses [sec-edgar-api 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0)
-to retrieve a complete submission, including exhibits, even when the primary
+Client 0.1.3.1 accepts `sec-edgar-api >= 0.1.3.0 && < 0.2`.
+Use `readCompleteSubmission` to retrieve a complete submission, including exhibits, even when the primary
 filename is empty. The [complete submission example](https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#read-a-complete-submission)
 shows how to read the advertised bytes in two GETs and retain the filing identity
 and source URL. For a primary document alone, see the [legacy filing guide](https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#legacy-links-displaying-0001txt).
@@ -33,15 +31,15 @@ the package root.
 runghc scripts/Tutorials.hs
 ```
 
-The LTS 24.67 Stack plan pins [published sec-edgar-api 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0). The
+The LTS 24.67 Stack plan pins [published sec-edgar-api 0.1.3.1](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.1). The
 first run downloads build dependencies. The tutorials use [bundled fixtures](https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/examples/responses/README.md) for all SEC
 responses. Start with the [first readable 8-K](https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md),
 which shows document bytes, a missing document and an HTTP failure, or
-browse the [earlier tutorial index](https://github.com/black-belt-badger/sec-edgar-client/blob/daa22588cc10394885447f8ae268f9f68b766a5c/manual/README.md).
+browse the [tutorial index](https://github.com/black-belt-badger/sec-edgar-client/blob/daa22588cc10394885447f8ae268f9f68b766a5c/manual/README.md).
 
 The filing-history example for [Client #30](https://github.com/black-belt-badger/sec-edgar-client/issues/30)
 also runs `filingHistory` against two advertised files and checks a missing
-file and malformed rows. These history operations require API 0.1.1.0 or later within the 0.1 series.
+file and malformed rows. Both failures identify file 002 and return no partial rows.
 The released 0.1.0.0 pair has only the recent submissions caller.
 
 ## Contribute

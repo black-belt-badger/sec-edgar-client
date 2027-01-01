@@ -48,5 +48,5 @@ successful response body.
 
 The offline runner prints the recorded 429 through [`callerMessage`](../examples/Failures.hs).
 The [filing walkthrough](read-filing.md) shows a 403 from the archive and
-a successful result with no document. The [pinned API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/8add567aad7d500335524f9a0f35ea761e9e9bc7/manual/README.md#choose-an-operation)
+a successful result with no document. The [pinned API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/aa022d6cff73a2250be80a6c1919c3dc5517331f/manual/README.md#choose-an-operation)
 describes the pure interpreter that supplies the wrapped operation errors.

@@ -1,6 +1,12 @@
 # Review records for [sec-edgar-client #79](https://github.com/black-belt-badger/sec-edgar-client/issues/79)
 
-These frozen records come from the local review on 1 January 2027.
+The historical proof, declarations and replay logs come from the local
+review on 1 January 2027. For [Client #80](https://github.com/black-belt-badger/sec-edgar-client/issues/80),
+`proofPlan` preserves that earlier plan digest. The current `plan` and
+`build` describe the 0.1.3.1 profile with the published API. Run
+`node scripts/check-views.mjs --plan` in the prepared review checkout to
+check the exact plan and direct dependencies. Absolute build paths affect
+the plan digest. Use the regular offline checks for a relocated checkout.
 The accepted EARS revision was `126cfa27dc3a27b0d2ce706be49fad7c6a28855c`.
 The earlier executable checks ran at `3d6b43b3f2b399859b4470250eef6e038c3b5654`.
 Use the owning issue for the review and the [authority guide](../requirements/README.md)

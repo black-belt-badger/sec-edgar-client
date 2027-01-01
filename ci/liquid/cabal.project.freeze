@@ -180,7 +180,7 @@ constraints: any.Cabal ==3.12.1.0,
              any.safe ==0.3.21,
              any.scientific ==0.3.10.0,
              scientific -integer-simple,
-             any.sec-edgar-api ==0.1.3.0,
+             any.sec-edgar-api ==0.1.3.1,
              any.semaphore-compat ==1.0.0,
              any.semialign ==1.4,
              semialign +semigroupoids,
@@ -249,4 +249,4 @@ constraints: any.Cabal ==3.12.1.0,
              any.witherable ==0.5,
              any.zlib ==0.7.1.1,
              zlib -bundled-c-zlib +non-blocking-ffi +pkg-config
-index-state: hackage.haskell.org 2026-12-28T23:35:03Z
+index-state: hackage.haskell.org 2027-01-01T12:10:10Z

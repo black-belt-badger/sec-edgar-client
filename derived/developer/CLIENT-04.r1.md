@@ -38,7 +38,7 @@ Selected cases · `transport T05 T06 T07 T17 T18`
 
 `design/transport/README.md` · T00–T18 cover finite transport choices. Wire framing and gzip require runtime tests.
 
-Model replay from a checkout · `./ci/check-pacing --transport`
+Model replay and model guide require a checkout · `./ci/check-pacing --transport`
 
 Hspec runtime suite from the archive or checkout · `stack --system-ghc --no-install-ghc --lock-file error-on-write test --test-arguments=--seed=9124`
 
@@ -48,4 +48,4 @@ The scripted tutorial bypasses wire handling. Neither it nor the installed consu
 
 ---
 
-Generated from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.0` source preview. Hosting pending.
+Generated in the Git checkout from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.1`.

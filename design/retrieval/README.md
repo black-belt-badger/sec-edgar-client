@@ -21,7 +21,7 @@ and multiplicity. Request labels 017, 001 and 002 abbreviate issuer-bound
 historical filenames.
 
 The inputs represent replies at the boundary with published
-`sec-edgar-api` 0.1.3.0 and the Client transport. The model uses decoded
+`sec-edgar-api` 0.1.3.1 and the Client transport. The model uses decoded
 metadata, validated links and classified failures as inputs. Hspec uses the
 actual API decoder with the recorded or synthetic fixtures in the checkout.
 The complete-submission replay supplies decoded entity bytes and compares

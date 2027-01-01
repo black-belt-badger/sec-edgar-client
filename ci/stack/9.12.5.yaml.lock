@@ -7,15 +7,15 @@ packages:
 - completed:
     name: sec-edgar-api
     pantry-tree:
-      sha256: 350532bb1938a5eb2230e2f883c0f8bed892109dfb10d84af1e19b14612f3b7d
-      size: 5496
-    sha256: 9172111b064d5c3c762634e81c3ddc06e2256e19f08bc7ac5cfc6b5515eb9a82
-    size: 83722
-    url: https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0/sec-edgar-api-0.1.3.0.tar.gz
-    version: 0.1.3.0
+      sha256: c7d2062e5300219cdd6c41095e264158f0384522d0c40eb43438d7aa9b3adf1c
+      size: 8366
+    sha256: d6a1bf163d3430dd5fe39fbec6607d1d80c35ef74b18656a2bd2be2be541e581
+    size: 130035
+    url: https://hackage.haskell.org/package/sec-edgar-api-0.1.3.1/sec-edgar-api-0.1.3.1.tar.gz
+    version: 0.1.3.1
   original:
-    sha256: 9172111b064d5c3c762634e81c3ddc06e2256e19f08bc7ac5cfc6b5515eb9a82
-    url: https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0/sec-edgar-api-0.1.3.0.tar.gz
+    sha256: d6a1bf163d3430dd5fe39fbec6607d1d80c35ef74b18656a2bd2be2be541e581
+    url: https://hackage.haskell.org/package/sec-edgar-api-0.1.3.1/sec-edgar-api-0.1.3.1.tar.gz
 snapshots:
 - completed:
     sha256: 07e9f48f6c4b1441d76363880b901fbddda568661cb0407c3a1a9cb3ca6cfb30

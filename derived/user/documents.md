@@ -55,4 +55,4 @@ Archive inputs include `test/fixtures/complete/starbucks.htm`, `test/fixtures/co
 
 ---
 
-Generated from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.0` source preview. Hosting pending.
+Generated in the Git checkout from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.1`.

@@ -89,12 +89,12 @@ function checkOwners(owners, authority, declarations, support) {
 // the direct dependencies and their labels against the resolved units.
 function checkBuild(build) {
   const selected = [
-    ['tutorials', 'sec-edgar-client', 'version 0.1.3.0',
-      'exe:edgar-tutorials depends on sec-edgar-client-0.1.3.0-inplace'],
-    ['sec-edgar-client', 'client-internal', 'version 0.1.3.0',
-      'lib depends on sec-edgar-client-0.1.3.0-inplace-client-internal'],
-    ['client-internal', 'sec-edgar-api', 'version 0.1.3.0',
-      'lib:client-internal depends on sec-edgar-api-0.1.3.0-0f0aeb251af207784aa8fdafa3016debb1ce3317aba6884ac09b6691523d8c83']
+    ['tutorials', 'sec-edgar-client', 'version 0.1.3.1',
+      'exe:edgar-tutorials depends on sec-edgar-client-0.1.3.1-inplace'],
+    ['sec-edgar-client', 'client-internal', 'version 0.1.3.1',
+      'lib depends on sec-edgar-client-0.1.3.1-inplace-client-internal'],
+    ['client-internal', 'sec-edgar-api', 'version 0.1.3.1',
+      'lib:client-internal depends on sec-edgar-api-0.1.3.1-dfd868807dfe331fed7b5287ff1fa984392a4699e0ccb549cf6f8a3f7d01bc2f']
   ]
   check(Array.isArray(build) && build.length >= selected.length, 'missing build edge')
   check(build.length === selected.length, 'unexpected build edge')
@@ -225,12 +225,12 @@ function render(run, inv, tasks, events) {
   const link = (id, dir = '') => '[' + id + '](' + dir + id + '.md)'
   const links = (group, dir) => group.map(id => link(id, dir)).join(' · ')
   const taskLink = task => '[' + task.title + '](' + task.slug + '.md)'
-  const header = 'Generated from ' + code('design/requirements/') + ' and ' + code(evidence) +
-    ' with ' + code(command) + '. ' + code(version) + ' source preview. Hosting pending.'
+  const header = 'Generated in the Git checkout from ' + code('design/requirements/') + ' and ' + code(evidence) +
+    ' with ' + code(command) + '. ' + code(version) + '.'
   same('unsupported diagram edge', run.edges, events)
   diagram(events, pages, 'replay', 'Offline replay', run.boundary)
   diagram(run.build, pages, 'build', 'Selected profile dependencies',
-    'Source · profile plan SHA-256 ' + code(run.plan) +
+    'Source · ' + code(version) + ' profile plan SHA-256 ' + code(run.plan) +
     '. Arrows point from the consumer to a direct dependency. These are build units. They establish no runtime service boundary.')
   pages['user/index.md'] = [
     '# ' + run.question, run.intro,
@@ -255,9 +255,7 @@ function render(run, inv, tasks, events) {
       'Archive inputs include ' + task.files.map(code).join(', ') + '.',
       ...(examples.length ? [
         '### Example files',
-        'Open the paths below from the extracted archive root. The relative links also work ' +
-        'in the matching preview documentation bundle. The online source addresses are for ' +
-        'the version shown. Hosted preview checks are pending. The published archive may differ.',
+        'Open these paths from the extracted archive root. Online addresses refer to the version shown.',
         ...examples.map(p => '[' + p + '](../../' + p + ') · Online source ' + code(hackage + '/src/' + p))
       ] : []),
       '[All tasks](index.md) · [Owner index](../developer/index.md)'
@@ -279,7 +277,7 @@ function render(run, inv, tasks, events) {
       ...(related.length ? ['## Follow the declarations'] : []), ...related.map(([route, mod, name]) =>
         code(route) + ' → ' + code(mod + '.' + name)),
       '## Evidence and limits', 'Selected cases · ' + code(witness), model[group],
-      'Model replay from a checkout · ' + code(run.commands[group]),
+      'Model replay and model guide require a checkout · ' + code(run.commands[group]),
       'Hspec runtime suite from the archive or checkout · ' + code('stack --system-ghc --no-install-ghc --lock-file error-on-write test --test-arguments=--seed=9124'),
       ...(witness.split(' ').includes('two-clients') ? [
         'For ' + code('two-clients') + ', find “allows two clients to start together on one clock and paces each independently” in ' +
@@ -303,14 +301,15 @@ function render(run, inv, tasks, events) {
       return [code(mod), code(def + '.' + name), links(group), '[' + target.split('#')[1] + '](' + hackage + '/docs/' + target + ')']
     })),
     '## Reviewed inputs', 'EARS checkpoint ' + code(run.ears) + '. Earlier offline run ' + code(run.proof) +
-      ' on ' + run.date + '. Profile plan SHA-256 ' + code(run.plan) + '. ' + run.tools,
+      ' on ' + run.date + '. Earlier profile plan SHA-256 ' + code(run.proofPlan) + '. ' + run.tools,
+    'The [build diagram](../diagrams/build.md) uses the ' + code(version) + ' profile plan ' + code(run.plan) + '.',
     'These observations describe the stated inputs. Changed archives, new documentation and hosted access need separate checks. A zero constraint count shows activation only.',
     ...run.groups.map(([group]) => '**' + group + '** · ' + model[group]),
     '## Check the evidence in a checkout',
     'Read ' + code('design/requirements/README.md') + ' for source keys and ' + code('ci/liquid/README.md') +
       ' for proof assumptions. Prepare locked tools separately. Pass the clean revision as ' + code('EXPECTED_SHA') + ' before replay.',
     '```sh\n' + run.steps.map(row => row[0]).join('\n') + '\n```',
-    '## Declarations and contexts',
+    '## Declarations and contexts', 'Constraint counts below belong to the earlier offline run at ' + code(run.proof) + '.',
     'The checkout records ' + code('design/evidence/declarations.tsv') + ' and ' + code('design/evidence/cases.tsv') +
       ' list ' + declarations.length + ' declaration records and ' + cases.length +
       ' group and case pairs. The branch ledger has ' + behavior.length + ' events. Check module membership separately in each invocation.',
@@ -493,11 +492,11 @@ function checkReplay(run) {
   check(hash(JSON.stringify(members)) ===
     '604ee28f323c100b08cc8f882c359040f9123590cb9d67695cd128d5c656f8fb', 'reviewed archive members differ')
   check(hash(JSON.stringify(inputs)) ===
-    '72a3b0cf82198e2c08aec9bdffd05f89fac18047bc433061dd468ac7f71e0921', 'reviewed input inventory differs')
+    'fdb8ec13ed6bc77694dd885857b8dea6c4ad31902f5b507488e42e9bc9581320', 'reviewed input inventory differs')
   check(hash(JSON.stringify(edges)) ===
     '1babf7bc5ce7948a85d612d0f2334ba0fd95b9315f38de0fc6adaaa0f2633c22', 'reviewed replay edges differ')
   check(hash(JSON.stringify(claims)) ===
-    '4c86bfeb96ce2df7ed630d2e5931a888c7c4f9866e20189bb51498c2c98a7157', 'reviewed receipt claims differ')
+    '2f26773b391063ba65a1294bd1c72d612279d612df0394948a33ffc59ad5f6f7', 'reviewed receipt claims differ')
 }
 
 async function generate() {

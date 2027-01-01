@@ -1,4 +1,4 @@
-# Client requirements for 0.1.3.0
+# Client requirements for 0.1.3.1
 
 To predict how many requests a call can make, start with the
 [requirements](requirements.tsv). CLIENT-02 and CLIENT-11 share the
@@ -10,7 +10,7 @@ All library owners are in
 [SEC.Edgar.Client.Internal](../../internal/SEC/Edgar/Client/Internal.hs)
 in `lib:client-internal`. [SEC.Edgar.Client](../../src/SEC/Edgar/Client.hs)
 in `lib` provides the public routes. API references apply to the pinned
-indexed sec-edgar-api 0.1.3.0. Use its preparation and interpretation
+indexed sec-edgar-api 0.1.3.1. Use its preparation and interpretation
 rules when reading [failure results](../../manual/failures.md).
 The Client owns execution. USE rows apply the shared caller duties
 of Draft 2 §3 to these calls. Draft2 in CLIENT-11 identifies a library

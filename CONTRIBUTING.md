@@ -53,9 +53,9 @@ cabal-install 3.16.1.0, GNU gzip, GNU coreutils and zlib development headers
 (`zlib1g-dev` on Debian and Ubuntu). Put the matching tools on `PATH`.
 
 The [Stack plan](stack.yaml) and compiler matrix lock
-[published sec-edgar-api 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0). It supplies the complete-submission operations used by Client 0.1.3.0. The first run
-needs network access to download the locked dependencies. Tests,
-tutorials and consumer checks replay local responses.
+[published sec-edgar-api 0.1.3.1](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.1). Client 0.1.3.1
+retains the public range `>= 0.1.3.0 && < 0.2` for complete submissions.
+The first run downloads the locked dependencies. Tests, tutorials and consumer checks replay local responses.
 
 ## Verify and reproduce CI
 
@@ -155,7 +155,7 @@ development headers (`zlib1g-dev` on Debian and Ubuntu).
 ```sh
 review_dir="$(mktemp -d)"
 cabal sdist --output-directory="$review_dir"
-sha256sum "$review_dir/sec-edgar-client-0.1.3.0.tar.gz"
+sha256sum "$review_dir/sec-edgar-client-0.1.3.1.tar.gz"
 ```
 
 Set `archive` to the artifact under review and `expected_sha256` to its
@@ -166,7 +166,7 @@ with room for the archive. From the same checkout, run this rehearsal.
 (
   set -eu
   bash ci/review-archive "$archive" "$expected_sha256" "$review_dir/source"
-  cd "$review_dir/source/sec-edgar-client-0.1.3.0"
+  cd "$review_dir/source/sec-edgar-client-0.1.3.1"
   stack --system-ghc --no-install-ghc --lock-file error-on-write \
     test --run-tests --rerun-tests --ghc-options="-Wall -Wcompat -Werror" \
     --test-arguments=--seed=9124 --haddock --no-haddock-deps \
@@ -223,10 +223,9 @@ from the Client's package plan.
 
 ## Package and check Hackage documentation
 
-Rehearse with the published [API 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.0)
-and [Client 0.1.3.0](https://hackage.haskell.org/package/sec-edgar-client-0.1.3.0)
-source archives. Use the launcher and policy from this checkout for both
-packages. The policy covers all three public API modules, including
+Rehearse with the published [API 0.1.3.1](https://hackage.haskell.org/package/sec-edgar-api-0.1.3.1)
+source archive and the reviewed Client 0.1.3.1 Cabal source archive.
+Use the launcher and policy from this checkout for both packages. The policy covers all three public API modules, including
 `SEC.Edgar.Submission`, and `SEC.Edgar.Client`. The original
 [0.1.0.0 fixture](https://github.com/black-belt-badger/haskell-verification-tools/blob/3343d41ea514df9a37af570ab24595cf23b74a38/checks/haddock/replay.sh)
 predates the submission module and requires its historical policy.
@@ -250,8 +249,8 @@ create these relative symlinks so Cabal can find the generated interfaces
 on the second pass.
 
 ```sh
-ln -s sec-edgar-api-0.1.3.0-docs "$api_html/sec-edgar-api"
-ln -s sec-edgar-client-0.1.3.0-docs/client-internal "$client_internal_html/sec-edgar-client"
+ln -s sec-edgar-api-0.1.3.1-docs "$api_html/sec-edgar-api"
+ln -s sec-edgar-client-0.1.3.1-docs/client-internal "$client_internal_html/sec-edgar-client"
 cabal haddock --offline -j2 --haddock-for-hackage --haddock-option=--pretty-html all
 ```
 
@@ -267,7 +266,7 @@ Use `pack-checked` to check the policy against the selected public library
 before emitting each bundle. Run it from the paired Cabal project. Use the
 descriptor unpacked from the same source archive, a digest identifying that
 archive, and the target and compiler used for the Haddock build. The example
-uses `x86_64-linux`; set `target` to the actual build target. Neither 0.1.3.0
+uses `x86_64-linux`; set `target` to the actual build target. Neither 0.1.3.1
 descriptor declares Cabal flags.
 
 ```sh
@@ -277,7 +276,7 @@ compiler="ghc-$(ghc --numeric-version)"
 for locale in C C.utf8; do
   mkdir -p "$output/$locale"
   for package in sec-edgar-api sec-edgar-client; do
-    name="$package-0.1.3.0"
+    name="$package-0.1.3.1"
     set -- --base-version 4.20.2.0
     if [ "$package" = sec-edgar-client ]; then
       set -- "$@" --private-source "$client_internal_html/$name-docs/client-internal/src/SEC.Edgar.Client.Internal.html"
@@ -288,8 +287,8 @@ for locale in C C.utf8; do
       "$source" "dist-newstyle/$name-docs.tar.gz" "$output/$locale/$name-docs.tar.gz" "$@"
   done
   LC_ALL="$locale" bash "$tool" check \
-    "$output/$locale/sec-edgar-api-0.1.3.0-docs.tar.gz" \
-    "$output/$locale/sec-edgar-client-0.1.3.0-docs.tar.gz" --regression
+    "$output/$locale/sec-edgar-api-0.1.3.1-docs.tar.gz" \
+    "$output/$locale/sec-edgar-client-0.1.3.1-docs.tar.gz" --regression
 done
 ```
 
@@ -326,8 +325,8 @@ bash ci/package-docs check-published-fixtures
 
 The released Client 0.1.3.0 README has three broken links across two
 Hackage pages. The replay checks those HTTP 404 diagnostics, then checks
-a simulated README with the source checkout's three corrected links.
-The corrected links use rendered GitHub guides at the immutable 0.1.3.0
+a simulated README with three corrected links.
+Those links use rendered GitHub guides at the immutable 0.1.3.0
 release commit. The fixture supplies both filing-guide anchors.
 
 To check the released page explicitly using anonymous HTTPS, run:
@@ -337,11 +336,12 @@ bash ci/package-docs check-published ci/haddock/published/0.1.3.0-policy.json --
 ```
 
 That policy describes the existing published README and is expected to
-report the three known failures. For a future candidate or release, copy
-the corrected policy and set `entry`, `entryFinal` and the entry URL in
-`allowed` to the actual versioned page. Review all allowed destinations
-before opting in with `--live`. Offline replay uses only the response fixtures
-once the locked tool is installed.
+report the three known failures. The offline replay also checks the
+0.1.3.1 README policy against simulated responses. In the archive use
+`ci/haddock/published/0.1.3.1-policy.json` for the permanent page. For
+a hosted candidate use a separate copy with the candidate entry URL in
+`entry`, `entryFinal` and `allowed`. Review destinations before any
+authorized live check. Record the two hosted observations separately.
 
 ## Track candidate and publication
 
@@ -353,9 +353,11 @@ the published fixtures to check both indexed libraries.
 For [candidate preparation (#4)](https://github.com/black-belt-badger/sec-edgar-client/issues/4),
 record the tested revisions, archive digests, offline tutorials and
 [candidate replay](manual/downstream.md#check-candidate-archives). Check the
-intended pair. For Client 0.1.3.0, verify that Cabal selects indexed API 0.1.3.0 for the Client
-archive and rejects a constraint forcing API 0.1.2.0. Replay the recorded
-complete submission offline, including its source URL and all nine document blocks. After a
+[current pair](manual/downstream.md#check-the-0131-pair) independently
+of the historical checker. Verify that Client 0.1.3.1 selects indexed
+API 0.1.3.1, still works at the 0.1.3.0 lower bound and rejects API
+0.1.2.0. Replay the recorded complete submission offline, including its
+source URL and all nine document blocks. After a
 separately approved publication, verify the downloadable digest, documentation,
 tag and all filing outcomes with both packages from the index. Uploads,
 publication and tags require explicit maintainer approval.

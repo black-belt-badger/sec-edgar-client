@@ -1,10 +1,10 @@
-# Review sec-edgar-client-0.1.3.0
+# Review sec-edgar-client-0.1.3.1
 
 [Reader tasks](../user/index.md) · [Replay and boundaries](../diagrams/replay.md) · [Build dependencies](../diagrams/build.md)
 
 [Approved library decisions](https://github.com/black-belt-badger/black-belt-badger/issues/67#issuecomment-8237293983) dated 30 December 2026. See the source key in the checkout guide at `design/requirements/README.md`. USE entries describe caller duties.
 
-The earlier checkout and archive suites passed 160 examples each. The two installed consumers checked SBUX and invalid identity. Indexed API 0.1.3.0 remains pinned. Historical replay retains three failing destinations beside a simulated corrected page. Client #82 retained the checkout location in filing-plan errors and refreshed the separate origin checker. Renew the filing-plan, archive, consumer and proof observations on this revision.
+At the earlier review, the checkout and both archives passed 160 examples each. Both installed consumers checked SBUX and invalid identity. The historical README replay retains three failing destinations and their corrected example. The 0.1.3.1 build uses published API 0.1.3.1. The public lower bound remains 0.1.3.0.
 
 The scripted tutorial bypasses wire handling. Neither it nor the installed consumer retrieves complete submissions. The runtime specs cover those branches. Per-client timing cannot ensure aggregate compliance.
 
@@ -20,28 +20,30 @@ Each route names the module that exposes the declaration. The next column names 
 
 Route | Definition | Decisions | Haddock
 --- | --- | --- | ---
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.completeBytes` | [CLIENT-12.r1](CLIENT-12.r1.md) | [v:completeBytes](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:completeBytes)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.completeFiling` | [CLIENT-12.r1](CLIENT-12.r1.md) | [v:completeFiling](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:completeFiling)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.completeUrl` | [CLIENT-12.r1](CLIENT-12.r1.md) | [v:completeUrl](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:completeUrl)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.execute` | [CLIENT-03.r1](CLIENT-03.r1.md) · [CLIENT-04.r1](CLIENT-04.r1.md) · [CLIENT-05.r1](CLIENT-05.r1.md) · [CLIENT-06.r1](CLIENT-06.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:execute](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:execute)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.filingHistory` | [CLIENT-08.r1](CLIENT-08.r1.md) · [CLIENT-09.r1](CLIENT-09.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:filingHistory](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:filingHistory)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.newClient` | [CLIENT-01.r1](CLIENT-01.r1.md) · [CLIENT-02.r1](CLIENT-02.r1.md) | [v:newClient](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:newClient)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.readCompleteSubmission` | [CLIENT-12.r1](CLIENT-12.r1.md) | [v:readCompleteSubmission](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:readCompleteSubmission)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.readPrimaryDocument` | [CLIENT-10.r1](CLIENT-10.r1.md) | [v:readPrimaryDocument](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:readPrimaryDocument)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.recentFilings` | [CLIENT-07.r1](CLIENT-07.r1.md) | [v:recentFilings](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:recentFilings)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.Client` | [CLIENT-01.r1](CLIENT-01.r1.md) · [CLIENT-02.r1](CLIENT-02.r1.md) | [t:Client](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#t:Client)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.ClientError` | [CLIENT-03.r1](CLIENT-03.r1.md) · [CLIENT-04.r1](CLIENT-04.r1.md) · [CLIENT-05.r1](CLIENT-05.r1.md) · [CLIENT-06.r1](CLIENT-06.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [t:ClientError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#t:ClientError)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.InvalidIdentity` | [CLIENT-01.r1](CLIENT-01.r1.md) · [CLIENT-02.r1](CLIENT-02.r1.md) | [v:InvalidIdentity](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:InvalidIdentity)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.ResponseError` | [CLIENT-03.r1](CLIENT-03.r1.md) · [CLIENT-04.r1](CLIENT-04.r1.md) · [CLIENT-05.r1](CLIENT-05.r1.md) · [CLIENT-06.r1](CLIENT-06.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:ResponseError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:ResponseError)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.TransportError` | [CLIENT-03.r1](CLIENT-03.r1.md) · [CLIENT-04.r1](CLIENT-04.r1.md) · [CLIENT-05.r1](CLIENT-05.r1.md) · [CLIENT-06.r1](CLIENT-06.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:TransportError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:TransportError)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.CompleteSubmission` | [CLIENT-12.r1](CLIENT-12.r1.md) | [t:CompleteSubmission](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#t:CompleteSubmission)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.HistoryError` | [CLIENT-08.r1](CLIENT-08.r1.md) · [CLIENT-09.r1](CLIENT-09.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [t:HistoryError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#t:HistoryError)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.HistoricalFileError` | [CLIENT-08.r1](CLIENT-08.r1.md) · [CLIENT-09.r1](CLIENT-09.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:HistoricalFileError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:HistoricalFileError)
-`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.SubmissionsIndexError` | [CLIENT-08.r1](CLIENT-08.r1.md) · [CLIENT-09.r1](CLIENT-09.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:SubmissionsIndexError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.0/docs/SEC-Edgar-Client.html#v:SubmissionsIndexError)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.completeBytes` | [CLIENT-12.r1](CLIENT-12.r1.md) | [v:completeBytes](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:completeBytes)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.completeFiling` | [CLIENT-12.r1](CLIENT-12.r1.md) | [v:completeFiling](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:completeFiling)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.completeUrl` | [CLIENT-12.r1](CLIENT-12.r1.md) | [v:completeUrl](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:completeUrl)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.execute` | [CLIENT-03.r1](CLIENT-03.r1.md) · [CLIENT-04.r1](CLIENT-04.r1.md) · [CLIENT-05.r1](CLIENT-05.r1.md) · [CLIENT-06.r1](CLIENT-06.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:execute](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:execute)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.filingHistory` | [CLIENT-08.r1](CLIENT-08.r1.md) · [CLIENT-09.r1](CLIENT-09.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:filingHistory](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:filingHistory)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.newClient` | [CLIENT-01.r1](CLIENT-01.r1.md) · [CLIENT-02.r1](CLIENT-02.r1.md) | [v:newClient](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:newClient)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.readCompleteSubmission` | [CLIENT-12.r1](CLIENT-12.r1.md) | [v:readCompleteSubmission](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:readCompleteSubmission)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.readPrimaryDocument` | [CLIENT-10.r1](CLIENT-10.r1.md) | [v:readPrimaryDocument](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:readPrimaryDocument)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.recentFilings` | [CLIENT-07.r1](CLIENT-07.r1.md) | [v:recentFilings](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:recentFilings)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.Client` | [CLIENT-01.r1](CLIENT-01.r1.md) · [CLIENT-02.r1](CLIENT-02.r1.md) | [t:Client](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#t:Client)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.ClientError` | [CLIENT-03.r1](CLIENT-03.r1.md) · [CLIENT-04.r1](CLIENT-04.r1.md) · [CLIENT-05.r1](CLIENT-05.r1.md) · [CLIENT-06.r1](CLIENT-06.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [t:ClientError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#t:ClientError)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.InvalidIdentity` | [CLIENT-01.r1](CLIENT-01.r1.md) · [CLIENT-02.r1](CLIENT-02.r1.md) | [v:InvalidIdentity](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:InvalidIdentity)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.ResponseError` | [CLIENT-03.r1](CLIENT-03.r1.md) · [CLIENT-04.r1](CLIENT-04.r1.md) · [CLIENT-05.r1](CLIENT-05.r1.md) · [CLIENT-06.r1](CLIENT-06.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:ResponseError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:ResponseError)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.TransportError` | [CLIENT-03.r1](CLIENT-03.r1.md) · [CLIENT-04.r1](CLIENT-04.r1.md) · [CLIENT-05.r1](CLIENT-05.r1.md) · [CLIENT-06.r1](CLIENT-06.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:TransportError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:TransportError)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.CompleteSubmission` | [CLIENT-12.r1](CLIENT-12.r1.md) | [t:CompleteSubmission](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#t:CompleteSubmission)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.HistoryError` | [CLIENT-08.r1](CLIENT-08.r1.md) · [CLIENT-09.r1](CLIENT-09.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [t:HistoryError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#t:HistoryError)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.HistoricalFileError` | [CLIENT-08.r1](CLIENT-08.r1.md) · [CLIENT-09.r1](CLIENT-09.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:HistoricalFileError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:HistoricalFileError)
+`SEC.Edgar.Client` | `SEC.Edgar.Client.Internal.SubmissionsIndexError` | [CLIENT-08.r1](CLIENT-08.r1.md) · [CLIENT-09.r1](CLIENT-09.r1.md) · [CLIENT-11.r1](CLIENT-11.r1.md) | [v:SubmissionsIndexError](https://hackage-content.haskell.org/package/sec-edgar-client-0.1.3.1/docs/SEC-Edgar-Client.html#v:SubmissionsIndexError)
 
 ## Reviewed inputs
 
-EARS checkpoint `126cfa27dc3a27b0d2ce706be49fad7c6a28855c`. Earlier offline run `3d6b43b3f2b399859b4470250eef6e038c3b5654` on 2027-01-01. Profile plan SHA-256 `85cd64d14bd813ba9a50be5200d10ae61e5c564a4f72f626c5c9dd1f0803c960`. GHC 9.10.3, LTS 24.67, Stack 3.11.1, cabal-install 3.16.1.0, Hpack 0.39.6, Liquid Haskell 0.9.10.1.2, Z3 4.13.3, Java 21 and Quint 0.35.1.
+EARS checkpoint `126cfa27dc3a27b0d2ce706be49fad7c6a28855c`. Earlier offline run `3d6b43b3f2b399859b4470250eef6e038c3b5654` on 2027-01-01. Earlier profile plan SHA-256 `85cd64d14bd813ba9a50be5200d10ae61e5c564a4f72f626c5c9dd1f0803c960`. GHC 9.10.3, LTS 24.67, Stack 3.11.1, cabal-install 3.16.1.0, Hpack 0.39.6, Liquid Haskell 0.9.10.1.2, Z3 4.13.3, Java 21 and Quint 0.35.1.
+
+The [build diagram](../diagrams/build.md) uses the `sec-edgar-client-0.1.3.1` profile plan `0a40a0e9683d47c1fc4abda3d49956db2a26514006bb41194e5cf75c88387781`.
 
 These observations describe the stated inputs. Changed archives, new documentation and hosted access need separate checks. A zero constraint count shows activation only.
 
@@ -66,6 +68,8 @@ bash ci/package-docs check-published-fixtures
 ```
 
 ## Declarations and contexts
+
+Constraint counts below belong to the earlier offline run at `3d6b43b3f2b399859b4470250eef6e038c3b5654`.
 
 The checkout records `design/evidence/declarations.tsv` and `design/evidence/cases.tsv` list 301 declaration records and 46 group and case pairs. The branch ledger has 32 events. Check module membership separately in each invocation.
 
@@ -199,4 +203,4 @@ Documentation maintainers own `scripts/derive.mjs` and `scripts/check-views.mjs`
 
 ---
 
-Generated from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.0` source preview. Hosting pending.
+Generated in the Git checkout from `design/requirements/` and `design/evidence/` with `node scripts/derive.mjs --offline --write`. `sec-edgar-client-0.1.3.1`.

@@ -2,7 +2,7 @@
 --
 -- Import @SEC.Edgar@ for filing types and @SEC.Edgar.Operations@ for the
 -- prepared GETs and their decoders.
--- <https://github.com/black-belt-badger/sec-edgar-api/blob/7707a70e6a41b6a02dab1a6e03d5d5cfc7d0e51f/manual/README.md#choose-an-operation Public API request guide>.
+-- <https://github.com/black-belt-badger/sec-edgar-api/blob/aa022d6cff73a2250be80a6c1919c3dc5517331f/manual/README.md#choose-an-operation Public API request guide>.
 --
 -- Create a 'Client' with 'newClient' before making live calls. Supply an
 -- organization and monitored contact email in the User-Agent. 'execute',
@@ -33,10 +33,10 @@
 -- 'ResponseError' wraps an unsuccessful status, invalid JSON or an invalid
 -- decoded payload. Asynchronous cancellation propagates to the caller.
 --
--- <https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#read-a-complete-submission Complete submission example>.
+-- <https://github.com/black-belt-badger/sec-edgar-client/blob/536a995ae3acb287ab0a5f6e99bd359463b6a715/manual/read-filing.md#read-a-complete-submission Complete submission example>.
 --
--- In this source preview, see @derived\/user\/index.md@ for offline tasks and
--- @derived\/developer\/index.md@ for declaration owners. Hosted preview pending.
+-- In the source archive, see @derived\/user\/index.md@ for offline tasks and
+-- @derived\/developer\/index.md@ for declaration owners.
 module SEC.Edgar.Client
   ( Client
   , ClientError(..)
