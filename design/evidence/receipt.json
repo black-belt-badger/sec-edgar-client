@@ -396,7 +396,7 @@
     "scripts/Tutorials.hs": "91ec391726536f7a4139882ac532fe0fabf526a2e1688b0d7a4636976f1e4aca",
     "scripts/Verify.hs": "4b115d8aa7e2c5713a8255e6962012c0820a739924b01ea68a7468513735f5c3",
     "sec-edgar-client.cabal": "84d3ece79466c43724be4f58475ec3d784f09d510c236a5c01644d482f01ded4",
-    "src/SEC/Edgar/Client.hs": "c10bf842f1366693614835973205536ee5dee1f9a143666b626b8ab42d7657c0",
+    "src/SEC/Edgar/Client.hs": "c56a7b999361d2ffb9722068c06f76df345aa23b08d9be9f3304262f3951b3c0",
     "stack.yaml": "164a7e763b21f16cdac95f4410d6ece10a6a2e39c31dec7492cf0a36c1927dba",
     "stack.yaml.lock": "ab1bdc69c6532b462fc7b9f3e6ef2f1128111490b6f5235ebdb767ab4b8f0a4f",
     "test/ClientSpec.hs": "11060e5282c2b6df19abd8adab41099fc4949e8b9b398e95cf60f5859d890daa",

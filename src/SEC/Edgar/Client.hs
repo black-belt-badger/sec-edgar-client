@@ -35,8 +35,8 @@
 --
 -- <https://github.com/black-belt-badger/sec-edgar-client/blob/40791e0400ee7224b7b8b0ce9496ebf82d432243/manual/read-filing.md#read-a-complete-submission Complete submission example>.
 --
--- In this source preview, see @derived/user/index.md@ for offline tasks and
--- @derived/developer/index.md@ for declaration owners. Hosted preview pending.
+-- In this source preview, see @derived\/user\/index.md@ for offline tasks and
+-- @derived\/developer\/index.md@ for declaration owners. Hosted preview pending.
 module SEC.Edgar.Client
   ( Client
   , ClientError(..)
