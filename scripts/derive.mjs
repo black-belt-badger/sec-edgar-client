@@ -490,9 +490,9 @@ function checkReplay(run) {
   // JSON.stringify result in receipt order. New fields require review too.
   const {steps, commands: replay, owners, build, members, inputs, edges, ...claims} = run
   check(hash(JSON.stringify(members)) ===
-    '604ee28f323c100b08cc8f882c359040f9123590cb9d67695cd128d5c656f8fb', 'reviewed archive members differ')
+    'a7df57eaefdf5af78d3275fe6da6f89e9816b055b68553d4e72834678b2106bc', 'reviewed archive members differ')
   check(hash(JSON.stringify(inputs)) ===
-    'fdb8ec13ed6bc77694dd885857b8dea6c4ad31902f5b507488e42e9bc9581320', 'reviewed input inventory differs')
+    '51155d3c23d0cc1535b67e56c40a2884ea07b443d0c27278a22ed2406605d668', 'reviewed input inventory differs')
   check(hash(JSON.stringify(edges)) ===
     '1babf7bc5ce7948a85d612d0f2334ba0fd95b9315f38de0fc6adaaa0f2633c22', 'reviewed replay edges differ')
   check(hash(JSON.stringify(claims)) ===

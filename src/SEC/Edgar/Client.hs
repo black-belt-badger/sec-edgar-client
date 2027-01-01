@@ -33,7 +33,7 @@
 -- 'ResponseError' wraps an unsuccessful status, invalid JSON or an invalid
 -- decoded payload. Asynchronous cancellation propagates to the caller.
 --
--- <https://github.com/black-belt-badger/sec-edgar-client/blob/536a995ae3acb287ab0a5f6e99bd359463b6a715/manual/read-filing.md#read-a-complete-submission Complete submission example>.
+-- <https://github.com/black-belt-badger/sec-edgar-client/blob/7d06dcbe2b67712a7f1e043c359a8ec618de7a99/manual/read-filing.md#read-a-complete-submission Complete submission example>.
 --
 -- In the source archive, see @derived\/user\/index.md@ for offline tasks and
 -- @derived\/developer\/index.md@ for declaration owners.
