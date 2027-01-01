@@ -15,7 +15,7 @@ import System.Directory (copyFile, getCurrentDirectory, getTemporaryDirectory, r
 import System.Environment (getArgs)
 import System.Exit (die)
 import System.FilePath ((</>))
-import System.IO.Error (ioeGetErrorString, tryIOError)
+import System.IO.Error (ioeGetErrorString, ioeGetFileName, tryIOError)
 import System.Posix.Temp (mkdtemp)
 import Verification.Cabal.Origin (Expected(..), verifyOrigin)
 import Verification.Cabal.Plan
@@ -34,7 +34,11 @@ main = do
       project <- getCurrentDirectory
       plan <- readPlan ("dist-newstyle" </> "cache" </> "plan.json")
       checkPlan project plan api client >>= mapM_ putStrLn
-  either (die . ("Cannot verify filing plan: " ++) . ioeGetErrorString) pure result
+  case result of
+    Left err -> do
+      let location = maybe "" (++ ": ") (ioeGetFileName err)
+      die ("Cannot verify filing plan: " ++ location ++ ioeGetErrorString err)
+    Right () -> pure ()
 
 usage :: String
 usage = "Usage: check-filing-plan [--self-test | "
