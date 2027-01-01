@@ -1,0 +1,102 @@
+[
+  {
+    "slug": "history",
+    "title": "Find an older accession in file 002",
+    "prompt": "What can I return if the final file fails after two successful reads?",
+    "answer": "For issuer 0000829224 the synthetic history contains 0000829224-20-000001 only in 002. A separate `recentFilings` call uses one GET and misses it. A successful `filingHistory` call uses three paced GETs here. It returns the two recent rows followed by 001 and 002, five rows in all. It follows advertised order even with overlaps or repeated filenames.\n\nTry the recorded 404 and the short column in 002. Each run returns `Left (HistoricalFileError name cause)` with the advertised filename and the underlying status or payload error. Neither returns partial rows. Printed GETs describe attempts. The five rows below belong to the successful run only.\n\nThe root must contain an explicit file list. An empty list costs one GET. An omitted list fails with `SubmissionsIndexError` even if recent rows are readable. Compare API-05, API-07 and API-08 in the [0.1.3.0 API guide](https://github.com/black-belt-badger/sec-edgar-api/blob/7707a70e6a41b6a02dab1a6e03d5d5cfc7d0e51f/manual/README.md#read-advertised-submissions-files) online.",
+    "ids": [
+      "CLIENT-08.r1",
+      "CLIENT-07.r1",
+      "CLIENT-09.r1",
+      "CLIENT-11.r1",
+      "USE-03"
+    ],
+    "command": "runghc scripts/Tutorials.hs",
+    "source": "examples/FilingHistory.hs",
+    "start": "  missing <- history (status404, \"not found\")",
+    "count": 12,
+    "digest": "7d2e973a3976b1d80dadaeb1c20495363b01d9f0709586c80190faaf8f714763",
+    "output": [
+      "Filing history for CIK 0000829224",
+      "GET https://data.sec.gov/submissions/CIK0000829224.json",
+      "GET https://data.sec.gov/submissions/CIK0000829224-submissions-001.json",
+      "GET https://data.sec.gov/submissions/CIK0000829224-submissions-002.json",
+      "0000829224-25-000114",
+      "0000829224-24-000057",
+      "0000829224-23-000001",
+      "0000000123-20-000002",
+      "0000829224-20-000001",
+      "",
+      "Incomplete history",
+      "GET https://data.sec.gov/submissions/CIK0000829224.json",
+      "GET https://data.sec.gov/submissions/CIK0000829224-submissions-001.json",
+      "GET https://data.sec.gov/submissions/CIK0000829224-submissions-002.json",
+      "CIK0000829224-submissions-002.json: HTTP 404",
+      "GET https://data.sec.gov/submissions/CIK0000829224.json",
+      "GET https://data.sec.gov/submissions/CIK0000829224-submissions-001.json",
+      "GET https://data.sec.gov/submissions/CIK0000829224-submissions-002.json",
+      "CIK0000829224-submissions-002.json: invalid payload (unequal column lengths)"
+    ],
+    "failure": "The first failure stops the traversal. Cancellation in 001 escapes without requesting 002. The tutorial uses a scripted transport. Check cancellation separately in `test/FilingHistorySpec.hs`. Advertised history cannot establish an issuer's entire filing history.",
+    "files": [
+      "examples/responses/CIK0000829224-submissions-002.json",
+      "examples/responses/submissions-history.json",
+      "examples/responses/CIK0000829224-submissions-001.json",
+      "examples/responses/submissions-history-short.json"
+    ]
+  },
+  {
+    "slug": "documents",
+    "title": "Choose a primary document or the complete submission",
+    "prompt": "Can I retrieve the complete filing when its primary filename is blank?",
+    "answer": "Yes. `readPrimaryDocument` returns `Right Nothing` without sending a GET when no URL exists. A known URL with an empty body gives `Right (Just emptyBytes)` after one GET. A 404 remains an error.\n\nExplicit `readCompleteSubmission` reads the index then the advertised text. The 1996 fixture starts the two requests 125 ms apart. On success, use `completeFiling`, `completeUrl` and `completeBytes` on the opaque `CompleteSubmission`. Parsing the nine documents is a separate API operation. The fixture contains replacement payloads. The Hspec example below exercises this path, outside the tutorial and installed consumer.",
+    "ids": [
+      "CLIENT-10.r1",
+      "CLIENT-12.r1",
+      "CLIENT-06.r1",
+      "USE-02"
+    ],
+    "command": "unset EDGAR_REPLAY_DIR\nstack --system-ghc --no-install-ghc --lock-file error-on-write test --test-arguments=--seed=9124",
+    "source": "test/ReadFilingSpec.hs",
+    "start": "    it \"reads the blank-name 1996 filing in two paced GETs and preserves all nine documents\" $ do",
+    "count": 12,
+    "digest": "db505b8274081dc1d140ff8118162d75e3db4d64e4061eb6499531cde72a0d92",
+    "output": [
+      "returns no document without contacting the archive for a filing with an empty primary document [✔]",
+      "returns present empty bytes for a known URL after one GET [✔]",
+      "reads the blank-name 1996 filing in two paced GETs and preserves all nine documents [✔]",
+      "propagates index cancellation before requesting the complete text (R18) [✔]"
+    ],
+    "failure": "An index failure costs just one GET. There is no automatic fallback. The observations concern decoded bodies. They leave the size of an individual document unresolved.",
+    "files": [
+      "test/fixtures/complete/starbucks.htm",
+      "test/fixtures/complete/starbucks.txt"
+    ]
+  },
+  {
+    "slug": "pacing",
+    "title": "Share a client across two callers",
+    "prompt": "Do two clients share a single limit?",
+    "answer": "Each Client spaces starts across both hosts. With two separate clients on one virtual clock, each starts at 0 and 125 ms. The combined sequence is 0, 0, 125, 125 ms. The caller coordinates aggregate access. A cancelled wait preserves the previous start. Cancellation after sending consumes that start and frees the gate.",
+    "ids": [
+      "CLIENT-02.r1",
+      "CLIENT-11.r1",
+      "USE-01"
+    ],
+    "command": "stack --system-ghc --no-install-ghc --lock-file error-on-write test --test-arguments=--seed=9124",
+    "source": "test/ClientSpec.hs",
+    "start": "      (first, firstStarts) <- session",
+    "count": 8,
+    "digest": "9938eb8b7cd86c9abfdf114f1d3aa66329a23cb1b5bda16bdaad186383bb0d9d",
+    "output": [
+      "allows two clients to start together on one clock and paces each independently [✔]",
+      "recovers when a caller is cancelled during its wait or in its response [✔]",
+      "propagates cancellation while waiting for the gzip trailer and closes the response [✔]"
+    ],
+    "failure": "This clock is injected. Response completion does not schedule the next start. Transport exceptions, gzip framing and cleanup require separate runtime checks. See [the recorded session](../../manual/replay-and-pacing.md).",
+    "files": [
+      "examples/responses/company_tickers.json",
+      "examples/RecordedSession.hs"
+    ]
+  }
+]

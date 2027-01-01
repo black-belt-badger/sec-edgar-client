@@ -27,6 +27,16 @@ extra-doc-files:
   - manual/*.md
   - design/architecture.md
   - examples/responses/README.md
+  - design/past.md
+  - design/present.md
+  - design/future.md
+  - design/requirements/requirements.tsv
+  - derived/manifest.json
+  - derived/user/*.md
+  - derived/developer/*.md
+  - derived/diagrams/*.md
+  - derived/diagrams/*.svg
+  - derived/diagrams/*.puml
 extra-source-files:
   - test/fixtures/complete/*.htm
   - test/fixtures/complete/*.txt

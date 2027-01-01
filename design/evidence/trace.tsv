@@ -1,0 +1,44 @@
+Context	Module	Source	Archive	Source digest	Constraints	Role	Check
+lib:client-internal	SEC.Edgar.Client.Internal	internal/SEC/Edgar/Client/Internal.hs	shipped	8065b305a9af56926bd803d5dff74f4fb97b8008bf895f4093f60a59125fe481	5276	CLIENT-01–12	LOCAL.verify
+lib	SEC.Edgar.Client	src/SEC/Edgar/Client.hs	shipped	2b67b6bad9d160fa7a46944b36a5e97bdadc41a242a86dacf5fbf5692f38f378	0	CLIENT-01–12	LOCAL.installed
+exe:edgar-tutorials	CompanyConcept	examples/CompanyConcept.hs	shipped	8f6e3063aa01ca7e7194c831275e164b4ac6748ecbb976b4cdc74a540fc93d9f	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	CompanyFacts	examples/CompanyFacts.hs	shipped	9601d38b23947d63d292a8bbe3d79d467bcd2996a440e62fa238028d503518e3	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	Failures	examples/Failures.hs	shipped	6d4259c77b0af217d097cfca1ab72ade453505fb25fe86b364ab2e8d48cf2ac9	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	LiveSetup	examples/LiveSetup.hs	shipped	356fc8f5b7fa68d93968d31f42de17c1e1ee17fcf1d94f865997818e5af9d5c4	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	Frames	examples/Frames.hs	shipped	54e789e00d5e476b95da8f3b2ca6e7ab98016c4e937b5fdc62df2c9e439e4f47	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	LatestAnnual	examples/LatestAnnual.hs	shipped	378cf250317f6d129e0ad4aaaabdf77c7f295d7b008109ffc89e4e0014403e78	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	ReadFiling	examples/ReadFiling.hs	shipped	a6b072fffbd91bf2ee9e78e9b0fee936a00fbbebb0a4253a3bd310e63176ed1d	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	RecordedSession	examples/RecordedSession.hs	shipped	ab4cdd390165fb9f3e234bfab15c47159187af8b4887395f7227994b7ae3bd5f	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	FilingHistory	examples/FilingHistory.hs	shipped	3128124c58db807eca725e909e9f59b5d5afddc83101b9c57086338ae2ee3b6c	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	TickerLookup	examples/TickerLookup.hs	shipped	c00b214b85a6f8ff698773162ae110e3098ff03df0343d0e1946b11476fd57d9	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+exe:edgar-tutorials	Main	app/edgar-tutorials/Main.hs	shipped	626ed93ed2d2556c160f4129af88b98493268a03fa1fe9bc7c328801b3ad2a7e	0	CLIENT-01–03 CLIENT-06–10 USE-01–03	LOCAL.tutorial
+test:spec	CompanyConcept	examples/CompanyConcept.hs	shipped	8f6e3063aa01ca7e7194c831275e164b4ac6748ecbb976b4cdc74a540fc93d9f	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	CompanyFacts	examples/CompanyFacts.hs	shipped	9601d38b23947d63d292a8bbe3d79d467bcd2996a440e62fa238028d503518e3	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	Failures	examples/Failures.hs	shipped	6d4259c77b0af217d097cfca1ab72ade453505fb25fe86b364ab2e8d48cf2ac9	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	LiveSetup	examples/LiveSetup.hs	shipped	356fc8f5b7fa68d93968d31f42de17c1e1ee17fcf1d94f865997818e5af9d5c4	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	Frames	examples/Frames.hs	shipped	54e789e00d5e476b95da8f3b2ca6e7ab98016c4e937b5fdc62df2c9e439e4f47	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	LatestAnnual	examples/LatestAnnual.hs	shipped	378cf250317f6d129e0ad4aaaabdf77c7f295d7b008109ffc89e4e0014403e78	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	ReadFiling	examples/ReadFiling.hs	shipped	a6b072fffbd91bf2ee9e78e9b0fee936a00fbbebb0a4253a3bd310e63176ed1d	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	RecordedSession	examples/RecordedSession.hs	shipped	ab4cdd390165fb9f3e234bfab15c47159187af8b4887395f7227994b7ae3bd5f	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	FilingHistory	examples/FilingHistory.hs	shipped	3128124c58db807eca725e909e9f59b5d5afddc83101b9c57086338ae2ee3b6c	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	TickerLookup	examples/TickerLookup.hs	shipped	c00b214b85a6f8ff698773162ae110e3098ff03df0343d0e1946b11476fd57d9	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	ClientSpec	test/ClientSpec.hs	shipped	11060e5282c2b6df19abd8adab41099fc4949e8b9b398e95cf60f5859d890daa	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	FilingHistorySpec	test/FilingHistorySpec.hs	shipped	6ac06c5bfbe929f752ed121ca007e71a41cbb4ec5aaa89dd576cbf820d126a20	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	ReadFilingSpec	test/ReadFilingSpec.hs	shipped	62b40677bc6da05c81733e8cdca3fad664331b0244e89b161cfe8c624d027646	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	TutorialSpec	test/TutorialSpec.hs	shipped	44ed232ff228802b1f1eae242e091185141632d912b22666fc2acd23a7f0a8d0	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+test:spec	Main	test/Spec.hs	shipped	2fbd14b119a40eaca54f6255686c7cfbe8ff26a9c18d79ec474a61225232d324	0	CLIENT-01–12 USE-01–03	LOCAL.verify
+exe:check-pacing	Main	ci/pacing/app/Main.hs	checkout	1fb5839dd96db5ad5772d6abafa4f3944900590fe3235d6326ceb4c82a6ec623	9486	CLIENT-01–12	LOCAL.model
+archive-consumer	Main	ci/Consumer.hs	shipped	197a10a8458f523f7ed4ea4c672e0146ac25b3bef92e3448b60650f635a6aa5b	0	CLIENT-01	LOCAL.installed
+archive	SourceArchiveFixtures	ci/SourceArchiveFixtures.hs	shipped	eadb23e2fda0cf5e74d7bf608061e949291f7cbee01878818a525da7ee4bb9a2	197	Source distribution	LOCAL.archive
+archive	Main	ci/ArchiveReview.hs	shipped	299869ffc913defe335b376cd4a136dba0a68b6fc267755ad8700d1baefffa0b	2	Source distribution	LOCAL.archive
+archive-launcher	Main	ci/ReviewArchive.hs	shipped	d4ecd01474d2b5bb7801c6620666670c8d29987cef3df9643880d3929d8249c5	0	Source distribution	LOCAL.wrappers
+verify	Main	ci/Verify.hs	shipped	0b787caa101fffd44ffa8983185b67cd926c1cfa497ba5abe9854a9aee3969a0	0	Build	LOCAL.verify
+guard	Main	ci/PythonGuard.hs	shipped	0d90893d4f0b0b162bdf1cffd55593af80936f824f46a77ad2c4d47e5b578486	0	Build	LOCAL.guard
+filing-plan	Main	ci/CheckFilingPlan.hs	shipped	edbef155a9dbcc6466d318fcec4d64cbde55c8e0543ced6bc8d6cd1491656018	26211	Dependency origins	LOCAL.plan
+forward-review	Main	scripts/ReviewArchive.hs	shipped	9914643fa3f3fdb6feaddb457aad2de6ef1e34a2936e5fb40317f0409cc1317b	0	Source distribution	LOCAL.wrappers
+forward-verify	Main	scripts/Verify.hs	shipped	4b115d8aa7e2c5713a8255e6962012c0820a739924b01ea68a7468513735f5c3	0	Build	LOCAL.wrappers
+tutorial-wrapper	Main	scripts/Tutorials.hs	shipped	91ec391726536f7a4139882ac532fe0fabf526a2e1688b0d7a4636976f1e4aca	0	Examples	LOCAL.wrappers
+historical-indexed	Main	examples/downstream/Main.hs	shipped	b7f96a9025bc86e631570a8390635cf7f69fd3ff5fcb6e62edee5a417b9bfc8f	0	0.1.0.0	LOCAL.history
+historical-indexed-consumer	Main	ci/Consumer.hs	shipped	197a10a8458f523f7ed4ea4c672e0146ac25b3bef92e3448b60650f635a6aa5b	0	0.1.0.0	LOCAL.history
+historical-git	Main	examples/downstream/Main.hs	shipped	b7f96a9025bc86e631570a8390635cf7f69fd3ff5fcb6e62edee5a417b9bfc8f	0	0.1.0.0	LOCAL.history
+historical-git-consumer	Main	ci/Consumer.hs	shipped	197a10a8458f523f7ed4ea4c672e0146ac25b3bef92e3448b60650f635a6aa5b	0	0.1.0.0	LOCAL.history

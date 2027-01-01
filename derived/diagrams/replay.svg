@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 242" role="img" aria-labelledby="title description">
+<title id="title">Offline replay</title><desc id="description">FilingHistory → Replay · Root response. FilingHistory → Replay · File 001. FilingHistory → Replay · File 002</desc>
+<rect width="760" height="242" fill="#f3f7fa"/>
+<g font-family="monospace" font-size="16" fill="#123046">
+<text x="24" y="33" font-weight="bold">Offline replay</text>
+<g transform="translate(24 52)">
+<rect width="712" height="48" rx="6" fill="white"/>
+<text x="12" y="30">FilingHistory</text>
+<path d="M170 24h48m-8 -7 8 7-8 7" fill="none" stroke="#007367" stroke-width="2"/>
+<text x="236" y="30">Replay</text>
+<text x="410" y="30" fill="#006657">Root response</text></g>
+<g transform="translate(24 112)">
+<rect width="712" height="48" rx="6" fill="white"/>
+<text x="12" y="30">FilingHistory</text>
+<path d="M170 24h48m-8 -7 8 7-8 7" fill="none" stroke="#007367" stroke-width="2"/>
+<text x="236" y="30">Replay</text>
+<text x="410" y="30" fill="#006657">File 001</text></g>
+<g transform="translate(24 172)">
+<rect width="712" height="48" rx="6" fill="white"/>
+<text x="12" y="30">FilingHistory</text>
+<path d="M170 24h48m-8 -7 8 7-8 7" fill="none" stroke="#007367" stroke-width="2"/>
+<text x="236" y="30">Replay</text>
+<text x="410" y="30" fill="#006657">File 002</text></g>
+</g></svg>
